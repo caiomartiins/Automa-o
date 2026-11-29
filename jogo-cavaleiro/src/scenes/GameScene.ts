@@ -49,6 +49,8 @@ export interface LevelUpData {
   level: number;
   promotion: ClassDef | null;
   options: Upgrade[];
+  /** Cartas de nível: 'attr' (nível base) ou 'skill' (nível de classe) */
+  cardKind?: 'attr' | 'skill';
   /** Preenchidos na tela de escolha de classe */
   choiceTitle?: string;
   choiceSubtitle?: string;
@@ -106,6 +108,8 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   attrPoints = 0;
   /** Cartas de nível esperando escolha (uma por nível ganho) */
   pendingCards = 0;
+  /** Cartas de habilidade esperando (uma por nível de classe) */
+  pendingSkillCards = 0;
   /** Escolha da 1ª técnica do Espadachim esperando */
   pendingTechnique = false;
   /** Bônus de atributo vindos de equipamento e cartas (não custam pontos) */
@@ -302,6 +306,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     // sem pontos para distribuir: atributos vêm das cartas ao upar
     this.attrPoints = 0;
     this.pendingCards = 0;
+    this.pendingSkillCards = 0;
     this.pendingTechnique = false;
     this.cards = [];
     this.items = { asa: 0, pena: 0 };
@@ -1652,18 +1657,21 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   gainJob(n: number) {
     if (this.jobLevel >= MAX_JOB) return;
     this.jobXp += n;
+    let jobUp = false;
     while (this.jobXp >= jobForLevel(this.jobLevel) && this.jobLevel < MAX_JOB) {
       this.jobXp -= jobForLevel(this.jobLevel);
       this.jobLevel++;
       if (this.usesTree()) {
-        // teto de pontos por classe: 12 na 1ª classe e 18 na 2ª
-        if (this.classPoints < this.classPointCap()) {
-          this.classPoints++;
-          this.skillPoints += 1;
-          this.events.emit('toast', `Nível de classe ${this.jobLevel}! +1 ponto de habilidade`, '#9fc3ff');
-        }
+        // cada nível de classe dá uma carta de habilidade
+        this.pendingSkillCards++;
+        jobUp = true;
       } else if (this.jobLevel % 2 === 0) this.levelUpSkill();
       else if (this.jobLevel % 5 === 0) this.events.emit('toast', `Nível de classe ${this.jobLevel}! (+${(this.jobLevel - 1) * 2}% de dano)`, '#9fc3ff');
+    }
+    if (jobUp) {
+      this.fx.ring(this.player.x, this.player.y, 24, 4, 450, 0xffd27a, 0.5);
+      this.events.emit('toast', `Nível de classe ${this.jobLevel}! Nova habilidade para escolher`, '#ffd27a');
+      this.openLevelScreens();
     }
   }
 
@@ -1968,7 +1976,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
    */
   openLevelScreens() {
     if (this.choosing) return;
-    if (!this.classChoice() && !this.pendingCards && !this.pendingShop) return;
+    if (!this.classChoice() && !this.pendingTechnique && !this.pendingCards && !this.pendingSkillCards && !this.pendingShop) return;
     this.choosing = true;
     this.scene.pause();
     this.nextScreen();
@@ -1979,6 +1987,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     const choice = this.classChoice();
     if (choice) this.scene.launch('LevelUp', choice);
     else if (this.pendingTechnique) this.scene.launch('LevelUp', this.techniqueChoice());
+    else if (this.pendingSkillCards > 0) this.scene.launch('LevelUp', this.skillCardChoice());
     else if (this.pendingCards > 0) this.scene.launch('LevelUp', this.cardChoice());
     else this.afterScreens();
   }
@@ -2050,39 +2059,63 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   }
 
   /** Cartas do nível: até 3 habilidades/passivas + atributos (4 cartas) */
-  cardChoice(): LevelUpData {
-    const skills = this.pickWeighted(this.skillCards().map((c) => ({ v: c.id, w: c.w })), 3);
-    const attrs = this.pickWeighted(ATTR_IDS.map((a) => ({ v: a, w: this.attrWeights()[a] })), 4 - skills.length);
-    const options: Upgrade[] = [];
-    for (const id of skills) {
-      const n = treeNode(id);
-      const cur = this.nodeLevel(id);
-      const max = nodeMax(n);
-      const desc = n.passive
-        ? `${cur === 0 ? n.passive.desc + '\n' : ''}Nv ${cur + 1}: ${n.passive.per(cur + 1)}`
-        : SKILLS[id as SkillId].levelDesc[cur];
-      options.push({
-        id: `hab-${id}`,
-        title: `${cur === 0 ? 'NOVA: ' : ''}${nodeName(n)}  ${cur === 0 ? (n.passive ? '(passiva)' : '(ativa)') : `Nv ${cur + 1}/${max}`}`,
-        desc, color: nodeColor(n),
-        apply: (g: GameScene) => g.learnCard(id),
-      });
-    }
-    const v = this.attrCardValue();
-    for (const a of attrs) {
-      options.push({
-        id: `attr-${a}`, title: `+${v} ${ATTRS[a].short}  (${ATTRS[a].name}: ${this.attrs[a]} → ${Math.min(99, this.attrs[a] + v)})`,
-        desc: ATTRS[a].desc, color: ATTRS[a].color,
-        apply: (g: GameScene) => g.raiseAttr(a, v),
-      });
-    }
-    const slots = this.slotCount((x) => this.nodeLevel(x));
+  /** Carta de uma habilidade/passiva (nova ou próximo nível) */
+  private skillCard(id: TreeId): Upgrade {
+    const n = treeNode(id);
+    const cur = this.nodeLevel(id);
+    const max = nodeMax(n);
+    const desc = n.passive
+      ? `${cur === 0 ? n.passive.desc + '\n' : ''}Nv ${cur + 1}: ${n.passive.per(cur + 1)}`
+      : SKILLS[id as SkillId].levelDesc[cur];
     return {
-      level: this.level, promotion: null, options,
-      choiceTitle: `NÍVEL ${this.level}!  Escolha uma melhoria`,
-      choiceSubtitle: this.usesTree()
-        ? `Ativas ${slots.active}/${MAX_ACTIVE}   Passivas ${slots.passive}/${MAX_PASSIVE}${this.pendingCards > 1 ? `   •   mais ${this.pendingCards - 1} escolha(s)` : ''}`
-        : `Até o nível 5 o Aprendiz só melhora atributos${this.pendingCards > 1 ? `   •   mais ${this.pendingCards - 1} escolha(s)` : ''}`,
+      id: `hab-${id}`,
+      title: `${cur === 0 ? 'NOVA: ' : 'SUBIR: '}${nodeName(n)}  ${cur === 0 ? (n.passive ? '(passiva)' : '(ativa)') : `Nv ${cur} → ${cur + 1}/${max}`}`,
+      desc, color: nodeColor(n),
+      apply: (g: GameScene) => g.learnCard(id),
+    };
+  }
+
+  /** Cartas de atributo (sobe ao ganhar nível BASE) */
+  private attrCards(n: number): Upgrade[] {
+    const v = this.attrCardValue();
+    return this.pickWeighted(ATTR_IDS.map((a) => ({ v: a, w: this.attrWeights()[a] })), n).map((a) => ({
+      id: `attr-${a}`, title: `+${v} ${ATTRS[a].short}  (${ATTRS[a].name}: ${this.attrs[a]} → ${Math.min(99, this.attrs[a] + v)})`,
+      desc: ATTRS[a].desc, color: ATTRS[a].color,
+      apply: (g: GameScene) => g.raiseAttr(a, v),
+    }));
+  }
+
+  /** Nível BASE: 4 cartas de atributo */
+  cardChoice(): LevelUpData {
+    const more = this.pendingCards > 1 ? `   •   mais ${this.pendingCards - 1} escolha(s)` : '';
+    return {
+      level: this.level, promotion: null, options: this.attrCards(4), cardKind: 'attr',
+      choiceTitle: `NÍVEL ${this.level}!  Escolha um atributo`,
+      choiceSubtitle: `Nível base sobe atributos; nível de classe sobe habilidades${more}`,
+    };
+  }
+
+  /**
+   * Nível de CLASSE (job): 4 cartas de habilidade. Pelo menos 2 sobem habilidades que você
+   * já escolheu (quando houver); o resto são habilidades novas, se ainda houver vaga.
+   */
+  skillCardChoice(): LevelUpData {
+    const all = this.skillCards();
+    const owned = all.filter((c) => this.nodeLevel(c.id) > 0).map((c) => ({ v: c.id, w: c.w }));
+    const fresh = all.filter((c) => this.nodeLevel(c.id) === 0).map((c) => ({ v: c.id, w: c.w }));
+    let picks = this.pickWeighted(owned, 2);
+    picks = picks.concat(this.pickWeighted(fresh, 4 - picks.length));
+    if (picks.length < 4) picks = picks.concat(this.pickWeighted(owned.filter((o) => !picks.includes(o.v)), 4 - picks.length));
+    const slots = this.slotCount((x) => this.nodeLevel(x));
+    const more = this.pendingSkillCards > 1 ? `   •   mais ${this.pendingSkillCards - 1} escolha(s)` : '';
+    // tudo no nível máximo: vira carta de atributo
+    const options = picks.length ? picks.map((id) => this.skillCard(id)) : this.attrCards(4);
+    return {
+      level: this.level, promotion: null, options, cardKind: 'skill',
+      choiceTitle: `NÍVEL DE CLASSE ${this.jobLevel}!  Escolha uma habilidade`,
+      choiceSubtitle: picks.length
+        ? `Ativas ${slots.active}/${MAX_ACTIVE}   Passivas ${slots.passive}/${MAX_PASSIVE}${more}`
+        : `Todas as habilidades estão no máximo: escolha um atributo${more}`,
     };
   }
 
