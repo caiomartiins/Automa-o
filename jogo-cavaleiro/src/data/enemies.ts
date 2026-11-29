@@ -51,19 +51,19 @@ export const ENEMIES: EnemyDef[] = [
 
 /** Bafome: primeiro chefe (4:00 e depois a cada 8 minutos, alternando com o Minotauro) */
 export const BAFOME: EnemyDef = {
-  id: 'bafome', name: 'Bafome', texture: 'en-bafome', hp: 3200, speed: 72, damage: 34, xp: 220, radius: 34,
+  id: 'bafome', name: 'Bafome', texture: 'en-bafome', hp: 9000, speed: 72, damage: 48, xp: 220, radius: 34,
   from: 0, weight: 0, knockback: 0, scale: 2.9, boss: true, element: 'sombrio', race: 'demonio', size: 'grande', lv: 25
 };
 
 /** Carniçal: mini-chefe zumbi. Aparece aos 2 minutos e depois a cada 3min30s */
 export const ZUMBI: EnemyDef = {
-  id: 'zumbi', name: 'Carniçal', texture: 'en-zumbi', hp: 900, speed: 58, damage: 22, xp: 45, radius: 24,
+  id: 'zumbi', name: 'Carniçal', texture: 'en-zumbi', hp: 2000, speed: 58, damage: 28, xp: 45, radius: 24,
   from: 0, weight: 0, knockback: 0.1, scale: 2.1, miniboss: true,
   element: 'mortovivo', race: 'mortovivo', size: 'grande', lv: 15
 };
 /** Rainha Magmática: 2ª mini-chefe (alterna com o Carniçal: níveis 20, 40, 60...) */
 export const ARANHA: EnemyDef = {
-  id: 'aranha', name: 'Rainha Magmática', texture: 'en-aranha', hp: 1300, speed: 66, damage: 26, xp: 60, radius: 30,
+  id: 'aranha', name: 'Rainha Magmática', texture: 'en-aranha', hp: 3000, speed: 66, damage: 32, xp: 60, radius: 30,
   from: 0, weight: 0, knockback: 0.05, scale: 1.5, miniboss: true,
   element: 'fogo', race: 'inseto', size: 'grande', lv: 22
 };
@@ -75,14 +75,14 @@ export const FILHOTE: EnemyDef = {
 };
 /** Minotauro: segundo chefe */
 export const MINOTAURO: EnemyDef = {
-  id: 'minotauro', name: 'Minotauro Brutal', texture: 'en-minotauro', hp: 4800, speed: 86, damage: 40, xp: 240, radius: 32,
+  id: 'minotauro', name: 'Minotauro Brutal', texture: 'en-minotauro', hp: 28000, speed: 86, damage: 55, xp: 240, radius: 32,
   from: 0, weight: 0, knockback: 0, scale: 2.7, boss: true,
   element: 'terra', race: 'bruto', size: 'grande', lv: 30
 };
 
 /** Lorde Ossário: o chefe mais forte. Só aparece a partir do nível 60 (3º do rodízio: 60, 120, 180...) */
 export const LICH: EnemyDef = {
-  id: 'lich', name: 'Lorde Ossário', texture: 'en-lich', hp: 15000, speed: 78, damage: 60, xp: 420, radius: 38,
+  id: 'lich', name: 'Lorde Ossário', texture: 'en-lich', hp: 330000, speed: 78, damage: 95, xp: 420, radius: 38,
   from: 0, weight: 0, knockback: 0, scale: 1.9, boss: true,
   element: 'mortovivo', race: 'mortovivo', size: 'grande', lv: 40
 };

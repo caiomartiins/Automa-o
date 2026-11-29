@@ -58,11 +58,11 @@ export type Attrs = Record<Attr, number>;
 export const ATTR_IDS: Attr[] = ['for', 'agi', 'vit', 'int', 'des', 'sor'];
 
 export const ATTRS: Record<Attr, { short: string; name: string; desc: string; color: number }> = {
-  for: { short: 'FOR', name: 'Força', desc: 'Atq corpo a corpo: FOR + (FOR/10)². A cada 10 pontos o bônus cresce muito', color: 0xff7a6a },
+  for: { short: 'FOR', name: 'Força', desc: 'Atq corpo a corpo: FOR + (FOR/7)². A cada 7 pontos o bônus cresce muito', color: 0xff7a6a },
   agi: { short: 'AGI', name: 'Agilidade', desc: 'Flee (esquiva) +1 por ponto e velocidade de ataque', color: 0x7ae0a0 },
   vit: { short: 'VIT', name: 'Vitalidade', desc: '+1% de HP por ponto, defesa macia e resistência a estados. Paladino: dano das habilidades de escudo e sagradas', color: 0xffc06a },
   int: { short: 'INT', name: 'Inteligência', desc: 'Matq: de INT + (INT/7)² até INT + (INT/5)²', color: 0x9a8aff },
-  des: { short: 'DES', name: 'Destreza', desc: 'HIT +1 por ponto (acertar), Atq à distância: DES + (DES/10)²', color: 0x6ad0ff },
+  des: { short: 'DES', name: 'Destreza', desc: 'HIT +1 por ponto (acertar), Atq à distância: DES + (DES/7)²', color: 0x6ad0ff },
   sor: { short: 'SOR', name: 'Sorte', desc: 'Crítico +0,3% por ponto, esquiva perfeita e mais itens', color: 0xffe36a },
 };
 
@@ -92,7 +92,8 @@ export const attrCost = (value: number) => Math.floor((value - 1) / 10) + 2;
 
 /** Atq de status (físico): atributo principal + (principal/10)² + secundários */
 export function statusAtk(main: number, other: number, luk: number) {
-  return main + Math.floor(main / 10) ** 2 + Math.floor(other / 5) + Math.floor(luk / 5);
+  // (main/7)²: a FOR/DES/VIT cresce no mesmo ritmo da INT (antes /10 deixava os físicos muito atrás)
+  return main + Math.floor(main / 7) ** 2 + Math.floor(other / 5) + Math.floor(luk / 5);
 }
 
 /** Faixa de Matq pela INT */

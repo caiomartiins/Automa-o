@@ -116,6 +116,12 @@ Gosma, Esqueleto, **Lobo Cinzento** (a partir de 1:30, rápido e ágil; as horda
 
 ## Calendário de chefes
 
+**Chefes mais fortes:** Bafome 9.000 de vida base, Minotauro 28.000, Lorde Ossário 330.000; mini-chefes Carniçal 2.000 e Rainha 3.000 (todos crescem com o tempo de partida). Os ataques especiais batem mais forte (Bafome ×1,4, Minotauro ×1,5, Lorde Ossário ×2,4).
+
+**Barreira Ossária (Lorde Ossário):** só passa o dano completo de quem está com **equipamento completo**. A nota do equipamento soma as 8 vagas (comum 0,4 • lendário 0,8 • épico ou raro de chefe 1 • mítico 1,2); com nota 0,9 ou mais passa 100% do dano, sem itens só 3%. Ele também resiste a magia (-50%). Medido no nível 60: sem itens levaria de 13 a 48 minutos (impossível); com equipamento completo, cerca de 1 a 2 minutos.
+
+**Equilíbrio entre classes:** os monstros não sobem mais tanto de nível com o tempo (antes, no fim da partida, Cavaleiro e Arqueiro erravam 95% dos golpes por causa da esquiva); FOR/DES crescem no mesmo ritmo da INT; e as habilidades têm um multiplicador de poder (Cavaleiro/Paladino ×2,8, Arqueiro ×1,3). Medido no nível 60 sem itens: Mago 10-13 mil de dano/s, Atirador 9-12 mil, Caçador ~8 mil, Cavaleiro ~9 mil.
+
 Mini-chefe e chefe se alternam a cada 10 níveis. **Mini-chefes** nos níveis **10, 30, 50...** (Carniçal, Rainha Magmática, Carniçal...); **chefes** a cada **20 níveis**, o primeiro só no **nível 20**: **20** Bafome, **40** Minotauro, **60** Lorde Ossário, e o rodízio recomeça (cada volta do mesmo chefe vem bem mais forte).
 
 **Rainha Magmática** (`src/aranha.ts`): aranha de lava com Cuspe de Fogo, Pisada de Magma (deixa poça que queima), Teia (prende e deixa lento), Jato Ácido (envenena), Salto (marca o chão e cai em cima) e **Chuva de Magma** (bolas de magma caem nas marcas e deixam chamas no chão); fúria com metade da vida, quando chama a **Ninhada** (4 filhotes rápidos). Solta Presa de Magma, Capa de Seda Rubra e a carta dela.

@@ -958,6 +958,24 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     e.speed = e.def.speed;
   }
 
+  /**
+   * Nota do equipamento (0 a 1): soma das 8 vagas pela raridade do item
+   * (comum 0,4 • lendário 0,8 • épico ou raro de chefe 1 • mítico 1,2), dividida por 8.
+   */
+  gearScore() {
+    const equip = loadSave().equip as Record<string, string | undefined>;
+    let sum = 0;
+    for (const id of Object.values(equip)) {
+      const it = equipById(id);
+      if (!it) continue;
+      sum += it.glow ? 1.2 : it.drop || it.epic ? 1 : it.legend ? 0.8 : 0.4;
+    }
+    return Math.min(1, sum / 8);
+  }
+
+  /** Quanto do dano atravessa a Barreira Ossária (3% sem itens ... 100% com equipamento completo) */
+  lichBarrier = 1;
+
   /** Quantas vezes esse chefe já apareceu (cada volta fica mais forte) */
   private nextRound(id: string) {
     const r = this.bossRound[id] ?? 0;
@@ -987,7 +1005,9 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     if (!e) return;
     // da 2ª vez em diante: muito mais forte, já em fúria, ataques mais fortes e seguidos
     this.powerUpBoss(e, round);
-    const power = { dmg: 2 ** round, cd: Math.max(0.5, 1 - round * 0.3), enraged: round > 0 };
+    // força base dos ataques de cada chefe (o Lorde Ossário é o mais perigoso)
+    const base = { bafome: 1.4, minotauro: 1.5, lich: 2.4 }[id];
+    const power = { dmg: base * 2 ** round, cd: Math.max(0.5, 1 - round * 0.3), enraged: round > 0 };
     this.boss = e;
     this.clearForBoss();
     this.bossAIs.push(id === 'bafome' ? new BafomeAI(this, e, power) : id === 'minotauro' ? new MinotaurAI(this, e, power) : new LichAI(this, e, power));
@@ -996,6 +1016,14 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     this.cameras.main.flash(300, flash[0], flash[1], flash[2]);
     const name = { bafome: 'O BAFOME DESPERTOU!', minotauro: 'O MINOTAURO BRUTAL CHEGOU!', lich: 'O LORDE OSSÁRIO ERGUEU-SE DAS SOMBRAS!' }[id];
     this.events.emit('announce', round ? `${name}\nVOLTOU ${2 ** round}x MAIS FORTE! Desvie dos ataques!` : name);
+    if (id === 'lich') {
+      // equipamento completo (nota 0,9+) atravessa tudo; sem itens, só 3%
+      this.lichBarrier = Phaser.Math.Clamp((this.gearScore() - 0.3) / 0.6, 0.03, 1);
+      const pct = Math.round(this.lichBarrier * 100);
+      this.time.delayedCall(2600, () => this.events.emit('announce', pct >= 100
+        ? 'Seu equipamento atravessa a Barreira Ossária!'
+        : `BARREIRA OSSÁRIA: só ${pct}% do seu dano passa.\nEquipamento completo (épico, raro de chefe ou mítico) atravessa tudo.`));
+    }
   }
 
   /** O chefe chegou: 70% dos monstros comuns fogem (sem drop), menos os colados no jogador */
@@ -1072,10 +1100,12 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     const fortify = !boss && this.bossFight;
     e.spawn(def, x, y, hpScale(ts) * lv.hp * (fortify ? 2 : 1), dmgScale(ts) * lv.dmg * (fortify ? 1.5 : 1), def.boss ? 1 : speedScale(t) + lv.speed);
     // nível do monstro: define o acerto (HIT) e a esquiva (Flee)
-    const mlv = (def.lv ?? 1) + Math.floor(t / 60) * 2 + Math.max(0, this.level - 7) * 2;
+    // (antes subia +2 por minuto e +2 por nível do jogador: no fim da partida os físicos erravam quase tudo)
+    const mlv = (def.lv ?? 1) + Math.floor(t / 60) + Math.floor(Math.max(0, this.level - 7) * 0.6);
     e.mlv = mlv;
-    e.flee = Math.round(mlv * (def.agile ? 1.5 : 1));
-    e.hit = Math.round(mlv * 1.5 + 20);
+    // esquiva: ágeis esquivam mais; chefes são grandes e esquivam menos
+    e.flee = Math.round(mlv * (def.agile ? 1.2 : 0.6) * (boss ? 0.7 : 1));
+    e.hit = Math.round(mlv + 20);
     e.setDepth(y);
     return e;
   }
@@ -1146,6 +1176,8 @@ export class GameScene extends Phaser.Scene implements RpgHost {
         elemMult = elementMult(sk.element, e.def.element);
         mult *= elemMult * (1 + (this.mods.elemDmg[sk.element] ?? 0));
         mult *= sk.sizeMod?.[e.def.size] ?? 1;
+        // equilíbrio entre classes (Cavaleiro e Arqueiro sobem para perto do Mago)
+        mult *= sk.power ?? 1;
         // Perícia com Lança (montado rende 25% a mais)
         if (sk.spear && this.spearDmg) mult *= 1 + this.spearDmg * (this.mounted > 0 ? 1.25 : 1);
         if (sk.sword && this.swordDmg) mult *= 1 + this.swordDmg;
@@ -1161,6 +1193,9 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       // Fúria: dano extra com menos da metade do HP
       if (this.berserk && this.hp < this.stats.maxHp / 2) mult *= 1 + this.berserk;
       if (e.blocking) mult *= 0.2;
+      // Barreira Ossária: o Lorde Ossário só recebe o dano completo de quem está com equipamento completo;
+      // e, sendo um mago morto-vivo, resiste a magia (-50%)
+      if (e.def.id === 'lich') mult *= this.lichBarrier * (sk?.kind === 'magic' ? 0.5 : 1);
       const dmg = Math.max(1, Math.round(amount * mult * Phaser.Math.FloatBetween(0.9, 1.1)));
       e.hp -= dmg;
       e.setTintFill(0xffffff);

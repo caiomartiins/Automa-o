@@ -34,11 +34,14 @@ export interface SkillDef {
   twoHand?: boolean;
   /** Golpe de espada de uma mão (ganha o bônus da Perícia com Espada) */
   sword?: boolean;
+  /** Multiplicador de poder da habilidade (equilíbrio entre classes) */
+  power?: number;
 }
 
 export const SKILLS: Record<SkillId, SkillDef> = {
   // ---- Cavaleiro
   espada: {
+    power: 2.8,
     id: 'espada', name: 'Golpe de Espada', maxLevel: 10, color: 0xd8d8e8, element: 'neutro', kind: 'melee', sword: true, status: { id: 'sangrando', chance: 0.1 }, sizeMod: { grande: 0.85 },
     levelDesc: [
       'Golpe em arco na direção em que você anda.',
@@ -54,6 +57,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     ],
   },
   escudo: {
+    power: 2.8,
     id: 'escudo', name: 'Escudo Giratório', maxLevel: 10, color: 0x5a8cff, element: 'neutro', kind: 'melee', stat: 'vit', status: { id: 'atordoado', chance: 0.08 },
     levelDesc: [
       'Um escudo gira ao seu redor ferindo inimigos. Dano pelo maior entre FOR e VIT.',
@@ -69,6 +73,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     ],
   },
   lanca: {
+    power: 2.8,
     id: 'lanca', name: 'Investida de Lança', maxLevel: 5, color: 0xffd04a, element: 'neutro', kind: 'melee', status: { id: 'sangrando', chance: 0.2 }, sizeMod: { grande: 1.25 },
     levelDesc: [
       'Estocada longa que atravessa todos os inimigos.',
@@ -80,6 +85,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
   },
 
   impacto: {
+    power: 2.8,
     id: 'impacto', name: 'Golpe Devastador', maxLevel: 5, color: 0xffc04a, element: 'terra', kind: 'melee', status: { id: 'atordoado', chance: 0.3 }, sizeMod: { pequeno: 0.8, grande: 1.3 },
     levelDesc: [
       'Golpe com o espadão que explode no chão à sua frente.',
@@ -90,6 +96,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     ],
   },
   aura: {
+    power: 2.8,
     id: 'aura', name: 'Aura Sagrada', maxLevel: 5, color: 0xfff0a0, element: 'sagrado', kind: 'melee', stat: 'vit',
     levelDesc: [
       'Uma aura ao seu redor fere os inimigos e cura você aos poucos.',
@@ -251,6 +258,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
 
   // ---- Cavaleiro (espada e capa)
   investida: {
+    power: 2.8,
     id: 'investida', name: 'Investida Heroica', maxLevel: 5, color: 0xe8eef8, element: 'neutro', kind: 'melee', status: { id: 'sangrando', chance: 0.2 },
     levelDesc: [
       'Avança com a espada em linha reta, ferindo todos no caminho. Fica invulnerável durante o avanço.',
@@ -261,6 +269,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     ],
   },
   cortex: {
+    power: 2.8,
     id: 'cortex', name: 'Corte em X', maxLevel: 5, color: 0xffffff, element: 'neutro', kind: 'melee', status: { id: 'sangrando', chance: 0.3 }, sizeMod: { grande: 1.15 },
     levelDesc: [
       'Dois cortes cruzados à frente: cada inimigo leva dois golpes.',
@@ -271,6 +280,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     ],
   },
   turbilhao: {
+    power: 2.8,
     id: 'turbilhao', name: 'Turbilhão de Lâminas', maxLevel: 5, color: 0xcfe0ff, element: 'vento', kind: 'melee', status: { id: 'atordoado', chance: 0.12 },
     levelDesc: [
       'Gira com a espada, golpeando todos em volta várias vezes.',
@@ -283,6 +293,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
 
   // ---- Espadachim / Cavaleiro / Paladino: árvore
   explosao: {
+    power: 2.8,
     id: 'explosao', name: 'Impacto Explosivo', maxLevel: 10, color: 0xff8a3a, element: 'fogo', kind: 'melee', status: { id: 'queimando', chance: 0.25 },
     levelDesc: [
       'Explosão de fogo em volta que empurra os inimigos e deixa seus golpes com fogo por 5 s (+10% de dano).',
@@ -298,6 +309,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     ],
   },
   brandir: {
+    power: 2.8,
     id: 'brandir', name: 'Brandir Lança', maxLevel: 10, color: 0xffd04a, element: 'neutro', kind: 'melee', spear: true, status: { id: 'sangrando', chance: 0.15 }, sizeMod: { grande: 1.2 },
     levelDesc: [
       'Gira a lança num grande leque à frente, empurrando grupos de monstros.',
@@ -313,6 +325,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     ],
   },
   fulminante: {
+    power: 2.8,
     id: 'fulminante', name: 'Golpe Fulminante', maxLevel: 10, color: 0xfff0c0, element: 'neutro', kind: 'melee', twoHand: true, sizeMod: { grande: 1.1 },
     levelDesc: [
       'Golpe forte no inimigo mais próximo.',
@@ -343,6 +356,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     ],
   },
   perfurar: {
+    power: 2.8,
     id: 'perfurar', name: 'Perfurar', maxLevel: 10, color: 0xfff0b0, element: 'neutro', kind: 'melee', spear: true, status: { id: 'sangrando', chance: 0.12 },
     levelDesc: [
       'Estocadas rápidas no alvo mais próximo: 1 golpe em pequenos, 2 em médios, 3 em grandes.',
@@ -358,6 +372,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     ],
   },
   estocada: {
+    power: 2.8,
     id: 'estocada', name: 'Estocada', maxLevel: 10, color: 0xffd04a, element: 'neutro', kind: 'melee', spear: true, status: { id: 'atordoado', chance: 0.1 }, statusPerLv: 0.02,
     levelDesc: [
       'Estocada rápida em linha que joga os inimigos para longe e pode atordoar.',
@@ -373,6 +388,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     ],
   },
   lancabum: {
+    power: 2.8,
     id: 'lancabum', name: 'Lança Bumerangue', maxLevel: 5, color: 0xffe08a, element: 'neutro', kind: 'melee', spear: true, sizeMod: { grande: 1.15 },
     levelDesc: [
       'Arremessa a lança no inimigo mais distante ao alcance, empurrando-o.',
@@ -383,6 +399,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     ],
   },
   titan: {
+    power: 2.8,
     id: 'titan', name: 'Impacto do Titã', maxLevel: 10, color: 0xffd27a, element: 'neutro', kind: 'melee', twoHand: true, status: { id: 'atordoado', chance: 0.1 }, sizeMod: { grande: 1.2 },
     levelDesc: [
       'Golpe de espadão no alvo: acerta DUAS vezes todos os inimigos em volta dele.',
@@ -398,6 +415,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     ],
   },
   bumerangue: {
+    power: 2.8,
     id: 'bumerangue', name: 'Escudo Bumerangue', maxLevel: 5, color: 0xffe9a0, element: 'sagrado', kind: 'melee', stat: 'vit', status: { id: 'atordoado', chance: 0.12 },
     levelDesc: [
       'Arremessa o escudo, que atravessa vários inimigos.',
@@ -408,6 +426,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     ],
   },
   cruz: {
+    power: 2.8,
     id: 'cruz', name: 'Cruz Sagrada', maxLevel: 5, color: 0xfff0a0, element: 'sagrado', kind: 'melee', stat: 'vit', status: { id: 'atordoado', chance: 0.15 },
     levelDesc: [
       'Uma cruz de luz sagrada se abre ao seu redor. Muito forte contra mortos-vivos e demônios.',
@@ -418,6 +437,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     ],
   },
   duplo: {
+    power: 1.3,
     id: 'duplo', name: 'Disparo Duplo', maxLevel: 5, color: 0xe8c890, element: 'neutro', kind: 'ranged', sizeMod: { grande: 1.1 },
     levelDesc: [
       'Duas flechas fortes seguidas no inimigo mais próximo.',
@@ -428,6 +448,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     ],
   },
   rajada: {
+    power: 1.3,
     id: 'rajada', name: 'Chuva de Flechas', maxLevel: 5, color: 0xd8b070, element: 'neutro', kind: 'ranged',
     levelDesc: [
       'Uma chuva de flechas cai sobre um grupo de inimigos e os empurra.',
@@ -438,6 +459,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     ],
   },
   armadilha: {
+    power: 1.3,
     id: 'armadilha', name: 'Armadilha Explosiva', maxLevel: 5, color: 0xff9a3a, element: 'fogo', kind: 'ranged', status: { id: 'queimando', chance: 0.3 },
     levelDesc: [
       'Deixa armadilhas no chão que explodem quando um inimigo pisa.',
@@ -448,6 +470,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     ],
   },
   falcao: {
+    power: 1.3,
     id: 'falcao', name: 'Ataque do Falcão', maxLevel: 5, color: 0xc89a6a, element: 'neutro', kind: 'ranged',
     levelDesc: [
       'Seu falcão mergulha sobre vários inimigos da tela.',
@@ -458,6 +481,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     ],
   },
   explosiva: {
+    power: 1.3,
     id: 'explosiva', name: 'Flecha Explosiva', maxLevel: 5, color: 0xff7a3a, element: 'fogo', kind: 'ranged', status: { id: 'queimando', chance: 0.3 },
     levelDesc: [
       'Flecha com pólvora que explode em área ao acertar.',
@@ -470,6 +494,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
 
   // ---- Arqueiro
   flecha: {
+    power: 1.3,
     id: 'flecha', name: 'Flecha', maxLevel: 5, color: 0xc9a46a, element: 'neutro', kind: 'ranged', status: { id: 'sangrando', chance: 0.08 }, sizeMod: { grande: 0.9 },
     levelDesc: [
       'Atira flechas no inimigo mais próximo.',
@@ -480,6 +505,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     ],
   },
   chuva: {
+    power: 1.3,
     id: 'chuva', name: 'Saraivada das Sombras', maxLevel: 5, color: 0x9a7ad0, element: 'sombrio', kind: 'ranged', status: { id: 'envenenado', chance: 0.25 },
     levelDesc: [
       'Flechas sombrias caem sobre um grupo de inimigos.',
@@ -490,6 +516,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     ],
   },
   tiro: {
+    power: 1.3,
     id: 'tiro', name: 'Tiro Perfurante', maxLevel: 5, color: 0xffe36a, element: 'vento', kind: 'ranged', status: { id: 'sangrando', chance: 0.3 }, sizeMod: { grande: 1.2 },
     levelDesc: [
       'Flecha gigante que atravessa tudo em linha reta.',
