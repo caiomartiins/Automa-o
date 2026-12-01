@@ -1,16 +1,20 @@
-import type { ClassId, LineId } from './classes';
+import type { ClassId } from './classes';
 import type { PassiveFx } from './skilltree';
 
 /**
- * Árvore de passivas COMPARTILHADA (estilo ARPG): todas as classes usam a mesma árvore,
- * cada linhagem começa num canto. Pontos: 1 por nível base até o 20, depois 1 a cada 2 níveis.
+ * ÁRVORE DE PROGRESSÃO (passiva pura, estilo ARPG). Todo personagem começa no APRENDIZ, no centro,
+ * e pode seguir qualquer rota: KINA (vermelho, força/vida/corpo a corpo) no alto à direita,
+ * ARQUEIRO (verde, agilidade/destreza/crítico) à esquerda, MAGO (azul, inteligência/elementos) embaixo
+ * e o ramo DOURADO (híbrido, evasão/sorte) no alto. Pontes ligam as regiões vizinhas (builds híbridas).
+ * Pontos: 1 por nível base (Lv 99 = 98 pontos).
  * Nós: pequenos (+atributo/+%), notáveis (bônus forte) e chaves (bônus enorme com um preço).
  *
  * E a ASCENSÃO (2ª classe, nível 15): árvore pequena de notáveis poderosos da Ascensão escolhida.
  * 2 pontos nos níveis 15, 30, 45 e 60 (8 no total); cada notável custa 2.
  */
 
-export type NodeKind = 'origem' | 'inicio' | 'pequeno' | 'notavel' | 'chave';
+export type NodeKind = 'origem' | 'pequeno' | 'notavel' | 'chave';
+export type RegionId = 'kina' | 'arqueiro' | 'mago' | 'dourado' | 'ponte';
 
 export interface PNode {
   id: string;
@@ -21,165 +25,245 @@ export interface PNode {
   /** Posição no desenho (unidades da árvore, centro = 0,0) */
   x: number;
   y: number;
-  /** Linhagem cujo início é este nó */
-  line?: LineId;
+  region: RegionId;
 }
 
 export interface PLink { a: string; b: string }
 
-// ------------------------------------------------------------------ montagem da árvore
+export interface RegionDef { id: RegionId; name: string; color: number; angle: number }
+export const REGIONS: RegionDef[] = [
+  { id: 'kina', name: 'KINA', color: 0xff4a3a, angle: -15 },
+  { id: 'mago', name: 'MAGO', color: 0x3a8cff, angle: 75 },
+  { id: 'arqueiro', name: 'ARQUEIRO', color: 0x3ee06a, angle: 165 },
+  { id: 'dourado', name: 'HÍBRIDO', color: 0xffc23a, angle: 255 },
+];
+export const REGION_COLOR: Record<RegionId, number> = { kina: 0xff4a3a, mago: 0x3a8cff, arqueiro: 0x3ee06a, dourado: 0xffc23a, ponte: 0xc890ff };
 
+// ------------------------------------------------------------------ descrição automática
+
+const ATTR_N: Record<string, string> = { for: 'FOR', agi: 'AGI', vit: 'VIT', int: 'INT', des: 'DES', sor: 'SOR' };
+const ELEM_N: Record<string, string> = { fogo: 'Fogo', agua: 'Água', vento: 'Vento', terra: 'Terra', sagrado: 'Sagrado' };
+const pct = (v: number) => `${v > 0 ? '+' : '-'}${Math.round(Math.abs(v) * 100)}%`;
+const num = (v: number) => `${v > 0 ? '+' : '-'}${String(Math.abs(v)).replace('.', ',')}`;
+export function describeFx(f: PassiveFx): string {
+  const out: string[] = [];
+  if (f.attrs) {
+    const vals = Object.entries(f.attrs);
+    if (vals.length === 6 && vals.every(([, v]) => v === vals[0][1])) out.push(`${num(vals[0][1]!)} em todos os atributos`);
+    else for (const [k, v] of vals) out.push(`${num(v!)} ${ATTR_N[k]}`);
+  }
+  const allDmg = f.melee !== undefined && f.melee === f.ranged && f.melee === f.magic;
+  if (allDmg) out.push(`${pct(f.melee!)} de todo o dano`);
+  else {
+    if (f.melee) out.push(`${pct(f.melee)} de dano corpo a corpo`);
+    if (f.ranged) out.push(`${pct(f.ranged)} de dano à distância`);
+    if (f.magic) out.push(`${pct(f.magic)} de dano mágico`);
+  }
+  if (f.elem) {
+    const e = Object.entries(f.elem);
+    if (e.length >= 3 && e.every(([, v]) => v === e[0][1])) out.push(`${pct(e[0][1]!)} de dano elemental`);
+    else for (const [k, v] of e) out.push(`${pct(v!)} de dano de ${ELEM_N[k]}`);
+  }
+  if (f.hpPct) out.push(`${pct(f.hpPct)} de vida máxima`);
+  if (f.regen) out.push(`${num(f.regen)} vida/s`);
+  if (f.dmgTaken) out.push(f.dmgTaken > 0 ? `-${Math.round(f.dmgTaken * 100)}% de dano recebido` : `+${Math.round(-f.dmgTaken * 100)}% de dano recebido`);
+  if (f.haste) out.push(`${pct(f.haste)} de velocidade de ataque/conjuração`);
+  if (f.speedPct) out.push(`${pct(f.speedPct)} de movimento`);
+  if (f.crit) out.push(`${pct(f.crit)} de chance crítica`);
+  if (f.critDmg) out.push(`${pct(f.critDmg)} de dano crítico`);
+  if (f.flee) out.push(`${num(f.flee)} Flee`);
+  if (f.hit) out.push(`${num(f.hit)} HIT`);
+  if (f.poison) out.push(`${pct(f.poison)} de chance de envenenar`);
+  if (f.berserk) out.push(`${pct(f.berserk)} de dano com vida abaixo de 50%`);
+  if (f.resist) out.push(`${pct(f.resist)} de resistência a estados`);
+  if (f.counter) out.push(`${pct(f.counter)} de chance de revidar`);
+  return out.join(', ');
+}
+
+// ------------------------------------------------------------------ temas das regiões
+
+type N = [string, PassiveFx];
+interface Theme {
+  region: Exclude<RegionId, 'ponte'>;
+  smalls: N[];
+  /** hub, lado A, lado B, cima, meio, baixo, ponta */
+  notables: N[];
+  keys: [N, N];
+}
+const ALL = (v: number) => ({ for: v, agi: v, vit: v, int: v, des: v, sor: v });
+const ELEM = (v: number) => ({ fogo: v, agua: v, vento: v, terra: v });
+const DMG = (v: number) => ({ melee: v, ranged: v, magic: v });
+
+const THEMES: Theme[] = [
+  {
+    region: 'kina',
+    smalls: [
+      ['Força', { attrs: { for: 3 } }], ['Vitalidade', { attrs: { vit: 3 } }], ['Golpe Pesado', { melee: 0.05 }],
+      ['Vida', { hpPct: 0.04 }], ['Fôlego', { regen: 0.4 }], ['Couraça', { dmgTaken: 0.02 }], ['Ímpeto', { haste: 0.02, melee: 0.02 }],
+    ],
+    notables: [
+      ['Força Bruta', { attrs: { for: 6 }, melee: 0.1 }],
+      ['Vigor de Ferro', { hpPct: 0.12, regen: 1 }],
+      ['Encorajar', { haste: 0.08, speedPct: 0.06 }],
+      ['Sopro do Dragão', { elem: { fogo: 0.15 }, melee: 0.1 }],
+      ['Vontade Inabalável', { dmgTaken: 0.08, resist: 0.15 }],
+      ['Mestre de Combate', { melee: 0.15, hit: 10 }],
+      ['Coração de Guerreiro', { attrs: { for: 10, vit: 10 }, hpPct: 0.1 }],
+    ],
+    keys: [['Colosso Indomável', { hpPct: 0.5, speedPct: -0.2 }], ['Fúria Indomável', { melee: 0.4, dmgTaken: -0.15 }]],
+  },
+  {
+    region: 'mago',
+    smalls: [
+      ['Inteligência', { attrs: { int: 3 } }], ['Concentração', { attrs: { des: 3 } }], ['Faísca', { magic: 0.05 }],
+      ['Canalizar', { haste: 0.03 }], ['Chama', { elem: { fogo: 0.06 } }], ['Geada', { elem: { agua: 0.06 } }], ['Relâmpago', { elem: { vento: 0.06 } }],
+    ],
+    notables: [
+      ['Sintonia Elemental', { elem: ELEM(0.1) }],
+      ['Fluxo de Mana', { regen: 1.5, dmgTaken: 0.06 }],
+      ['Mente Afiada', { attrs: { int: 8 } }],
+      ['Maestria Arcana', { magic: 0.18 }],
+      ['Escalonamento Arcano', { attrs: { int: 10 }, haste: 0.08 }],
+      ['Foco Arcano', { critDmg: 0.2, crit: 0.03 }],
+      ['Arquimago', { magic: 0.25, elem: ELEM(0.1) }],
+    ],
+    keys: [['Mente Ardente', { magic: 0.4, hpPct: -0.25 }], ['Eco Arcano', { haste: 0.3, speedPct: -0.15 }]],
+  },
+  {
+    region: 'arqueiro',
+    smalls: [
+      ['Agilidade', { attrs: { agi: 3 } }], ['Destreza', { attrs: { des: 3 } }], ['Tiro Firme', { ranged: 0.05 }],
+      ['Reflexos', { flee: 4 }], ['Ponta Afiada', { crit: 0.02 }], ['Corda Tensa', { haste: 0.03 }], ['Pontaria', { hit: 5, ranged: 0.02 }],
+    ],
+    notables: [
+      ['Olhar Atento', { attrs: { des: 6 }, ranged: 0.1 }],
+      ['Evasão', { flee: 10, speedPct: 0.05 }],
+      ['Velocidade de Ataque', { haste: 0.12 }],
+      ['Precisão Crítica', { critDmg: 0.3, hit: 10 }],
+      ['Flecha Silenciosa', { ranged: 0.15, poison: 0.1 }],
+      ['Chance Crítica', { crit: 0.06 }],
+      ['Maestria do Arco', { ranged: 0.25, attrs: { agi: 8 } }],
+    ],
+    keys: [['Olho do Falcão', { crit: 0.12, critDmg: 0.6, haste: -0.2 }], ['Tempestade de Flechas', { haste: 0.3, ...DMG(-0.15) }]],
+  },
+  {
+    region: 'dourado',
+    smalls: [
+      ['Agilidade', { attrs: { agi: 2, sor: 2 } }], ['Esquiva', { flee: 3 }], ['Passo Leve', { speedPct: 0.03 }],
+      ['Sorte', { attrs: { sor: 3 } }], ['Versátil', DMG(0.03)], ['Adaptação', { attrs: ALL(1) }], ['Resiliência', { hpPct: 0.03 }],
+    ],
+    notables: [
+      ['Aprendiz Desperto', { attrs: ALL(3) }],
+      ['Andarilho Evasivo', { flee: 8, speedPct: 0.08 }],
+      ['Sorte Grande', { attrs: { sor: 10 }, crit: 0.03 }],
+      ['Instinto Evasivo', { flee: 12, regen: 1 }],
+      ['Versatilidade', DMG(0.08)],
+      ['Sobrevivente', { hpPct: 0.1, dmgTaken: 0.05 }],
+      ['Mestre de Todos', { attrs: ALL(5), ...DMG(0.1) }],
+    ],
+    keys: [['Equilíbrio Perfeito', { ...DMG(0.15), hpPct: -0.1 }], ['Passo Fantasma', { flee: 20, speedPct: 0.1, hpPct: -0.15 }]],
+  },
+];
+
+// ------------------------------------------------------------------ molde de cada região
+// coordenadas locais: x = para fora do centro, y = lado (+y = sentido horário). kind: s pequeno, n notável, k chave
+
+const SLOTS: [string, 's' | 'n' | 'k', number, number][] = [
+  ['t1', 's', 1.5, 0], ['t2', 's', 2.5, 0], ['H', 'n', 3.5, 0],
+  ['a1', 's', 2.9, -1.15], ['aN', 'n', 3.4, -1.7], ['b1', 's', 2.9, 1.15], ['bN', 'n', 3.4, 1.7],
+  ['u1', 's', 4.4, -1.0], ['u2', 's', 5.2, -1.65], ['uN', 'n', 6.0, -2.3], ['u3', 's', 6.9, -2.75], ['u4', 's', 7.8, -3.1], ['K1', 'k', 8.8, -3.4],
+  ['m1', 's', 4.6, 0], ['m2', 's', 5.6, 0], ['mN', 'n', 6.6, 0], ['m3', 's', 7.6, 0], ['m4', 's', 8.6, 0], ['m5', 's', 9.6, 0], ['M2', 'n', 10.7, 0],
+  ['l1', 's', 4.4, 1.0], ['l2', 's', 5.2, 1.65], ['lN', 'n', 6.0, 2.3], ['l3', 's', 6.9, 2.75], ['l4', 's', 7.8, 3.1], ['K2', 'k', 8.8, 3.4],
+  ['c1', 's', 6.5, -1.15], ['c2', 's', 6.5, 1.15], ['o1', 's', 8.9, -1.5], ['o2', 's', 8.9, 1.5],
+  ['q1', 's', 11.5, -0.85], ['q2', 's', 11.5, 0.85],
+];
+const SLOT_LINKS: [string, string][] = [
+  ['t1', 't2'], ['t2', 'H'], ['t1', 'a1'], ['a1', 'aN'], ['t1', 'b1'], ['b1', 'bN'],
+  ['H', 'u1'], ['u1', 'u2'], ['u2', 'uN'], ['uN', 'u3'], ['u3', 'u4'], ['u4', 'K1'],
+  ['H', 'm1'], ['m1', 'm2'], ['m2', 'mN'], ['mN', 'm3'], ['m3', 'm4'], ['m4', 'm5'], ['m5', 'M2'],
+  ['H', 'l1'], ['l1', 'l2'], ['l2', 'lN'], ['lN', 'l3'], ['l3', 'l4'], ['l4', 'K2'],
+  ['uN', 'c1'], ['c1', 'mN'], ['lN', 'c2'], ['c2', 'mN'], ['m4', 'o1'], ['o1', 'u4'], ['m4', 'o2'], ['o2', 'l4'],
+  ['M2', 'q1'], ['M2', 'q2'],
+];
+const NOTABLE_ORDER = ['H', 'aN', 'bN', 'uN', 'mN', 'lN', 'M2'];
+
+// ------------------------------------------------------------------ montagem
+
+const U = 62;
 const nodes: PNode[] = [];
 const links: PLink[] = [];
 const link = (a: string, b: string) => links.push({ a, b });
+const add = (id: string, region: RegionId, kind: NodeKind, [name, fx]: N, x: number, y: number, prefix = '') =>
+  nodes.push({ id, name, kind, fx, desc: prefix + describeFx(fx), x, y, region });
 
-nodes.push({ id: 'origem', name: 'Origem', kind: 'origem', desc: 'Ponto de partida de todas as classes.', fx: {}, x: 0, y: 0 });
+nodes.push({ id: 'origem', name: 'Aprendiz', kind: 'origem', desc: 'Ponto de partida de todos. Siga para qualquer região: Kina, Arqueiro, Mago ou o ramo Híbrido.', fx: {}, x: 0, y: 0, region: 'dourado' });
 
-interface ArmTheme {
-  line: LineId;
-  angle: number;
-  start: string;
-  path: [string, PassiveFx, string][];
-  smalls: [string, PassiveFx, string][];
-  notables: [string, PassiveFx, string][];
-  side: [string, PassiveFx, string];
-  keystone: [string, PassiveFx, string];
+for (const th of THEMES) {
+  const reg = REGIONS.find((r) => r.id === th.region)!;
+  const rad = (reg.angle * Math.PI) / 180;
+  const pos = (lx: number, ly: number) => ({ x: (lx * Math.cos(rad) - ly * Math.sin(rad)) * U, y: (lx * Math.sin(rad) + ly * Math.cos(rad)) * U });
+  let si = 0;
+  for (const [key, k, lx, ly] of SLOTS) {
+    const { x, y } = pos(lx, ly);
+    const id = `${th.region}-${key}`;
+    if (k === 'n') add(id, th.region, 'notavel', th.notables[NOTABLE_ORDER.indexOf(key)], x, y);
+    else if (k === 'k') add(id, th.region, 'chave', th.keys[key === 'K1' ? 0 : 1], x, y, 'CHAVE: ');
+    else add(id, th.region, 'pequeno', th.smalls[si++ % th.smalls.length], x, y);
+  }
+  for (const [a, b] of SLOT_LINKS) link(`${th.region}-${a}`, `${th.region}-${b}`);
+  link('origem', `${th.region}-t1`);
 }
 
-const ARMS: ArmTheme[] = [
-  {
-    line: 'espadachim', angle: -150, start: 'Caminho da Espada',
-    path: [['Vigor', { attrs: { vit: 2 } }, '+2 VIT'], ['Força', { attrs: { for: 2 } }, '+2 FOR'], ['Têmpera', { hpPct: 0.03 }, '+3% de vida máxima']],
-    smalls: [
-      ['Golpe Pesado', { melee: 0.05 }, '+5% de dano corpo a corpo'], ['Músculos', { attrs: { for: 3 } }, '+3 FOR'],
-      ['Couraça', { dmgTaken: 0.03 }, '-3% de dano recebido'], ['Robustez', { attrs: { vit: 3 } }, '+3 VIT'],
-      ['Fôlego', { regen: 0.4 }, '+0,4 vida/s'], ['Fio da Lâmina', { melee: 0.05, hit: 3 }, '+5% corpo a corpo e +3 HIT'],
-      ['Ombros Largos', { hpPct: 0.04 }, '+4% de vida máxima'],
-    ],
-    notables: [
-      ['Lâmina Firme', { melee: 0.15, hit: 10 }, '+15% de dano corpo a corpo e +10 HIT'],
-      ['Pele de Aço', { hpPct: 0.12, dmgTaken: 0.06 }, '+12% de vida máxima e -6% de dano recebido'],
-      ['Sede de Sangue', { berserk: 0.2, regen: 1 }, '+20% de dano com vida abaixo de 50% e +1 vida/s'],
-    ],
-    side: ['Guarda Alta', { dmgTaken: 0.05, attrs: { vit: 2 } }, '-5% de dano recebido e +2 VIT'],
-    keystone: ['Coração de Ferro', { hpPct: 0.4, speedPct: -0.15 }, 'CHAVE: +40% de vida máxima, mas -15% de velocidade de movimento'],
-  },
-  {
-    line: 'mago', angle: -30, start: 'Caminho Arcano',
-    path: [['Intelecto', { attrs: { int: 2 } }, '+2 INT'], ['Concentração', { attrs: { des: 2 } }, '+2 DES'], ['Canalizar', { haste: 0.03 }, '+3% de velocidade de ataque/conjuração']],
-    smalls: [
-      ['Faísca', { magic: 0.05 }, '+5% de dano mágico'], ['Sabedoria', { attrs: { int: 3 } }, '+3 INT'],
-      ['Ritmo Arcano', { haste: 0.04 }, '+4% de velocidade'], ['Destreza Mental', { attrs: { des: 3 } }, '+3 DES'],
-      ['Chama Viva', { elem: { fogo: 0.08 } }, '+8% de dano de Fogo'], ['Gelo Eterno', { elem: { agua: 0.08 } }, '+8% de dano de Água/Gelo'],
-      ['Eletricidade', { elem: { vento: 0.08 } }, '+8% de dano de Vento/Raio'],
-    ],
-    notables: [
-      ['Fluxo Arcano', { magic: 0.15, haste: 0.08 }, '+15% de dano mágico e +8% de velocidade'],
-      ['Mente Elemental', { elem: { fogo: 0.12, agua: 0.12, vento: 0.12, terra: 0.12 } }, '+12% de dano de Fogo, Água, Vento e Terra'],
-      ['Barreira de Mana', { dmgTaken: 0.08, regen: 1 }, '-8% de dano recebido e +1 vida/s'],
-    ],
-    side: ['Estudo Profundo', { attrs: { int: 2 }, critDmg: 0.1 }, '+2 INT e +10% de dano crítico'],
-    keystone: ['Mente Ardente', { magic: 0.4, hpPct: -0.25 }, 'CHAVE: +40% de dano mágico, mas -25% de vida máxima'],
-  },
-  {
-    line: 'arqueiro', angle: 90, start: 'Caminho da Flecha',
-    path: [['Pontaria', { attrs: { des: 2 } }, '+2 DES'], ['Agilidade', { attrs: { agi: 2 } }, '+2 AGI'], ['Passo Rápido', { speedPct: 0.03 }, '+3% de movimento']],
-    smalls: [
-      ['Tiro Firme', { ranged: 0.05 }, '+5% de dano à distância'], ['Mira', { attrs: { des: 3 } }, '+3 DES'],
-      ['Reflexos', { flee: 4 }, '+4 Flee'], ['Pés Ligeiros', { attrs: { agi: 3 } }, '+3 AGI'],
-      ['Ponta Afiada', { crit: 0.02 }, '+2% de crítico'], ['Corda Tensa', { ranged: 0.05, hit: 3 }, '+5% à distância e +3 HIT'],
-      ['Sorte do Caçador', { attrs: { sor: 3 } }, '+3 SOR'],
-    ],
-    notables: [
-      ['Olho de Águia', { ranged: 0.15, crit: 0.03 }, '+15% de dano à distância e +3% de crítico'],
-      ['Passos Leves', { speedPct: 0.1, flee: 6 }, '+10% de movimento e +6 Flee'],
-      ['Precisão Letal', { critDmg: 0.25, hit: 10 }, '+25% de dano crítico e +10 HIT'],
-    ],
-    side: ['Veneno nas Pontas', { poison: 0.08, ranged: 0.04 }, '8% de chance de envenenar e +4% à distância'],
-    keystone: ['Chuva Eterna', { haste: 0.3, ranged: -0.12, melee: -0.12, magic: -0.12 }, 'CHAVE: +30% de velocidade de ataque, mas -12% de dano'],
-  },
+// pontes híbridas: do lado B (+y) de uma região até o lado A (-y) da vizinha no sentido horário
+const BRIDGES: [RegionId, RegionId, string, N[], N][] = [
+  ['kina', 'mago', 'lamina', [['Lâmina Rúnica', { attrs: { for: 2, int: 2 } }], ['Golpe Arcano', { melee: 0.04, magic: 0.04 }]],
+    ['Lâmina Arcana', { melee: 0.12, magic: 0.12, attrs: { for: 3, int: 3 } }]],
+  ['mago', 'arqueiro', 'flecha', [['Flecha Mística', { attrs: { int: 2, des: 2 } }], ['Olhar Arcano', { magic: 0.04, ranged: 0.04 }]],
+    ['Flecha Arcana', { magic: 0.12, ranged: 0.12, attrs: { int: 3, des: 3 } }]],
+  ['arqueiro', 'dourado', 'batedor', [['Passos do Batedor', { attrs: { agi: 2, sor: 2 } }], ['Olhos Rápidos', { flee: 4, ranged: 0.03 }]],
+    ['Batedor Evasivo', { flee: 10, ranged: 0.1, speedPct: 0.05 }]],
+  ['dourado', 'kina', 'duelista', [['Guerreiro Ágil', { attrs: { for: 2, agi: 2 } }], ['Esgrima', { melee: 0.04, flee: 3 }]],
+    ['Investida Veloz', { melee: 0.1, speedPct: 0.08, flee: 6 }]],
 ];
+for (const [ra, rb, key, smalls, notable] of BRIDGES) {
+  const A = nodes.find((n) => n.id === `${ra}-bN`)!;
+  const B = nodes.find((n) => n.id === `${rb}-aN`)!;
+  let a0 = Math.atan2(A.y, A.x);
+  let a1 = Math.atan2(B.y, B.x);
+  if (a1 < a0) a1 += Math.PI * 2;
+  const r0 = Math.hypot(A.x, A.y);
+  const r1 = Math.hypot(B.x, B.y);
+  const arc = ((a1 - a0) * (r0 + r1)) / 2 / U;
+  const count = Math.max(3, Math.min(7, Math.round(arc / 1.0) - 1));
+  let prev = A.id;
+  for (let i = 1; i <= count; i++) {
+    const t = i / (count + 1);
+    const ang = a0 + (a1 - a0) * t;
+    const r = r0 + (r1 - r0) * t + Math.sin(Math.PI * t) * 1.3 * U;
+    const id = `ponte-${key}-${i}`;
+    const mid = i === Math.ceil(count / 2);
+    if (mid) add(id, 'ponte', 'notavel', notable, Math.cos(ang) * r, Math.sin(ang) * r);
+    else add(id, 'ponte', 'pequeno', smalls[(i - 1) % smalls.length], Math.cos(ang) * r, Math.sin(ang) * r);
+    link(prev, id);
+    prev = id;
+  }
+  link(prev, B.id);
+}
 
-const U = 62;
-ARMS.forEach((arm, ai) => {
-  const rad = (arm.angle * Math.PI) / 180;
-  const put = (id: string, name: string, kind: NodeKind, fx: PassiveFx, desc: string, lx: number, ly: number, line?: LineId) => {
-    const x = (lx * Math.cos(rad) - ly * Math.sin(rad)) * U;
-    const y = (lx * Math.sin(rad) + ly * Math.cos(rad)) * U;
-    nodes.push({ id, name, kind, fx, desc, x, y, line });
-  };
-  const p = (k: number) => `${arm.line}-p${k}`;
-  arm.path.forEach(([name, fx, desc], k) => put(p(k), name, 'pequeno', fx, desc, k + 1, 0));
-  link('origem', p(0));
-  link(p(0), p(1));
-  link(p(1), p(2));
-  const start = `${arm.line}-inicio`;
-  put(start, arm.start, 'inicio', {}, `Início da linhagem ${arm.line === 'espadachim' ? 'do Espadachim' : arm.line === 'mago' ? 'do Mago' : 'do Arqueiro'} (liberado ao escolher a profissão).`, 4, 0, arm.line);
-  link(p(2), start);
-  // lateral perto do centro
-  put(`${arm.line}-lado`, arm.side[0], 'notavel', arm.side[1], arm.side[2], 2.3, 1.25);
-  link(p(1), `${arm.line}-lado`);
-  // três ramos a partir do início
-  const s = arm.smalls;
-  const branch = (b: string, pts: [number, number][], items: [string, PassiveFx, string][], notable: [string, PassiveFx, string]) => {
-    let prev = start;
-    items.forEach(([name, fx, desc], k) => {
-      const id = `${arm.line}-${b}${k}`;
-      put(id, name, 'pequeno', fx, desc, pts[k][0], pts[k][1]);
-      link(prev, id);
-      prev = id;
-    });
-    const nid = `${arm.line}-${b}N`;
-    const last = pts[pts.length - 1];
-    put(nid, notable[0], 'notavel', notable[1], notable[2], last[0] + 1, last[1] + Math.sign(last[1]) * 0.4);
-    link(prev, nid);
-    return nid;
-  };
-  branch('a', [[5, -1], [6, -1.5]], [s[0], s[1]], arm.notables[0]);
-  const mid = branch('b', [[5, 0], [6, 0]], [s[2], s[3]], arm.notables[1]);
-  branch('c', [[5, 1], [6, 1.5]], [s[4], s[5]], arm.notables[2]);
-  // chave no fim do ramo do meio (com um pequeno antes)
-  put(`${arm.line}-b2`, s[6][0], 'pequeno', s[6][1], s[6][2], 8, 0);
-  link(mid, `${arm.line}-b2`);
-  put(`${arm.line}-chave`, arm.keystone[0], 'chave', arm.keystone[1], arm.keystone[2], 9.2, 0);
-  link(`${arm.line}-b2`, `${arm.line}-chave`);
-  void ai;
-});
-
-// pontes entre as linhagens (builds híbridas), ligando o 2º nó de cada caminho
-const BRIDGES: [LineId, LineId, [string, PassiveFx, string], [string, PassiveFx, string]][] = [
-  ['espadachim', 'mago', ['Lâmina Rúnica', { attrs: { for: 2, int: 2 } }, '+2 FOR e +2 INT'], ['Golpe Arcano', { melee: 0.04, magic: 0.04 }, '+4% corpo a corpo e mágico']],
-  ['mago', 'arqueiro', ['Flecha Mística', { attrs: { int: 2, des: 2 } }, '+2 INT e +2 DES'], ['Olhar Arcano', { magic: 0.04, ranged: 0.04 }, '+4% mágico e à distância']],
-  ['arqueiro', 'espadachim', ['Batedor', { attrs: { agi: 2, vit: 2 } }, '+2 AGI e +2 VIT'], ['Mercenário', { melee: 0.04, ranged: 0.04 }, '+4% corpo a corpo e à distância']],
-];
-for (const [a, b, n1, n2] of BRIDGES) {
-  const na = nodes.find((n) => n.id === `${a}-p1`)!;
-  const nb = nodes.find((n) => n.id === `${b}-p1`)!;
-  const id1 = `ponte-${a}-${b}-1`;
-  const id2 = `ponte-${a}-${b}-2`;
-  // dois nós no arco entre os caminhos, um pouco para fora
-  const mid = (t: number) => {
-    const x = na.x + (nb.x - na.x) * t;
-    const y = na.y + (nb.y - na.y) * t;
-    const len = Math.hypot(x, y) || 1;
-    return { x: (x / len) * 2.8 * U, y: (y / len) * 2.8 * U };
-  };
-  const m1 = mid(0.33);
-  const m2 = mid(0.67);
-  nodes.push({ id: id1, name: n1[0], kind: 'pequeno', fx: n1[1], desc: n1[2], x: m1.x, y: m1.y });
-  nodes.push({ id: id2, name: n2[0], kind: 'pequeno', fx: n2[1], desc: n2[2], x: m2.x, y: m2.y });
-  link(na.id, id1);
-  link(id1, id2);
-  link(id2, nb.id);
+const byId = new Map(nodes.map((n) => [n.id, n]));
+const adj = new Map<string, string[]>();
+for (const l of links) {
+  adj.set(l.a, [...(adj.get(l.a) ?? []), l.b]);
+  adj.set(l.b, [...(adj.get(l.b) ?? []), l.a]);
 }
 
 export const PASSIVE_NODES = nodes;
 export const PASSIVE_LINKS = links;
-export const pnode = (id: string) => nodes.find((n) => n.id === id)!;
-export const neighbors = (id: string) => links.filter((l) => l.a === id || l.b === id).map((l) => (l.a === id ? l.b : l.a));
+export const pnode = (id: string) => byId.get(id)!;
+export const neighbors = (id: string) => adj.get(id) ?? [];
 
-/** Pontos de passiva ganhos ao chegar no nível `level` */
-export const passivePointsAt = (level: number) => (level <= 20 ? 1 : level % 2 === 0 ? 1 : 0);
+/** Pontos de passiva ganhos ao chegar no nível `level` (1 por nível base até o 99) */
+export const passivePointsAt = (level: number) => (level >= 2 && level <= 99 ? 1 : 0);
 
 // ------------------------------------------------------------------ ascensões
 

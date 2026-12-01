@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { GameScene } from './GameScene';
-import { CLASSES, LINES } from '../data/classes';
-import { ASC_COST, PASSIVE_LINKS, PASSIVE_NODES, ascSwapCost, pnode, type PNode } from '../data/passivetree';
+import { CLASSES } from '../data/classes';
+import { ASC_COST, PASSIVE_LINKS, PASSIVE_NODES, REGIONS, REGION_COLOR, ascSwapCost, pnode, type PNode, type RegionId } from '../data/passivetree';
 import { loadSave } from '../save';
 import { dim, isPortrait, onResize, uiButton, uiPanel, uiScale, uiWindow, WIN, wtext } from '../ui';
 
@@ -16,8 +16,16 @@ interface TreeData {
   armed?: boolean;
 }
 
-const KIND_R: Record<PNode['kind'], number> = { origem: 15, inicio: 14, pequeno: 9, notavel: 15, chave: 19 };
-const KIND_NAME: Record<PNode['kind'], string> = { origem: 'Origem', inicio: 'Início de linhagem', pequeno: 'Pequeno', notavel: 'Notável', chave: 'CHAVE' };
+const KIND_R: Record<PNode['kind'], number> = { origem: 26, pequeno: 8, notavel: 14, chave: 18 };
+const KIND_NAME: Record<PNode['kind'], string> = { origem: 'Centro', pequeno: 'Pequeno', notavel: 'Notável', chave: 'CHAVE' };
+const REGION_NAME: Record<RegionId, string> = { kina: 'Kina', arqueiro: 'Arqueiro', mago: 'Mago', dourado: 'Híbrido', ponte: 'Ponte híbrida' };
+/** Clareia uma cor (0..1 em direção ao branco) */
+const lighten = (c: number, k: number) => {
+  const r = (c >> 16) & 255;
+  const g = (c >> 8) & 255;
+  const b = c & 255;
+  return (Math.round(r + (255 - r) * k) << 16) | (Math.round(g + (255 - g) * k) << 8) | Math.round(b + (255 - b) * k);
+};
 
 /** Fecha a tela da árvore e volta para onde estava */
 function closeTo(scene: Phaser.Scene, d: TreeData) {
@@ -61,58 +69,170 @@ export class PassivesScene extends Phaser.Scene {
     const areaY = win.top + 6;
     const areaH = h - areaY - infoH - btnH - 28;
     const areaW = w - pad * 2;
-    c.add(uiPanel(this, pad, areaY, areaW, areaH, 0x0f1220));
+    c.add(uiPanel(this, pad, areaY, areaW, areaH, 0x090b14));
 
-    // ---- grafo: arrastar move, botões mudam o zoom
-    const zoom = this.d.zoom ?? (portrait ? 0.95 : 0.8) * s * 0.75;
-    const start = g.line ? pnode(`${g.line}-inicio`) : pnode('origem');
-    const ox = this.d.ox ?? -start.x * zoom * 0.6;
-    const oy = this.d.oy ?? -start.y * zoom * 0.6;
-    const graph = this.add.container(8 + pad + areaW / 2 + ox, 8 + areaY + areaH / 2 + oy);
-    const mask = this.make.graphics({ x: 0, y: 0 }, false).fillRect(8 + pad, 8 + areaY, areaW, areaH).createGeometryMask();
+    // ---- grafo: arrastar move, pinça/roda/botões mudam o zoom
+    const ax = 8 + pad;
+    const ay = 8 + areaY;
+    const cx = ax + areaW / 2;
+    const cy = ay + areaH / 2;
+    const zoom = this.d.zoom ?? Math.min(areaW, areaH) / 2 / (6.2 * 62);
+    const ox = this.d.ox ?? 0;
+    const oy = this.d.oy ?? 0;
+    const graph = this.add.container(cx + ox, cy + oy);
+    const mask = this.make.graphics({ x: 0, y: 0 }, false).fillRect(ax, ay, areaW, areaH).createGeometryMask();
     graph.setMask(mask);
+    const sel = this.d.sel ? pnode(this.d.sel) : null;
+    const has = (id: string) => g.allocated.has(id);
+    const colorOf = (n: PNode) => (n.kind === 'origem' ? 0xffd27a : REGION_COLOR[n.region]);
+
+    // fundo: anéis e raios suaves de cada região
+    const bg = this.add.graphics();
+    for (const r of [4, 7.5, 11]) bg.lineStyle(1, 0x2a3150, 0.5).strokeCircle(0, 0, r * 62 * zoom);
+    for (const reg of REGIONS) {
+      const rad = (reg.angle * Math.PI) / 180;
+      bg.fillStyle(reg.color, 0.05).slice(0, 0, 12.5 * 62 * zoom, rad - 0.5, rad + 0.5).fillPath();
+    }
+    graph.add(bg);
+
+    // ligações: cor da região, com brilho quando os dois lados estão escolhidos
     const lines = this.add.graphics();
     for (const l of PASSIVE_LINKS) {
       const a = pnode(l.a);
       const b = pnode(l.b);
-      const on = g.allocated.has(a.id) && g.allocated.has(b.id);
-      const half = g.allocated.has(a.id) || g.allocated.has(b.id);
-      lines.lineStyle(on ? 5 : 3, on ? 0xf2c45c : half ? 0x6a7aa0 : 0x353b52, 1).lineBetween(a.x * zoom, a.y * zoom, b.x * zoom, b.y * zoom);
+      const col = a.kind === 'origem' ? colorOf(b) : a.region === 'ponte' || b.region === 'ponte' ? REGION_COLOR.ponte : colorOf(a);
+      const on = has(a.id) && has(b.id);
+      const half = has(a.id) || has(b.id);
+      const x1 = a.x * zoom, y1 = a.y * zoom, x2 = b.x * zoom, y2 = b.y * zoom;
+      if (on) {
+        lines.lineStyle(10, col, 0.22).lineBetween(x1, y1, x2, y2);
+        lines.lineStyle(4, lighten(col, 0.35), 1).lineBetween(x1, y1, x2, y2);
+      } else lines.lineStyle(half ? 3 : 2.5, col, half ? 0.6 : 0.22).lineBetween(x1, y1, x2, y2);
     }
     graph.add(lines);
-    const sel = this.d.sel ? pnode(this.d.sel) : null;
+
+    // nós (um único Graphics: leve no celular)
+    const dots = this.add.graphics();
+    const k = Phaser.Math.Clamp(zoom * 1.6, 0.42, 1.4);
+    const showNames = zoom >= 0.42;
     for (const n of PASSIVE_NODES) {
-      const r = KIND_R[n.kind] * Math.max(0.8, zoom / s);
-      const on = g.allocated.has(n.id);
-      const can = !g.passiveBlock(n.id);
-      const lineColor = n.line ? LINES[n.line].color : n.kind === 'chave' ? 0xff6ab0 : n.kind === 'notavel' ? 0xffd27a : 0x9aa6c8;
+      if (n.kind === 'origem') continue;
+      const r = KIND_R[n.kind] * k;
+      const on = has(n.id);
+      const can = !on && !g.passiveBlock(n.id);
+      const col = colorOf(n);
       const x = n.x * zoom;
       const y = n.y * zoom;
-      if (n.kind === 'chave') graph.add(this.add.star(x, y, 8, r * 0.6, r * 1.15, on ? 0xf2c45c : 0x2a2f45).setStrokeStyle(2, lineColor));
-      // disponível = contorno ciano (não confunde com a cor de nenhuma linhagem)
-      const circle = this.add.circle(x, y, r, on ? 0xf2c45c : can ? 0x1d4a5a : 0x22263a).setStrokeStyle(can ? 3 : 2, can ? 0x5af0ff : on ? 0xfff0b0 : lineColor);
-      graph.add(circle);
-      if (n.kind === 'notavel' || n.kind === 'inicio' || n.kind === 'origem') {
-        graph.add(this.add.circle(x, y, r * 0.45, on ? 0x2b1b05 : lineColor, on ? 0.6 : 0.9));
+      if (on) dots.fillStyle(col, 0.25).fillCircle(x, y, r + 6 * k);
+      if (n.kind === 'chave') {
+        dots.fillStyle(on ? col : 0x161a2a, 1).lineStyle(3, on ? 0xffffff : col, on ? 1 : 0.9);
+        const pts: Phaser.Math.Vector2[] = [];
+        for (let i = 0; i < 16; i++) {
+          const rr = i % 2 ? r * 0.72 : r * 1.15;
+          const t = (i / 16) * Math.PI * 2 - Math.PI / 2;
+          pts.push(new Phaser.Math.Vector2(x + Math.cos(t) * rr, y + Math.sin(t) * rr));
+        }
+        dots.fillPoints(pts, true).strokePoints(pts, true);
+      } else {
+        dots.fillStyle(on ? col : 0x161a2a, 1).fillCircle(x, y, r);
+        dots.lineStyle(n.kind === 'notavel' ? 3 : 2, on ? lighten(col, 0.6) : col, on ? 1 : 0.75).strokeCircle(x, y, r);
+        if (n.kind === 'notavel') dots.lineStyle(1.5, on ? 0xffffff : col, on ? 0.8 : 0.45).strokeCircle(x, y, r * 0.6);
       }
-      if (sel?.id === n.id) graph.add(this.add.circle(x, y, r + 5).setStrokeStyle(3, 0xffffff));
-      if (n.kind !== 'pequeno') graph.add(wtext(this, x, y + r + 4, n.name, 10 * s, on ? WIN.gold : WIN.label, true).setOrigin(0.5, 0));
-      circle.setInteractive({ useHandCursor: true }).on('pointerup', () => {
-        if (!this.dragging) this.redraw({ sel: n.id, ox: graph.x - (8 + pad + areaW / 2), oy: graph.y - (8 + areaY + areaH / 2), armed: false });
-      });
+      // disponível = anel ciano
+      if (can) dots.lineStyle(2.5, 0x5af0ff, 1).strokeCircle(x, y, r + 4 * k);
+      if (sel?.id === n.id) dots.lineStyle(3, 0xffffff, 1).strokeCircle(x, y, r + 8 * k);
+      if (n.kind !== 'pequeno' && showNames) {
+        graph.add(wtext(this, x, y + r + 3, n.name, 9.5 * s * Math.min(1.2, k), on ? '#ffffff' : '#' + lighten(col, 0.45).toString(16).padStart(6, '0'), true).setOrigin(0.5, 0));
+      }
     }
-    // arrastar para navegar
-    const drag = this.add.zone(8 + pad, 8 + areaY, areaW, areaH).setOrigin(0).setInteractive();
-    this.children.sendToBack(drag);
+    graph.addAt(dots, 2);
+
+    // centro: anel rúnico do Aprendiz
+    const rc = KIND_R.origem * k * 1.25;
+    const ring = this.add.graphics();
+    ring.fillStyle(0x1a1408, 1).fillCircle(0, 0, rc + 10 * k);
+    ring.lineStyle(3, 0xffd27a, 1).strokeCircle(0, 0, rc + 10 * k);
+    ring.lineStyle(1.5, 0xffd27a, 0.6).strokeCircle(0, 0, rc);
+    for (let i = 0; i < 24; i++) {
+      const t = (i / 24) * Math.PI * 2;
+      const r1 = rc + 2 * k;
+      const r2 = rc + (i % 3 ? 6 : 9) * k;
+      ring.lineStyle(1.5, 0xffd27a, 0.8).lineBetween(Math.cos(t) * r1, Math.sin(t) * r1, Math.cos(t) * r2, Math.sin(t) * r2);
+    }
+    ring.fillStyle(0xffd27a, has('origem') ? 0.9 : 0.4).fillCircle(0, 0, rc * 0.55);
+    const star: Phaser.Math.Vector2[] = [];
+    for (let i = 0; i < 8; i++) {
+      const rr = i % 2 ? rc * 0.14 : rc * 0.42;
+      const t = (i / 8) * Math.PI * 2 - Math.PI / 2;
+      star.push(new Phaser.Math.Vector2(Math.cos(t) * rr, Math.sin(t) * rr));
+    }
+    ring.fillStyle(0x2b1b05, 0.9).fillPoints(star, true);
+    if (sel?.id === 'origem') ring.lineStyle(3, 0xffffff, 1).strokeCircle(0, 0, rc + 16 * k);
+    graph.add(ring);
+    if (k > 0.6) graph.add(wtext(this, 0, rc + 22 * k, 'APRENDIZ', Math.max(9, 11 * k) * s, '#ffd27a', true).setOrigin(0.5, 0));
+    const rotor = this.add.graphics();
+    for (let i = 0; i < 3; i++) rotor.lineStyle(2, 0xffd27a, 0.5).beginPath().arc(0, 0, rc + 15 * k, (i * 2 * Math.PI) / 3, (i * 2 * Math.PI) / 3 + 1.2).strokePath();
+    graph.add(rotor);
+    this.tweens.add({ targets: rotor, angle: 360, duration: 24000, repeat: -1 });
+
+    // nomes das regiões
+    for (const reg of REGIONS) {
+      const rad = (reg.angle * Math.PI) / 180;
+      const rr = 13.1 * 62 * zoom;
+      graph.add(wtext(this, Math.cos(rad) * rr, Math.sin(rad) * rr, reg.name, Math.max(14, 30 * zoom) * s, '#' + reg.color.toString(16).padStart(6, '0'), true).setOrigin(0.5).setAlpha(0.9));
+    }
+
+    // toque: o nó mais próximo do dedo
+    const pick = (px: number, py: number) => {
+      const sc = graph.scale;
+      const lx = (px - graph.x) / sc;
+      const ly = (py - graph.y) / sc;
+      let best: PNode | null = null;
+      let bd = Infinity;
+      for (const n of PASSIVE_NODES) {
+        const d = Math.hypot(n.x * zoom - lx, n.y * zoom - ly) - (n.kind === 'origem' ? 20 : 0);
+        if (d < bd) { bd = d; best = n; }
+      }
+      return best && bd < Math.max(24, KIND_R[best.kind] * k + 12) ? best : null;
+    };
+    const keep = () => ({ ox: graph.x - cx, oy: graph.y - cy });
+    const zoomBy = (f: number) => {
+      const nz = Phaser.Math.Clamp(zoom * f, 0.18, 1.6);
+      const r = nz / zoom;
+      const kk = keep();
+      this.redraw({ zoom: nz, ox: kk.ox * r, oy: kk.oy * r });
+    };
+
+    // arrastar / pinça
+    this.input.addPointer(1);
+    const inArea = (p: Phaser.Input.Pointer) => p.x >= ax && p.x <= ax + areaW && p.y >= ay && p.y <= ay + areaH;
     let last: { x: number; y: number } | null = null;
     let moved = 0;
+    let pinch0 = 0;
+    let base = { ox: 0, oy: 0 };
+    const touches = () => [this.input.pointer1, this.input.pointer2].filter((p) => p && p.isDown);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (p.y < 8 + areaY || p.y > 8 + areaY + areaH) return;
+      const t = touches();
+      if (t.length === 2) {
+        pinch0 = Phaser.Math.Distance.Between(t[0].x, t[0].y, t[1].x, t[1].y);
+        base = keep();
+        this.dragging = true;
+        last = null;
+        return;
+      }
+      if (!inArea(p)) return;
       last = { x: p.x, y: p.y };
       moved = 0;
       this.dragging = false;
     });
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      const t = touches();
+      if (pinch0 && t.length === 2) {
+        const f = Phaser.Math.Clamp(Phaser.Math.Distance.Between(t[0].x, t[0].y, t[1].x, t[1].y) / pinch0, 0.18 / zoom, 1.6 / zoom);
+        graph.setScale(f);
+        graph.setPosition(cx + base.ox * f, cy + base.oy * f);
+        return;
+      }
       if (!last || !p.isDown) return;
       const dx = p.x - last.x;
       const dy = p.y - last.y;
@@ -122,26 +242,43 @@ export class PassivesScene extends Phaser.Scene {
       graph.y += dy;
       last = { x: p.x, y: p.y };
     });
-    this.input.on('pointerup', () => {
+    this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
+      if (pinch0) {
+        if (touches().length === 0) {
+          const f = graph.scale;
+          pinch0 = 0;
+          graph.setScale(1);
+          this.redraw({ zoom: zoom * f, ox: graph.x - cx, oy: graph.y - cy });
+        }
+        return;
+      }
+      if (last && !this.dragging && inArea(p)) {
+        const n = pick(p.x, p.y);
+        if (n) this.redraw({ ...keep(), sel: n.id, armed: false });
+      }
       last = null;
       this.time.delayedCall(0, () => (this.dragging = false));
     });
-    // zoom
+    this.input.on('wheel', (_p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => zoomBy(dy > 0 ? 1 / 1.15 : 1.15));
+    // zoom e centralizar
     const zb = 38 * s;
-    const zx = pad + areaW - zb / 2 - 6;
-    const keep = () => ({ ox: graph.x - (8 + pad + areaW / 2), oy: graph.y - (8 + areaY + areaH / 2) });
-    c.add(uiButton(this, zx, areaY + zb / 2 + 6, zb, zb, '+', () => { const k = keep(); this.redraw({ zoom: zoom * 1.25, ox: k.ox * 1.25, oy: k.oy * 1.25 }); }, { size: 18 * s }).c);
-    c.add(uiButton(this, zx, areaY + zb * 1.5 + 12, zb, zb, '−', () => { const k = keep(); this.redraw({ zoom: zoom / 1.25, ox: k.ox / 1.25, oy: k.oy / 1.25 }); }, { size: 18 * s }).c);
-    c.add(wtext(this, pad + 8, areaY + 6, 'Arraste para navegar', 11 * s, WIN.muted));
-    // o container do grafo fica por cima da janela (ordem de desenho)
+    const zx = 8 + pad + areaW - zb / 2 - 6;
+    const top: Phaser.GameObjects.GameObject[] = [
+      uiButton(this, zx, ay + zb / 2 + 6, zb, zb, '+', () => zoomBy(1.25), { size: 18 * s }).c,
+      uiButton(this, zx, ay + zb * 1.5 + 12, zb, zb, '−', () => zoomBy(1 / 1.25), { size: 18 * s }).c,
+      uiButton(this, zx, ay + zb * 2.5 + 18, zb, zb, '◎', () => this.redraw({ ox: 0, oy: 0 }), { size: 16 * s }).c,
+      wtext(this, ax + 8, ay + 6, 'Arraste para navegar • pinça para zoom', 11 * s, WIN.muted),
+    ];
+    // o grafo fica por cima da janela (ordem de desenho) e os botões de zoom por cima dele
     this.children.bringToTop(graph);
+    for (const o of top) this.children.bringToTop(o);
 
     // ---- detalhes do nó escolhido
     const iy = areaY + areaH + 8;
     c.add(uiPanel(this, pad, iy, areaW, infoH));
     if (sel) {
       const block = g.passiveBlock(sel.id);
-      c.add(wtext(this, pad + 10, iy + 8, `${sel.name}  •  ${KIND_NAME[sel.kind]}`, 15 * s, sel.kind === 'chave' ? WIN.mythic : sel.kind === 'notavel' ? WIN.gold : WIN.text, true));
+      c.add(wtext(this, pad + 10, iy + 8, `${sel.name}  •  ${sel.kind === 'origem' ? KIND_NAME.origem : `${KIND_NAME[sel.kind]} • ${REGION_NAME[sel.region]}`}`, 15 * s, sel.kind === 'chave' ? WIN.mythic : sel.kind === 'notavel' ? WIN.gold : WIN.text, true));
       c.add(wtext(this, pad + 10, iy + 8 + 24 * s, sel.desc, 13 * s, WIN.text).setWordWrapWidth(areaW - 20));
       const state = g.allocated.has(sel.id) ? 'Escolhido' : block ?? 'Disponível: 1 ponto';
       c.add(wtext(this, pad + 10, iy + infoH - 10 - 14 * s, state, 12 * s, block && !g.allocated.has(sel.id) ? WIN.muted : WIN.good, true).setOrigin(0, 0.5));
@@ -151,7 +288,7 @@ export class PassivesScene extends Phaser.Scene {
         }, { size: 15 * s, primary: true }).c);
       }
     } else {
-      c.add(wtext(this, pad + 10, iy + 10, 'Toque num nó para ver o que ele dá. Escolha nós ligados aos que você já tem (os de contorno ciano).\nCada linhagem começa no seu canto; as pontes no meio misturam linhagens.', 12 * s, WIN.label).setWordWrapWidth(areaW - 20));
+      c.add(wtext(this, pad + 10, iy + 10, 'Toque num nó para ver o que ele dá. Escolha nós ligados aos que você já tem (anel ciano).\nTodos partem do Aprendiz: Kina (vermelho), Mago (azul), Arqueiro (verde) e Híbrido (dourado); as pontes roxas misturam rotas.', 12 * s, WIN.label).setWordWrapWidth(areaW - 20));
     }
 
     // ---- botões

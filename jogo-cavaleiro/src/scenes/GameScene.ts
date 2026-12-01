@@ -2220,9 +2220,8 @@ export class GameScene extends Phaser.Scene implements RpgHost {
 
   /** Por que o nó não pode ser escolhido agora (ou null se pode) */
   passiveBlock(id: string): string | null {
-    const n = pnode(id);
+    if (!pnode(id)) return 'Nó desconhecido';
     if (this.allocated.has(id)) return 'Já escolhido';
-    if (n.kind === 'inicio') return n.line === this.line ? 'Liberado ao escolher a profissão' : 'Início de outra linhagem';
     if (!neighbors(id).some((x) => this.allocated.has(x))) return 'Precisa estar ligado a um nó escolhido';
     if (this.passivePoints <= 0) return 'Sem pontos (ganhe subindo o nível base)';
     return null;
@@ -2409,8 +2408,6 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   /** Chamado ao escolher a profissão no nível 5 */
   chooseProfession(id: ClassId) {
     this.line = lineOf(id);
-    // o início da linhagem na árvore de passivas é liberado de graça
-    if (this.line) this.allocated.add(`${this.line}-inicio`);
     this.promote(id);
     // Espadachim: em vez de ganhar o Escudo de graça, escolhe a 1ª técnica (escolha de build)
     if (id === 'espadachim') this.pendingTechnique = true;
