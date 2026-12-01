@@ -296,7 +296,11 @@ export class UIScene extends Phaser.Scene {
     const s = Math.floor(g.elapsed / 1000);
     if (String(s) !== this.last.time) {
       this.last.time = String(s);
-      this.timeBar.title.setText(`${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}   •   Ameaça ${threatLevel(s)}   •   Abates ${g.kills}`);
+      const clock = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      // fenda: mostra o tier e quanto da barra já encheu (cheia = guardião)
+      this.timeBar.title.setText(g.rift
+        ? `${clock}   •   Fenda T${Math.min(16, g.rift.node.tier)}   •   ${g.riftKills >= g.riftNeed ? 'GUARDIÃO!' : `${Math.floor((g.riftKills / g.riftNeed) * 100)}%`}`
+        : `${clock}   •   Ameaça ${threatLevel(s)}   •   Abates ${g.kills}`);
     }
 
     let skills = '';

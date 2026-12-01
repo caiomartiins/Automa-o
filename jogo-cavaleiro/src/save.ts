@@ -3,7 +3,8 @@
  * Fica no armazenamento do navegador deste aparelho; se não estiver disponível
  * (aba anônima, por exemplo), o jogo funciona normalmente, só não guarda.
  */
-import type { Slot } from './data/equipment';
+import { dynamicItems, type Slot } from './data/equipment';
+import { affixToEquip, emptyEndgame, rollFragment, type EndgameSave } from './data/endgame';
 
 export interface SaveData {
   zeny: number;
@@ -24,6 +25,8 @@ export interface SaveData {
   /** Versão de teste já recebeu o zeny inicial */
   /** Versão de teste: quanto zeny inicial já foi dado (true = 5.000, das versões antigas) */
   testZeny?: boolean | number;
+  /** Endgame (Fendas): fragmentos, itens com afixos, orbes, domínio e sigilos */
+  endgame: EndgameSave;
 }
 
 const KEY = 'ascensao-do-cavaleiro:save';
@@ -31,7 +34,15 @@ const KEY = 'ascensao-do-cavaleiro:save';
 /** Zeny inicial (a versão de teste é gerada com VITE_START_ZENY=100000) */
 const START_ZENY = Number(import.meta.env.VITE_START_ZENY ?? 0) || 0;
 
-const fresh = (): SaveData => ({ zeny: START_ZENY, up: {}, refine: 0, refines: {}, owned: [], equip: {}, v: 2, pet: null, map: 'campo', best: { time: 0, level: 0 } });
+const fresh = (): SaveData => ({ zeny: START_ZENY, up: {}, refine: 0, refines: {}, owned: [], equip: {}, v: 2, pet: null, map: 'campo', best: { time: 0, level: 0 }, endgame: emptyEndgame() });
+
+/** Registra os itens com afixos para o equipamento poder usá-los */
+export function syncAffixItems(data: SaveData) {
+  dynamicItems.clear();
+  for (const it of data.endgame.items) dynamicItems.set(`ax:${it.uid}`, affixToEquip(it));
+  // item equipado que não existe mais (vendido/descartado) sai da vaga
+  for (const [slot, id] of Object.entries(data.equip)) if (id?.startsWith('ax:') && !dynamicItems.has(id)) delete data.equip[slot as Slot];
+}
 
 /** Custo das melhorias da loja antiga, para devolver o zeny gasto nelas */
 const OLD_SHOP_COST: Record<string, (l: number) => number> = {
@@ -75,12 +86,24 @@ export function loadSave(): SaveData {
   } catch {
     /* sem armazenamento: segue com o padrão */
   }
+  data.endgame = { ...emptyEndgame(), ...(data.endgame ?? {}) };
+  data.endgame.orbs = { ...emptyEndgame().orbs, ...data.endgame.orbs };
+  data.endgame.dominion = { ...emptyEndgame().dominion, ...data.endgame.dominion };
+  // versão de teste: Fendas já liberadas, com fragmentos e orbes para experimentar
+  if (START_ZENY && !data.endgame.unlocked) {
+    data.endgame.unlocked = true;
+    for (let i = 0; i < 4; i++) data.endgame.fragments.push(rollFragment(1));
+    data.endgame.fragments.push(rollFragment(2), rollFragment(3));
+    data.endgame.orbs = { alquimia: 10, caos: 10, ascensao: 6, divina: 6, vazio: 6 };
+  }
+  syncAffixItems(data);
   cache = data;
   return data;
 }
 
 export function writeSave(data: SaveData) {
   cache = data;
+  syncAffixItems(data);
   try {
     localStorage.setItem(KEY, JSON.stringify(data));
   } catch {

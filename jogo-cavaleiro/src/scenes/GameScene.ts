@@ -25,6 +25,7 @@ import {
   type Attr, type Attrs, type Element as Elem, type MapDef, type Mods, type PetDef, type RpgHost, type StatusId,
 } from '../data/rpg';
 import { loadSave, writeSave } from '../save';
+import { RIFT_MODS, grantRewards, rollFragment, rollRewards, type Fragment, type ModId, type RiftNode } from '../data/endgame';
 import type { ItemKind } from '../data/rpg';
 
 /** XP necessária para passar do nível `l` para o `l + 1` */
@@ -65,6 +66,8 @@ export interface RunResult {
   zeny: number;
   zenyTotal: number;
   cards: number;
+  /** A partida era uma Fenda (o fragmento foi perdido) */
+  rift?: boolean;
 }
 
 /** Itens raros por monstro */
@@ -239,8 +242,109 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     super('Game');
   }
 
-  init() {
+  init(data?: { rift?: { node: RiftNode; frag: Fragment } }) {
     this.line = null;
+    this.rift = data?.rift ?? null;
+  }
+
+  // ---------------------------------------------------------------- fendas (endgame)
+
+  /** Partida de Fenda (endgame) ou null numa partida normal */
+  rift: { node: RiftNode; frag: Fragment } | null = null;
+  /** Abates na fenda e quantos enchem a barra (aí vem o guardião) */
+  riftKills = 0;
+  riftNeed = 0;
+  private riftGuardian: Enemy | null = null;
+  private riftDone = false;
+  private riftEliteAt = 0;
+  private riftStormAt = 0;
+  /** Terra Seca: multiplicador da regeneração */
+  private regenMult = 1;
+
+  riftHas(m: ModId) {
+    return !!this.rift?.frag.mods.includes(m);
+  }
+
+  /** Começo da fenda: tempo/ameaça avançados pelo tier e os modificadores do fragmento */
+  private setupRift() {
+    const { node, frag } = this.rift!;
+    this.riftKills = 0;
+    this.riftNeed = node.id === 'nucleo' ? 220 : Math.round(200 + node.tier * 25);
+    this.riftGuardian = null;
+    this.riftDone = false;
+    this.elapsed = (60 + Math.min(16, node.tier) * 20) * 1000;
+    this.nextWaveAt = this.elapsed / 1000 + 30;
+    this.riftEliteAt = this.elapsed + 30000;
+    this.riftStormAt = this.elapsed + 4000;
+    this.regenMult = this.riftHas('semregen') ? 0.4 : 1;
+    if (this.riftHas('maldito')) this.mods.dmgAll -= 0.2;
+    if (this.riftHas('fragil')) this.changeAttr(() => { this.hpPct -= 0.25; });
+    this.hp = this.stats.maxHp;
+    const mods = frag.mods.map((m) => RIFT_MODS[m].name).join(' • ');
+    this.time.delayedCall(400, () => this.events.emit('announce', `FENDA T${Math.min(16, node.tier)}: ${node.name.toUpperCase()}${mods ? `\n${mods}` : ''}`));
+  }
+
+  /** Raios da Tempestade do Vazio e elites de escolta */
+  private updateRift() {
+    if (!this.rift || this.riftDone) return;
+    const T = Math.min(16, this.rift.node.tier);
+    if (this.riftHas('elites') && this.elapsed >= this.riftEliteAt) {
+      this.riftEliteAt = this.elapsed + 30000;
+      this.spawnEnemy(ENEMIES.find((d) => d.elite)!, undefined, undefined, true);
+    }
+    if (this.riftHas('tempestade') && this.elapsed >= this.riftStormAt) {
+      this.riftStormAt = this.elapsed + 2400;
+      for (let k = 0; k < 2; k++) {
+        const a = Math.random() * Math.PI * 2;
+        const d = 40 + Math.random() * 200;
+        const x = this.player.x + Math.cos(a) * d;
+        const y = this.player.y + Math.sin(a) * d;
+        this.fx.warnCircle(x, y, 60, 950, 0xb070ff);
+        this.time.delayedCall(950, () => {
+          this.fx.splash('fx-raio', x, y + 14, 1.25, 260, { originY: 1 });
+          if (Phaser.Math.Distance.Between(x, y, this.player.x, this.player.y) < 66) this.hurtPlayer(20 * (1 + T * 0.18), true);
+        });
+      }
+    }
+  }
+
+  /** Cada abate enche a barra da fenda; cheia, aparece o guardião */
+  private riftProgress() {
+    if (!this.rift || this.riftGuardian || this.riftDone) return;
+    this.riftKills++;
+    if (this.riftKills < this.riftNeed) return;
+    const { node } = this.rift;
+    const T = Math.min(16, node.tier) + (node.id === 'nucleo' ? 6 : 0);
+    const extra = { hp: (1 + T * 0.6) * (this.riftHas('furia') ? 1.5 : 1), dmg: 1 + T * 0.12, enraged: this.riftHas('furia') };
+    if (node.boss === 'zumbi' || node.boss === 'aranha') this.spawnMiniBoss(node.boss, extra);
+    else this.spawnBoss(node.boss === 'arauto' ? 'lich' : node.boss, extra);
+    this.riftGuardian = this.boss;
+    const g = this.riftGuardian;
+    if (g && node.boss === 'arauto') {
+      g.def = { ...g.def, name: 'Arauto do Vazio', tint: 0xc080ff };
+      g.restoreTint(this.elapsed);
+      g.setScale(g.scaleX * 1.2);
+      g.hp = g.maxHp = Math.ceil(g.maxHp * 3);
+    }
+    this.time.delayedCall(1800, () => this.events.emit('toast', 'O GUARDIÃO DA FENDA SURGIU! Derrote-o para fechar a fenda.', '#ff9ad0'));
+  }
+
+  /** Guardião derrotado: recompensas e tela de vitória */
+  private riftComplete() {
+    if (!this.rift || this.riftDone || this.over) return;
+    this.riftDone = true;
+    const { node, frag } = this.rift;
+    const save = loadSave();
+    const eg = save.endgame;
+    const rewards = rollRewards(eg, node, frag);
+    grantRewards(eg, node, rewards);
+    save.zeny += this.zenyRun;
+    this.zenyBanked += this.zenyRun;
+    this.zenyRun = 0;
+    writeSave(save);
+    this.choosing = true;
+    this.scene.pause();
+    this.scene.launch('RiftEnd', { node, frag, rewards, time: this.elapsed, kills: this.kills });
   }
 
   create() {
@@ -329,7 +433,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
 
     // progresso entre partidas: loja, refino, mascote e mapa escolhido
     const save = loadSave();
-    this.map = MAPS.find((m) => m.id === save.map) ?? MAPS[0];
+    this.map = MAPS.find((m) => m.id === (this.rift ? this.rift.node.map : save.map)) ?? MAPS[0];
     this.bonusAttrs = { for: 0, agi: 0, vit: 0, int: 0, des: 0, sor: 0 };
     this.applyEquipment(save.equip, save.refine);
     this.hp = this.stats.maxHp;
@@ -385,6 +489,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     // começo da partida: distribuir os 48 pontos iniciais
     // todos os atributos começam em 5 (antes vinham dos pontos iniciais)
     for (const a of ATTR_IDS) this.raiseAttr(a, 4);
+    if (this.rift) this.setupRift();
   }
 
   /**
@@ -554,7 +659,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     this.player.setAlpha(this.elapsed < this.invulnUntil ? 0.6 + 0.4 * Math.sin(this.elapsed / 30) : 1);
 
     // Aumentar Recuperação de HP: regenera mais parado
-    const regen = this.stats.regen + (this.isMoving ? 0 : this.idleRegen);
+    const regen = (this.stats.regen + (this.isMoving ? 0 : this.idleRegen)) * this.regenMult;
     this.hp = Math.min(this.stats.maxHp, this.hp + (regen * dt) / 1000);
   }
 
@@ -921,7 +1026,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       this.nextWaveAt += 60;
       const common = ENEMIES.filter((d) => !d.elite && t >= d.from);
       const def = common[common.length - 1];
-      const count = 24 + Math.floor(t / 30) * 2 + Math.floor(Math.max(0, t - HARD_FROM) / 60) * 8;
+      const count = (24 + Math.floor(t / 30) * 2 + Math.floor(Math.max(0, t - HARD_FROM) / 60) * 8) * (this.riftHas('horda') ? 2 : 1);
       // a horda entra aos poucos (até 8 por quadro) para não engasgar o jogo
       for (let i = 0; i < count; i++) this.hordeQueue.push({ def, angle: (i / count) * Math.PI * 2 });
       const elite = ENEMIES.find((d) => d.elite)!;
@@ -933,8 +1038,9 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       }
     }
 
-    // mini-chefe a cada 10 níveis e chefe a cada 15 (calendários independentes)
-    if (!this.choosing) {
+    this.updateRift();
+    // mini-chefe a cada 10 níveis e chefe a cada 20 (nas fendas só aparece o guardião)
+    if (!this.choosing && !this.rift) {
       if (this.pendingMini > 0) {
         this.pendingMini--;
         this.spawnMiniBoss(MINI_ROTATION[this.miniDone % MINI_ROTATION.length]);
@@ -973,13 +1079,23 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     for (const id of Object.values(equip)) {
       const it = equipById(id);
       if (!it) continue;
-      sum += it.glow ? 1.2 : it.drop || it.epic ? 1 : it.legend ? 0.8 : 0.4;
+      sum += it.glow ? 1.2 : it.affix === 'raro' ? 1.1 : it.drop || it.epic ? 1 : it.legend || it.affix ? 0.8 : 0.4;
     }
     return Math.min(1, sum / 8);
   }
 
   /** Quanto do dano atravessa a Barreira Ossária (3% sem itens ... 100% com equipamento completo) */
   lichBarrier = 1;
+
+  /** 1ª vitória contra o Lorde Ossário: libera as Fendas e dá os primeiros fragmentos */
+  private unlockRifts() {
+    const save = loadSave();
+    if (save.endgame.unlocked) return;
+    save.endgame.unlocked = true;
+    for (let i = 0; i < 3; i++) save.endgame.fragments.push(rollFragment(1));
+    writeSave(save);
+    this.time.delayedCall(3000, () => this.events.emit('announce', 'AS FENDAS SE ABRIRAM!\nNovo modo no menu: Fendas (3 fragmentos de tier 1)'));
+  }
 
   /** Quantas vezes esse chefe já apareceu (cada volta fica mais forte) */
   private nextRound(id: string) {
@@ -988,13 +1104,17 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     return r;
   }
 
-  private spawnMiniBoss(id: 'zumbi' | 'aranha' = 'zumbi') {
+  private spawnMiniBoss(id: 'zumbi' | 'aranha' = 'zumbi', extra?: { hp: number; dmg: number; enraged: boolean }) {
     const round = this.nextRound(id);
     const def = id === 'aranha' ? ARANHA : ZUMBI;
     const p = this.ringPosition();
     const e = this.spawnEnemy(def, p.x, p.y, true);
     if (!e) return;
     this.powerUpBoss(e, round);
+    if (extra) {
+      e.hp = e.maxHp = Math.ceil(e.maxHp * extra.hp);
+      e.damage = Math.round(e.damage * extra.dmg);
+    }
     this.bossAIs.push(id === 'aranha' ? new SpiderAI(this, e, round ? 0.75 : 1) : new ZombieAI(this, e, round ? 0.7 : 1));
     if (!this.boss || !this.boss.active) this.boss = e;
     this.cameras.main.shake(250, 0.005);
@@ -1002,7 +1122,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     this.events.emit('announce', round ? `${def.name} voltou ${2 ** round}x mais forte! (${round + 1}ª vez)` : name);
   }
 
-  private spawnBoss(id: 'bafome' | 'minotauro' | 'lich') {
+  private spawnBoss(id: 'bafome' | 'minotauro' | 'lich', extra?: { hp: number; dmg: number; enraged: boolean }) {
     const round = this.nextRound(id);
     const def = id === 'bafome' ? BAFOME : id === 'minotauro' ? MINOTAURO : LICH;
     const p = this.ringPosition();
@@ -1012,7 +1132,11 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     this.powerUpBoss(e, round);
     // força base dos ataques de cada chefe (o Lorde Ossário é o mais perigoso)
     const base = { bafome: 1.4, minotauro: 1.5, lich: 2.4 }[id];
-    const power = { dmg: base * 2 ** round, cd: Math.max(0.5, 1 - round * 0.3), enraged: round > 0 };
+    const power = { dmg: base * 2 ** round * (extra?.dmg ?? 1), cd: Math.max(0.5, 1 - round * 0.3), enraged: round > 0 || !!extra?.enraged };
+    if (extra) {
+      e.hp = e.maxHp = Math.ceil(e.maxHp * extra.hp);
+      e.damage = Math.round(e.damage * extra.dmg);
+    }
     this.boss = e;
     this.clearForBoss();
     this.bossAIs.push(id === 'bafome' ? new BafomeAI(this, e, power) : id === 'minotauro' ? new MinotaurAI(this, e, power) : new LichAI(this, e, power));
@@ -1104,6 +1228,13 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     // na luta contra um chefe, os monstros comuns que aparecem são mais fortes
     const fortify = !boss && this.bossFight;
     e.spawn(def, x, y, hpScale(ts) * lv.hp * (fortify ? 2 : 1), dmgScale(ts) * lv.dmg * (fortify ? 1.5 : 1), def.boss ? 1 : speedScale(t) + lv.speed);
+    // fendas: monstros comuns mais fortes pelo tier e pelos modificadores
+    if (this.rift && !boss) {
+      const T = Math.min(22, this.rift.node.tier + (this.rift.node.id === 'nucleo' ? 5 : 0));
+      e.hp = e.maxHp = Math.ceil(e.maxHp * (1 + T * 0.45) * (this.riftHas('robustos') ? 1.6 : 1));
+      e.damage = Math.round(e.damage * (1 + T * 0.12) * (this.riftHas('brutais') ? 1.4 : 1));
+      if (this.riftHas('veloz')) e.speed *= 1.3;
+    }
     // nível do monstro: define o acerto (HIT) e a esquiva (Flee)
     // (antes subia +2 por minuto e +2 por nível do jogador: no fim da partida os físicos erravam quase tudo)
     const mlv = (def.lv ?? 1) + Math.floor(t / 60) + Math.floor(Math.max(0, this.level - 7) * 0.6);
@@ -1285,6 +1416,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   private killEnemy(e: Enemy) {
     const { x, y } = e;
     const def = e.def;
+    if (this.rift && e === this.riftGuardian) this.time.delayedCall(1600, () => this.riftComplete());
     e.kill();
     this.kills++;
     this.fx.ring(x, y, def.radius, 1.8, 200, 0xffffff, 0.5);
@@ -1330,6 +1462,8 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       this.rollRare(def.id, x, y);
       this.gainJob(50);
       this.events.emit('announce', `${def.name} foi derrotado!`);
+      // Lorde Ossário derrotado pela 1ª vez: as Fendas (endgame) se abrem
+      if (def.id === 'lich' && !this.rift) this.unlockRifts();
       this.hitStop(180);
       this.haptic([60, 40, 90]);
       // vitória: as gemas do mapa todo vêm até o jogador e os monstros perto recuam
@@ -1338,6 +1472,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       return;
     }
     this.gainJob(def.elite ? 5 : 1);
+    this.riftProgress();
     if (this.mods.killHeal && Math.random() < 0.35) this.hp = Math.min(this.stats.maxHp, this.hp + this.mods.killHeal);
     this.dropPickup('xp', def.xp, x, y);
     if (Math.random() < (def.elite ? 0.35 : 0.0035)) this.dropPickup('comida', 20, x + 12, y);
@@ -1940,6 +2075,8 @@ export class GameScene extends Phaser.Scene implements RpgHost {
 
   gainXp(amount: number) {
     if (this.over) return;
+    // nas fendas a experiência vem bem mais rápido (a partida é curta)
+    if (this.rift) amount *= 3 * (1 + loadSave().endgame.dominion.xp * 0.2);
     this.xp += amount;
     let gained = 0;
     while (this.xp >= this.xpNext) {
@@ -1955,7 +2092,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     }
     if (gained > 0) {
       const shops = Math.floor(this.level / SHOP_LEVEL_EVERY);
-      if (shops > this.shopVisits) {
+      if (shops > this.shopVisits && !this.rift) {
         this.shopVisits = shops;
         this.pendingShop = true;
       }
@@ -2283,6 +2420,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       zeny: runTotal,
       zenyTotal: save.zeny,
       cards: this.cards.length,
+      rift: !!this.rift,
     };
     this.time.delayedCall(800, () => {
       this.scene.stop('UI');

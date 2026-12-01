@@ -116,6 +116,17 @@ O **Meteoro** (Bruxo) pede só Bola de Fogo nv 3, para caber no limite de 4 ativ
 
 Gosma, Esqueleto, **Lobo Cinzento** (a partir de 1:30, rápido e ágil; as hordas viram matilhas até os orcs chegarem) e **Ent Ancião** (a partir de 3:20, lento e resistente) usam arte desenhada (`sprites/en-*.png`, 8 quadros). Morcego, Cogumelo, Fantasma e Orc ainda usam a arte feita por código. Lobos e Ents aparecem mais nos Campos Verdes; cada um tem carta e um item raro (Capa de Pele de Lobo, Coroa de Folhas).
 
+## Endgame: Fendas (`src/data/endgame.ts`, `src/scenes/EndgameScenes.ts`)
+
+Liberado ao derrotar o **Lorde Ossário** pela 1ª vez (botão **◆ FENDAS** no menu; na versão de teste já vem liberado). Inspirado nos "mapas" dos ARPGs, com nomes e regras próprios.
+
+1. **Fendas**: partidas curtas abertas com um **Fragmento de Fenda** (tier 1 a 16). Os monstros ficam mais fortes pelo tier, a experiência vem 3x mais rápida e não há loja nem chefes por nível. Cada abate enche a barra da fenda; cheia, surge o **guardião** (chefe do tier). Vencê-lo fecha a fenda e dá as recompensas; morrer perde o fragmento.
+2. **Modificadores** (0 a 4 por fragmento): Monstros Velozes, Robustos ou Brutais, Horda Dupla, Terra Seca (menos regeneração), Guardião Furioso, Maldição Fraca (-20% de dano), Escolta de Elite, Corpo Frágil, Tempestade do Vazio (raios com aviso). Cada um aumenta as recompensas.
+3. **Itens com afixos**: as fendas soltam itens **mágicos** (1-2 afixos) e **raros** (3-6 afixos) sobre as bases comuns da loja. Afixos têm níveis 1 a 5 (limitados pelo tier onde o item caiu): Atq, Matq, Def, Vida, Crítico, Vel. ataque, Esquiva, Movimento, Regen e os 6 atributos.
+4. **Orbes** (na **Bancada**): Alquimia (mágico → raro), Caos (sorteia tudo de novo), Ascensão (+1 afixo), Divina (sorteia só os valores) e Vazio (remove um afixo). Itens com afixo raros contam como equipamento completo para a Barreira Ossária.
+5. **Mapa das Fendas**: 16 fendas em 4 domínios (Verdejante, Areias, Rubro, Abissal); vencer uma libera a seguinte. Cada 1ª vitória dá 1 ponto de **Domínio** (Fartura, Alquimista, Ascensão, Caçador de Relíquias, Sabedoria).
+6. **Chefes do fim**: os guardiões de domínio (T4, T8, T12, T16) soltam um **Sigilo**; com 4 Sigilos abre o **Núcleo do Vazio** e o chefe supremo, o **Arauto do Vazio**.
+
 ## Calendário de chefes
 
 **Chefes mais fortes:** Bafome 9.000 de vida base, Minotauro 28.000, Lorde Ossário 330.000; mini-chefes Carniçal 2.000 e Rainha 3.000 (todos crescem com o tempo de partida). Os ataques especiais batem mais forte (Bafome ×1,4, Minotauro ×1,5, Lorde Ossário ×2,4).

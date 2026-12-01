@@ -58,7 +58,12 @@ export interface EquipDef {
   epic?: boolean;
   /** Arma mítica de chefe: o herói brilha com esta cor quando equipada */
   glow?: number;
+  /** Item com afixos sorteados (endgame das Fendas): mágico ou raro */
+  affix?: 'magico' | 'raro';
 }
+
+/** Itens com afixos (das Fendas), registrados ao carregar o progresso. Ids começam com "ax:". */
+export const dynamicItems = new Map<string, EquipDef>();
 
 export const EQUIPMENT: EquipDef[] = [
   // ---- cabeça
@@ -220,7 +225,7 @@ export const COLLECTION: { count: number; desc: string; bonus: EquipStats }[] = 
 /** Bônus da coleção alcançados com esta quantidade de itens */
 export const collectionBonuses = (owned: number) => COLLECTION.filter((m) => owned >= m.count);
 
-export const equipById = (id: string | null | undefined) => (id ? EQUIPMENT.find((e) => e.id === id) : undefined);
+export const equipById = (id: string | null | undefined) => (id ? (id.startsWith('ax:') ? dynamicItems.get(id) : EQUIPMENT.find((e) => e.id === id)) : undefined);
 
 /** Slot do item → slots da janela onde ele pode ir */
 export function slotsFor(slot: ItemSlot): Slot[] {

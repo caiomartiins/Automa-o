@@ -49,7 +49,9 @@ export class MenuScene extends Phaser.Scene {
     glowTitle(this, width / 2, titleY, 'ASCENSÃO DO CAVALEIRO', Math.min(44, (width - 40) / 14));
 
     // ---- janela principal: classes
-    const bottomH = portrait ? 104 + 90 * s : 96;
+    const rifts = loadSave().endgame.unlocked;
+    // em pé, com as Fendas liberadas, a janela de baixo ganha uma linha para o botão
+    const bottomH = portrait ? 104 + 90 * s + (rifts ? 30 * s : 0) : 96;
     const winW = Math.min(1240, width - 30);
     const winX = (width - winW) / 2;
     const winY = titleY + (portrait ? 40 : 28);
@@ -153,11 +155,22 @@ export class MenuScene extends Phaser.Scene {
     const playCx = portrait ? bw / 2 + 110 * s : bw - 20 - 75 * s;
     bot.c.add(uiButton(this, shopCx, row2, 170 * s, bh, 'Equipamentos', () => go('Shop'), { size: 14 * s }).c);
     bot.c.add(uiButton(this, playCx, row2, 150 * s, bh + 6, touch ? 'JOGAR' : 'JOGAR  [Espaço]', () => go('Game'), { size: 16 * s, primary: true }).c);
-    if (portrait) {
+    if (portrait && rifts) {
+      const fb = uiButton(this, bw / 2, row2 + bh + 8 + 20 * s, bw - 40, bh + 4, '◆  FENDAS (endgame)', () => go('Atlas'), { size: 16 * s, primary: true });
+      bot.c.add(fb.c);
+      this.tweens.add({ targets: fb.c, scale: 1.03, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    } else if (portrait) {
       bot.c.add(wtext(this, bw / 2, row2 + bh + 8, 'Toque e arraste para andar  •  Ataques automáticos', 12 * s, WIN.muted).setOrigin(0.5, 0));
     } else {
       wtext(this, width / 2, height - 4, touch ? 'Toque e arraste para andar  •  Ataques automáticos'
         : 'WASD / Setas para andar  •  Ataques automáticos  •  P pausa  •  Q usa a Asa', 12, '#dfe7f5').setOrigin(0.5, 1);
+    }
+
+    // endgame: depois de vencer o Lorde Ossário, as Fendas ficam no canto de cima
+    if (save.endgame.unlocked && !portrait) {
+      const fw = 150 * s;
+      const fb = uiButton(this, width - 12 - fw / 2, titleY + (portrait ? 0 : 2), fw, 34 * s, '◆ FENDAS', () => go('Atlas'), { size: 15 * s, primary: true });
+      this.tweens.add({ targets: fb.c, scale: 1.06, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     }
 
     const kb = this.input.keyboard!;
@@ -205,6 +218,7 @@ export class GameOverScene extends Phaser.Scene {
       ['Zeny ganhos', `${r.zeny} z`],
       ['Zeny guardado', `${r.zenyTotal} z`],
     ];
+    if (r.rift) rows.unshift(['Fenda', 'a fenda se fechou: o fragmento foi perdido']);
     const rowH = (portrait ? 36 : 26) * s;
     const fs = (portrait ? 17 : 14) * s;
     const btnH = (portrait ? 48 : 34) * s;
@@ -235,7 +249,7 @@ export class GameOverScene extends Phaser.Scene {
     const bw = portrait ? w - pad * 2 : 160 * s;
     const ay = portrait ? h - 12 - btnH * 1.5 - 14 : by;
     const my = portrait ? h - 12 - btnH / 2 : by;
-    const again = uiButton(this, portrait ? w / 2 : w / 2 + 90 * s, ay, bw, btnH, touch ? 'Jogar de novo' : 'Jogar de novo [Espaço]', () => go('Game'), { size: (portrait ? 17 : 13) * s, primary: true, enabled: false });
+    const again = uiButton(this, portrait ? w / 2 : w / 2 + 90 * s, ay, bw, btnH, r.rift ? 'Voltar às Fendas' : touch ? 'Jogar de novo' : 'Jogar de novo [Espaço]', () => go(r.rift ? 'Atlas' : 'Game'), { size: (portrait ? 17 : 13) * s, primary: true, enabled: false });
     const menu = uiButton(this, portrait ? w / 2 : w / 2 - 90 * s, my, bw, btnH, touch ? 'Menu' : 'Menu [M]', () => go('Menu'), { size: (portrait ? 16 : 13) * s, enabled: false });
     win.c.add([menu.c, again.c]);
 
