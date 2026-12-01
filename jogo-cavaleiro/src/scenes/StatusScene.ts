@@ -106,6 +106,8 @@ export class StatusScene extends Phaser.Scene {
       // árvore de passivas e Ascensão (pontos esperando aparecem no botão)
       buttons.push({ label: g.passivePoints ? `Árvore (${g.passivePoints})` : 'Árvore', fn: () => this.openScene('Passives'), primary: g.passivePoints > 0 });
       buttons.push({ label: g.gemNew ? `Gemas (${g.gemNew})` : 'Gemas', fn: () => this.openScene('Gems'), primary: g.gemNew > 0 });
+      // loja a qualquer momento da partida (comprar armas, armaduras e gemas)
+      if (!g.rift) buttons.push({ label: 'Loja', fn: () => this.openShop() });
       if (g.ascNodes().length) buttons.push({ label: g.ascPoints ? `Ascensão (${g.ascPoints})` : 'Ascensão', fn: () => this.openScene('Ascend'), primary: g.ascPoints >= 2 });
     }
     buttons.push({ label, fn: () => this.close(), primary: !pending, enabled: !pending });
@@ -287,6 +289,14 @@ export class StatusScene extends Phaser.Scene {
   openScene(key: 'Passives' | 'Ascend' | 'Gems') {
     this.scene.stop();
     this.scene.launch(key, { reason: 'status', statusReason: this.data_.reason });
+  }
+
+  /** Abre a loja no meio da partida (o zeny da partida vai para a conta) */
+  openShop() {
+    const g = this.scene.get('Game') as GameScene;
+    this.scene.stop();
+    g.bankZeny();
+    this.scene.launch('Shop', { inRun: true });
   }
 
   openTree() {

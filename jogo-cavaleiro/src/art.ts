@@ -1542,6 +1542,11 @@ function drawEquipIcons(scene: Phaser.Scene) {
     paint(c, () => { c.moveTo(22, 2); c.lineTo(19, 10); c.lineTo(16.5, 8.5); c.lineTo(14, 6); c.closePath(); }, vgrad(c, 2, 10, '#ffffff', M), 1);
     paint(c, () => { c.moveTo(13, 9); c.lineTo(15, 11); c.lineTo(14, 12); c.lineTo(12, 10); c.closePath(); }, D, 0.8);
   });
+  icon('eq-varinha', (c) => {
+    c.strokeStyle = '#2a1c14'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(5, 20); c.lineTo(16, 9); c.stroke();
+    c.strokeStyle = '#b08050'; c.lineWidth = 1.3; c.stroke();
+    paint(c, () => { for (let i = 0; i < 10; i++) { const t = (i / 10) * Math.PI * 2 - Math.PI / 2; const r = i % 2 ? 2.2 : 5; const x = 18 + Math.cos(t) * r; const y = 6.5 + Math.sin(t) * r; if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.closePath(); }, vgrad(c, 1, 12, '#ffffff', M), 0.9);
+  });
   icon('eq-maca', (c) => {
     c.strokeStyle = '#2a1c14'; c.lineWidth = 3; c.beginPath(); c.moveTo(4, 21); c.lineTo(14, 10); c.stroke();
     c.strokeStyle = '#8a6040'; c.lineWidth = 1.6; c.stroke();

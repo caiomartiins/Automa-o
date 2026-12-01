@@ -12,7 +12,7 @@ import { feetOffset, heroScale, needsShadow } from '../sprites';
 import { BASE_STATS, type Stats } from '../data/stats';
 import { SKILLS, weaponOk, weaponReq, type SkillId } from '../data/skills';
 import type { Upgrade } from '../data/upgrades';
-import { EQUIPMENT, RARE_DUPLICATE_ZENY, activeSets, collectionBonuses, baseWeapon, equipById, type EquipDef, type EquipStats, type WeaponType } from '../data/equipment';
+import { EQUIPMENT, RARE_DUPLICATE_ZENY, activeSets, collectionBonuses, STARTER_WEAPON, baseWeapon, equipById, type EquipDef, type EquipStats, type WeaponType } from '../data/equipment';
 import type { Skill } from '../skills/Skill';
 import { createSkill } from '../skills';
 import { MAX_ACTIVE, MAX_PASSIVE, POINT_CAP_FIRST, POINT_CAP_SECOND, TREE, TREE_CLASSES, TREE_PARENT, nodeColor, nodeMax, nodeName, treeNode, type PassiveFx, type PassiveId, type TreeId } from '../data/skilltree';
@@ -2913,8 +2913,28 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   chooseProfession(id: ClassId) {
     this.line = lineOf(id);
     this.promote(id);
+    this.giveStarterWeapon(id);
     // Espadachim (1ª técnica) e toda Ascensão: escolhe uma gema de ATAQUE da classe nova
     if (id === 'espadachim' || TREE_PARENT[id]) this.pendingTechnique = true;
+  }
+
+  /**
+   * Profissão nova ganha uma arma fraca da linhagem (Espada Curta, Varinha Simples, Arco Curto).
+   * É equipada se o personagem estiver sem arma ou com uma arma que a classe nova não usa.
+   */
+  private giveStarterWeapon(id: ClassId) {
+    const starter = STARTER_WEAPON[id];
+    if (!starter) return;
+    const save = loadSave();
+    const item = equipById(starter)!;
+    if (!save.owned.includes(starter)) save.owned.push(starter);
+    const cur = equipById(save.equip.arma);
+    const fits = (w?: WeaponType) => !!w && w === baseWeapon(this.line);
+    const equip = !cur || !fits(cur.weapon);
+    if (equip) save.equip.arma = starter;
+    writeSave(save);
+    if (equip) this.reapplyEquipment();
+    this.events.emit('toast', `Arma da profissão: ${item.name}${equip ? ' (equipada)' : ''}`, '#ffd27a');
   }
 
   /** Escolha de gema: as ativas da classe nova que você ainda não tem */

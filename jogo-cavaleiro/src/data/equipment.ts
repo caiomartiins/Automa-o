@@ -95,6 +95,9 @@ export const EQUIPMENT: EquipDef[] = [
   { id: 'espada-longa', name: 'Espada Longa', slot: 'arma', price: 120, icon: 'eq-espada', tint: 0xdfe5ec, stats: { atk: 0.12 } },
   { id: 'cajado', name: 'Cajado de Carvalho', slot: 'arma', price: 120, icon: 'eq-cajado', tint: 0x9fd0ff, stats: { matk: 0.15 } },
   { id: 'arco', name: 'Arco Composto', slot: 'arma', price: 140, icon: 'eq-arco', tint: 0xc89a5a, stats: { atk: 0.1, crit: 0.03 } },
+  { id: 'espada-curta', name: 'Espada Curta', slot: 'arma', price: 40, icon: 'eq-espada', tint: 0xb0b6c0, stats: { atk: 0.05 } },
+  { id: 'arco-curto', name: 'Arco Curto', slot: 'arma', price: 40, icon: 'eq-arco', tint: 0xa07a50, stats: { atk: 0.04, crit: 0.01 } },
+  { id: 'varinha', name: 'Varinha Simples', slot: 'arma', price: 40, icon: 'eq-varinha', tint: 0xc8a070, stats: { matk: 0.06 } },
   { id: 'maca-ferro', name: 'Maça de Ferro', slot: 'arma', price: 140, icon: 'eq-maca', tint: 0xc8ccd4, stats: { atk: 0.1, hp: 10 } },
   { id: 'lanca-ferro', name: 'Lança de Ferro', slot: 'arma', price: 150, icon: 'eq-lanca', tint: 0xd8dde5, stats: { atk: 0.12 } },
   { id: 'espadao-ferro', name: 'Espadão de Ferro', slot: 'arma', price: 160, icon: 'eq-espadao', tint: 0xc8ccd4, stats: { atk: 0.16, aspd: -0.04 } },
@@ -256,8 +259,11 @@ const WEAPON_OF: Record<string, WeaponType> = {
   'machado-minotauro': 'espadao', 'martelo-titas': 'espadao', 'ceifadora-abissal': 'espadao', 'foice-bafome': 'espadao',
   'foice-almas': 'espadao', 'martelo-sagrado': 'maca',
 };
-const WEAPON_BY_ICON: Record<string, WeaponType> = { 'eq-maca': 'maca', 'eq-espada': 'espada', 'eq-espadao': 'espadao', 'eq-lanca': 'lanca', 'eq-arco': 'arco', 'eq-cajado': 'cajado' };
+const WEAPON_BY_ICON: Record<string, WeaponType> = { 'eq-varinha': 'cajado', 'eq-maca': 'maca', 'eq-espada': 'espada', 'eq-espadao': 'espadao', 'eq-lanca': 'lanca', 'eq-arco': 'arco', 'eq-cajado': 'cajado' };
 for (const e of EQUIPMENT) if (e.slot === 'arma') e.weapon = WEAPON_OF[e.id] ?? WEAPON_BY_ICON[e.icon] ?? 'espada';
+
+/** Arma fraca que a profissão ganha ao ser escolhida (Espadachim, Mago, Arqueiro) */
+export const STARTER_WEAPON: Record<string, string> = { espadachim: 'espada-curta', mago: 'varinha', arqueiro: 'arco-curto' };
 
 /** Arma de cada linhagem quando nenhuma está equipada (o personagem já começa com ela) */
 export function baseWeapon(line: string | null): WeaponType {
