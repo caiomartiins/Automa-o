@@ -126,7 +126,8 @@ export class MenuScene extends Phaser.Scene {
     const save = loadSave();
     let mapIdx = Math.max(0, MAPS.findIndex((m) => m.id === save.map));
     const bw = Math.min(winW, portrait ? winW : 900);
-    const bot = uiWindow(this, (width - bw) / 2, height - bottomH - 6, bw, bottomH, `Partida   •   Zeny: ${save.zeny} z`, s);
+    const cur = save.chars.find((x) => x.id === save.activeChar);
+    const bot = uiWindow(this, (width - bw) / 2, height - bottomH - 6, bw, bottomH, `Partida   •   Zeny: ${save.zeny} z${cur ? `   •   ${cur.name} Nv ${cur.level}` : ''}`, s);
     const bh = 36 * s;
     const rowY = bot.top + (portrait ? 28 : (bottomH - bot.top) / 2);
     const mapW = portrait ? bw - 120 : 270;
@@ -154,7 +155,7 @@ export class MenuScene extends Phaser.Scene {
     const shopCx = portrait ? bw / 2 - 110 * s : bw - 20 - 150 * s - 12 - 85 * s;
     const playCx = portrait ? bw / 2 + 110 * s : bw - 20 - 75 * s;
     bot.c.add(uiButton(this, shopCx, row2, 170 * s, bh, 'Equipamentos', () => go('Shop'), { size: 14 * s }).c);
-    bot.c.add(uiButton(this, playCx, row2, 150 * s, bh + 6, touch ? 'JOGAR' : 'JOGAR  [Espaço]', () => go('Game'), { size: 16 * s, primary: true }).c);
+    bot.c.add(uiButton(this, playCx, row2, 150 * s, bh + 6, touch ? 'JOGAR' : 'JOGAR  [Espaço]', () => go('Chars'), { size: 16 * s, primary: true }).c);
     if (portrait && rifts) {
       const fb = uiButton(this, bw / 2, row2 + bh + 8 + 20 * s, bw - 40, bh + 4, '◆  FENDAS (endgame)', () => go('Atlas'), { size: 16 * s, primary: true });
       bot.c.add(fb.c);
@@ -174,8 +175,8 @@ export class MenuScene extends Phaser.Scene {
     }
 
     const kb = this.input.keyboard!;
-    kb.once('keydown-SPACE', () => go('Game'));
-    kb.once('keydown-ENTER', () => go('Game'));
+    kb.once('keydown-SPACE', () => go('Chars'));
+    kb.once('keydown-ENTER', () => go('Chars'));
     onResize(this, () => this.scene.restart());
   }
 
@@ -210,11 +211,11 @@ export class GameOverScene extends Phaser.Scene {
     const portrait = isPortrait(this);
     const w = portrait ? width - 24 : Math.min(520 * s, width - 30);
     const rows: [string, string][] = [
+      ...(r.charName ? [['Personagem', `${r.charName}  (+${r.levelsGained ?? 0} níveis, salvo)`] as [string, string]] : []),
       ['Tempo sobrevivido', `${Math.floor(r.time / 60000)}m ${String(Math.floor(r.time / 1000) % 60).padStart(2, '0')}s`],
       ['Nível alcançado', `${r.level}`],
       ['Classe', r.className],
       ['Inimigos derrotados', `${r.kills}`],
-      ['Cartas coletadas', `${r.cards}`],
       ['Zeny ganhos', `${r.zeny} z`],
       ['Zeny guardado', `${r.zenyTotal} z`],
     ];
@@ -249,7 +250,7 @@ export class GameOverScene extends Phaser.Scene {
     const bw = portrait ? w - pad * 2 : 160 * s;
     const ay = portrait ? h - 12 - btnH * 1.5 - 14 : by;
     const my = portrait ? h - 12 - btnH / 2 : by;
-    const again = uiButton(this, portrait ? w / 2 : w / 2 + 90 * s, ay, bw, btnH, r.rift ? 'Voltar às Fendas' : touch ? 'Jogar de novo' : 'Jogar de novo [Espaço]', () => go(r.rift ? 'Atlas' : 'Game'), { size: (portrait ? 17 : 13) * s, primary: true, enabled: false });
+    const again = uiButton(this, portrait ? w / 2 : w / 2 + 90 * s, ay, bw, btnH, r.rift ? 'Voltar às Fendas' : touch ? 'Continuar' : 'Continuar [Espaço]', () => go(r.rift ? 'Atlas' : 'Game'), { size: (portrait ? 17 : 13) * s, primary: true, enabled: false });
     const menu = uiButton(this, portrait ? w / 2 : w / 2 - 90 * s, my, bw, btnH, touch ? 'Menu' : 'Menu [M]', () => go('Menu'), { size: (portrait ? 16 : 13) * s, enabled: false });
     win.c.add([menu.c, again.c]);
 

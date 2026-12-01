@@ -24,8 +24,9 @@ import {
   ATTRS, ATTR_FX, ATTR_IDS, DROPS, attrCost, matkRange, statusAtk, MAPS, PETS, REFINE_DMG, STATUS, cardOf, elementMult, emptyMods,
   type Attr, type Attrs, type Element as Elem, type MapDef, type Mods, type PetDef, type RpgHost, type StatusId,
 } from '../data/rpg';
-import { loadSave, writeSave } from '../save';
+import { activeChar, loadSave, writeSave, type CharSave } from '../save';
 import { ASCENDANCY, ASC_COST, ascPointsAt, ascSwapCost, neighbors, passivePointsAt, pnode } from '../data/passivetree';
+import { PASSIVE_NODES } from '../data/passivetree';
 import { RIFT_MODS, grantRewards, rollFragment, rollRewards, type Fragment, type ModId, type RiftNode } from '../data/endgame';
 import type { ItemKind } from '../data/rpg';
 
@@ -69,6 +70,9 @@ export interface RunResult {
   cards: number;
   /** A partida era uma Fenda (o fragmento foi perdido) */
   rift?: boolean;
+  /** Personagem salvo: nome e níveis ganhos nesta partida */
+  charName?: string;
+  levelsGained?: number;
 }
 
 /** Itens raros por monstro */
@@ -127,6 +131,12 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   gemNew = 0;
   /** Níveis de classe das classes anteriores (as gemas continuam subindo) */
   jobCarry = 0;
+  /** Personagem salvo desta partida, classes escolhidas e nível com que a partida começou */
+  char: CharSave | null = null;
+  classChain: ClassId[] = [];
+  startLevel = 1;
+  private saveTimer = 0;
+  private bossesKilled = 0;
   /** Bônus de atributo vindos de equipamento e cartas (não custam pontos) */
   bonusAttrs: Attrs = { for: 0, agi: 0, vit: 0, int: 0, des: 0, sor: 0 };
   /** Soma dos efeitos do equipamento usado nesta partida */
@@ -350,6 +360,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     const eg = save.endgame;
     const rewards = rollRewards(eg, node, frag);
     grantRewards(eg, node, rewards);
+    this.saveChar(true);
     save.zeny += this.zenyRun;
     this.zenyBanked += this.zenyRun;
     this.zenyRun = 0;
@@ -429,6 +440,8 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     this.gemMeter = 0;
     this.gemNew = 0;
     this.jobCarry = 0;
+    this.classChain = [];
+    this.startLevel = 1;
     this.allocated = new Set(['origem']);
     this.ascPoints = 0;
     this.ascAlloc = new Set();
@@ -511,7 +524,13 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     // começo da partida: distribuir os 48 pontos iniciais
     // todos os atributos começam em 5 (antes vinham dos pontos iniciais)
     for (const a of ATTR_IDS) this.raiseAttr(a, 4);
+    // personagem salvo: continua de onde parou
+    this.char = activeChar(loadSave());
+    this.restoreChar(this.char);
+    this.saveTimer = 0;
+    this.bossesKilled = 0;
     if (this.rift) this.setupRift();
+    if (this.pendingTechnique) this.time.delayedCall(300, () => this.openLevelScreens());
   }
 
   /**
@@ -538,6 +557,13 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     this.elapsed += dt;
     this.frame++;
     this.sparkBudget = this.sparkMax;
+    // personagem salvo a cada 5 s (e a agenda dos chefes por tempo, para personagens já altos)
+    this.saveTimer += dt;
+    if (this.saveTimer >= 5000) {
+      this.saveTimer = 0;
+      this.saveChar();
+      this.checkSchedule();
+    }
     if (this.frame % 8 === 1) this.updateDecor();
 
     this.collectEnemies();
@@ -1485,6 +1511,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       if (this.usesTree()) for (const dx of [-36, 36]) this.dropPickup('gema', 0, x + dx, y - 20);
       this.rollRare(def.id, x, y);
       this.gainJob(50);
+      this.bossesKilled++;
       this.events.emit('announce', `${def.name} foi derrotado!`);
       // Lorde Ossário derrotado pela 1ª vez: as Fendas (endgame) se abrem
       if (def.id === 'lich' && !this.rift) this.unlockRifts();
@@ -1593,7 +1620,8 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       this.fx.number(px, py - 30, `+${v}`, 0x7dff6b);
     };
     switch (kind) {
-      case 'xp': this.gainXp(value * (1 + this.mods.xp)); break;
+      // monstros mais fortes (personagem alto) dão mais XP: a evolução continua nas partidas seguintes
+      case 'xp': this.gainXp(value * (1 + this.mods.xp) * (1 + Math.max(0, this.level - 15) * 0.04)); break;
       case 'comida': heal(value); break;
       case 'pocao1': heal(20); break;
       case 'pocao2': heal(45); break;
@@ -2016,6 +2044,109 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     return refund;
   }
 
+  /** Nível "da partida": níveis ganhos desde o começo (personagem novo = o próprio nível) */
+  runLevel() {
+    return this.level - this.startLevel + 1;
+  }
+
+  /**
+   * Mini-chefes e chefes: pelo nível ganho na partida (1º chefe no nível 20 de um personagem novo).
+   * Personagem que já começa alto também recebe pelo tempo (mini aos 3:30, chefe aos 7:00, e assim por diante).
+   */
+  private checkSchedule() {
+    const lv = this.runLevel();
+    const t = this.elapsed / 1000;
+    const late = this.startLevel > 1;
+    const minis = Math.max(Math.floor((lv + MINI_LEVEL_OFFSET) / MINI_LEVEL_EVERY), late ? Math.floor((t + 210) / 420) : 0);
+    if (minis > this.miniDone + this.pendingMini) this.pendingMini = minis - this.miniDone;
+    const bosses = Math.max(Math.floor(lv / BOSS_LEVEL_EVERY), late ? Math.floor(t / 420) : 0);
+    if (bosses > this.bossDone + this.pendingBoss) this.pendingBoss = bosses - this.bossDone;
+  }
+
+  // ---------------------------------------------------------------- personagem salvo
+
+  /** Aplica o personagem salvo: nível, classes, Ascensão, árvore e gemas */
+  private restoreChar(c: CharSave) {
+    if (c.level <= 1 && !c.classes.length && c.allocated.length <= 1 && !c.gems.length) {
+      this.startLevel = 1;
+      return;
+    }
+    this.level = c.level;
+    this.xp = c.xp;
+    this.xpNext = xpForLevel(c.level);
+    for (const id of c.classes) {
+      const def = CLASSES[id];
+      if (!def) continue;
+      this.classId = id;
+      this.line = lineOf(id) ?? this.line;
+      this.classChain.push(id);
+      for (const [k, v] of Object.entries(def.statBonus) as [keyof Stats, number][]) this.stats[k] += v;
+    }
+    const tex = CLASSES[this.classId].texture;
+    this.player.setTexture(tex, 'idle0').setScale(heroScale(tex));
+    this.player.play(`${tex}-idle`);
+    this.updateWeaponGlow();
+    this.jobLevel = c.jobLevel;
+    this.jobXp = c.jobXp;
+    this.jobCarry = c.jobCarry;
+    // gemas: troca a habilidade inicial pelas gemas salvas
+    for (const sk of this.skills.values()) sk.destroy();
+    this.skills.clear();
+    this.gemBonus = { ...c.gemBonus } as Partial<Record<TreeId, number>>;
+    this.gemsFound = c.gemsFound;
+    this.gemsBought = c.gemsBought;
+    this.gemMeter = c.gemMeter;
+    const valid = new Set(TREE.map((n) => n.id as string));
+    for (const id of c.gems) if (valid.has(id) && this.canUseGem(id as TreeId)) this.socketGem(id as TreeId);
+    this.gemBag = c.gemBag.filter((id) => valid.has(id) && !this.gemSocketed(id as TreeId)) as TreeId[];
+    this.syncGems();
+    // árvore: nós que não existem mais devolvem o ponto
+    let refund = 0;
+    const nodes = new Set(PASSIVE_NODES.map((n) => n.id));
+    for (const id of c.allocated) {
+      if (id === 'origem') continue;
+      if (!nodes.has(id)) { refund++; continue; }
+      this.allocated.add(id);
+      this.applyFx(pnode(id).fx, 1);
+    }
+    this.passivePoints = c.passivePoints + refund;
+    for (const id of c.ascAlloc) {
+      const n = this.ascNodes().find((x) => x.id === id);
+      if (!n) continue;
+      this.ascAlloc.add(id);
+      this.applyFx(n.fx, 1);
+    }
+    this.ascPoints = c.ascPoints;
+    this.ascSwaps = c.ascSwaps;
+    this.pendingTechnique = c.pendingTechnique;
+    // chefes, mini-chefes e loja contam a partir do nível em que a partida começou
+    this.startLevel = c.level;
+    this.hp = this.stats.maxHp;
+  }
+
+  /** Guarda o estado do personagem (a cada 5 s, ao upar e no fim da partida) */
+  saveChar(end = false) {
+    if (!this.char) return;
+    const save = loadSave();
+    const c = save.chars.find((x) => x.id === this.char!.id);
+    if (!c) return;
+    Object.assign(c, {
+      level: this.level, xp: this.xp, jobLevel: this.jobLevel, jobXp: this.jobXp, jobCarry: this.jobCarry,
+      classes: [...this.classChain], allocated: [...this.allocated], passivePoints: this.passivePoints,
+      ascPoints: this.ascPoints, ascAlloc: [...this.ascAlloc], ascSwaps: this.ascSwaps,
+      gems: TREE.filter((n) => this.gemSocketed(n.id)).map((n) => n.id), gemBag: [...this.gemBag], gemBonus: { ...this.gemBonus },
+      gemsFound: this.gemsFound, gemsBought: this.gemsBought, gemMeter: this.gemMeter, pendingTechnique: this.pendingTechnique,
+    });
+    if (end) {
+      c.runs++;
+      c.kills += this.kills;
+      c.bosses += this.bossesKilled;
+      c.bestTime = Math.max(c.bestTime, this.elapsed);
+    }
+    this.char = c;
+    writeSave(save);
+  }
+
   // ---------------------------------------------------------------- gemas: 4 de ATAQUE + 4 de DEFESA
 
   /** Nível de classe somado de todas as classes (as gemas sobem com ele) */
@@ -2275,15 +2406,13 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       this.gainJob(Math.ceil(jobForLevel(this.jobLevel) / 2));
     }
     if (gained > 0) {
-      const shops = Math.floor(this.level / SHOP_LEVEL_EVERY);
+      const shops = Math.floor(this.runLevel() / SHOP_LEVEL_EVERY);
       if (shops > this.shopVisits && !this.rift) {
         this.shopVisits = shops;
         this.pendingShop = true;
       }
-      const minis = Math.floor((this.level + MINI_LEVEL_OFFSET) / MINI_LEVEL_EVERY);
-      if (minis > this.miniDone + this.pendingMini) this.pendingMini = minis - this.miniDone;
-      const bosses = Math.floor(this.level / BOSS_LEVEL_EVERY);
-      if (bosses > this.bossDone + this.pendingBoss) this.pendingBoss = bosses - this.bossDone;
+      this.checkSchedule();
+      this.saveChar();
       this.events.emit('levelup', this.level, gained);
       this.fx.ring(this.player.x, this.player.y, 24, 4, 450, 0x9fe6ff, 0.5);
       this.openLevelScreens();
@@ -2422,6 +2551,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     const def = CLASSES[target];
     for (const [k, v] of Object.entries(def.statBonus) as [keyof Stats, number][]) this.stats[k] += v;
     this.classId = target;
+    this.classChain[this.classChain.length - 1] = target;
     // gemas da Ascensão antiga não funcionam mais: voltam para a bolsa
     for (const n of TREE) if (this.gemSocketed(n.id) && !this.canUseGem(n.id)) this.unsocketGem(n.id);
     if (this.hp > this.stats.maxHp) this.hp = this.stats.maxHp;
@@ -2517,6 +2647,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   private promote(id: ClassId) {
     const def = CLASSES[id];
     this.classId = id;
+    this.classChain.push(id);
     this.jobCarry += this.jobLevel - 1;
     this.jobLevel = 1;
     this.jobXp = 0;
@@ -2581,7 +2712,10 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     if (this.elapsed > save.best.time) save.best.time = this.elapsed;
     if (this.level > save.best.level) save.best.level = this.level;
     writeSave(save);
+    this.saveChar(true);
     const result: RunResult = {
+      charName: this.char?.name,
+      levelsGained: this.level - this.startLevel,
       time: this.elapsed,
       level: this.level,
       className: CLASSES[this.classId].name,

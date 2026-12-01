@@ -5,6 +5,69 @@
  */
 import { dynamicItems, type Slot } from './data/equipment';
 import { affixToEquip, emptyEndgame, rollFragment, type EndgameSave } from './data/endgame';
+import type { ClassId } from './data/classes';
+
+/**
+ * Personagem salvo (estilo ARPG): a evolução continua de uma partida para a outra.
+ * Guarda nível, classes, Ascensão, árvore de progressão e gemas.
+ */
+export interface CharSave {
+  id: string;
+  name: string;
+  created: number;
+  level: number;
+  xp: number;
+  jobLevel: number;
+  jobXp: number;
+  jobCarry: number;
+  /** Classes na ordem em que foram escolhidas (profissão, Ascensão) */
+  classes: ClassId[];
+  allocated: string[];
+  passivePoints: number;
+  ascPoints: number;
+  ascAlloc: string[];
+  ascSwaps: number;
+  /** Gemas encaixadas, na bolsa, níveis extras e contadores */
+  gems: string[];
+  gemBag: string[];
+  gemBonus: Record<string, number>;
+  gemsFound: number;
+  gemsBought: number;
+  gemMeter: number;
+  pendingTechnique: boolean;
+  /** Histórico */
+  runs: number;
+  kills: number;
+  bestTime: number;
+  bosses: number;
+}
+
+export const MAX_CHARS = 3;
+
+export function newChar(name: string): CharSave {
+  return {
+    id: `c${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`, name, created: Date.now(),
+    level: 1, xp: 0, jobLevel: 1, jobXp: 0, jobCarry: 0, classes: [],
+    allocated: ['origem'], passivePoints: 0, ascPoints: 0, ascAlloc: [], ascSwaps: 0,
+    gems: [], gemBag: [], gemBonus: {}, gemsFound: 0, gemsBought: 0, gemMeter: 0, pendingTechnique: false,
+    runs: 0, kills: 0, bestTime: 0, bosses: 0,
+  };
+}
+
+/** Personagem escolhido para jogar (cria um se ainda não houver nenhum) */
+export function activeChar(data: SaveData): CharSave {
+  let c = data.chars.find((x) => x.id === data.activeChar);
+  if (!c) {
+    c = data.chars[0];
+    if (!c) {
+      c = newChar('Herói 1');
+      data.chars.push(c);
+    }
+    data.activeChar = c.id;
+    writeSave(data);
+  }
+  return c;
+}
 
 export interface SaveData {
   zeny: number;
@@ -27,6 +90,9 @@ export interface SaveData {
   testZeny?: boolean | number;
   /** Endgame (Fendas): fragmentos, itens com afixos, orbes, domínio e sigilos */
   endgame: EndgameSave;
+  /** Personagens salvos (até 3) e o escolhido */
+  chars: CharSave[];
+  activeChar: string | null;
 }
 
 const KEY = 'ascensao-do-cavaleiro:save';
@@ -34,7 +100,7 @@ const KEY = 'ascensao-do-cavaleiro:save';
 /** Zeny inicial (a versão de teste é gerada com VITE_START_ZENY=100000) */
 const START_ZENY = Number(import.meta.env.VITE_START_ZENY ?? 0) || 0;
 
-const fresh = (): SaveData => ({ zeny: START_ZENY, up: {}, refine: 0, refines: {}, owned: [], equip: {}, v: 2, pet: null, map: 'campo', best: { time: 0, level: 0 }, endgame: emptyEndgame() });
+const fresh = (): SaveData => ({ zeny: START_ZENY, up: {}, refine: 0, refines: {}, owned: [], equip: {}, v: 2, pet: null, map: 'campo', best: { time: 0, level: 0 }, endgame: emptyEndgame(), chars: [], activeChar: null });
 
 /** Registra os itens com afixos para o equipamento poder usá-los */
 export function syncAffixItems(data: SaveData) {
@@ -86,6 +152,8 @@ export function loadSave(): SaveData {
   } catch {
     /* sem armazenamento: segue com o padrão */
   }
+  data.chars = (data.chars ?? []).map((c) => ({ ...newChar(c.name ?? 'Herói'), ...c }));
+  data.activeChar = data.activeChar ?? null;
   data.endgame = { ...emptyEndgame(), ...(data.endgame ?? {}) };
   data.endgame.orbs = { ...emptyEndgame().orbs, ...data.endgame.orbs };
   data.endgame.dominion = { ...emptyEndgame().dominion, ...data.endgame.dominion };
