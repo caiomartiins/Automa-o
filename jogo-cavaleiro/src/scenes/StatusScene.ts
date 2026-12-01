@@ -148,7 +148,7 @@ export class StatusScene extends Phaser.Scene {
         const refine = s === 'arma' && save.refine > 0 ? `+${save.refine} ` : '';
         c.add(wtext(this, tx, sy - 7 * k, `${refine}${item.name}`, 12 * k, WIN.text, true).setOrigin(origin, 0.5)
           .setWordWrapWidth(colW - icon - 24).setAlign(side === 'l' ? 'left' : 'right'));
-        c.add(wtext(this, tx, sy + 8 * k, describe(item.stats), 10 * k, WIN.label).setOrigin(origin, 0.5)
+        c.add(wtext(this, tx, sy + 8 * k, describe(item.stats, item.weapon), 10 * k, WIN.label).setOrigin(origin, 0.5)
           .setWordWrapWidth(colW - icon - 24).setAlign(side === 'l' ? 'left' : 'right'));
       } else {
         // slot vazio: nome do slot apagado, como na referência

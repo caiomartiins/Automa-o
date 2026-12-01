@@ -46,7 +46,15 @@ export interface EquipStats {
   attrs?: Partial<Record<Attr, number>>;
 }
 
+/** Tipos de arma: algumas habilidades só funcionam com certas armas (ex.: Perfurar só com lança) */
+export type WeaponType = 'espada' | 'espadao' | 'lanca' | 'arco' | 'cajado' | 'maca';
+export const WEAPON_NAMES: Record<WeaponType, string> = {
+  espada: 'Espada', espadao: 'Espadão (duas mãos)', lanca: 'Lança', arco: 'Arco', cajado: 'Cajado', maca: 'Maça',
+};
+
 export interface EquipDef {
+  /** Tipo da arma (só no slot de arma) */
+  weapon?: WeaponType;
   id: string;
   name: string;
   slot: ItemSlot;
@@ -85,7 +93,10 @@ export const EQUIPMENT: EquipDef[] = [
   { id: 'espada-longa', name: 'Espada Longa', slot: 'arma', price: 120, icon: 'eq-espada', tint: 0xdfe5ec, stats: { atk: 0.12 } },
   { id: 'cajado', name: 'Cajado de Carvalho', slot: 'arma', price: 120, icon: 'eq-cajado', tint: 0x9fd0ff, stats: { matk: 0.15 } },
   { id: 'arco', name: 'Arco Composto', slot: 'arma', price: 140, icon: 'eq-arco', tint: 0xc89a5a, stats: { atk: 0.1, crit: 0.03 } },
-  { id: 'montante', name: 'Montante Rúnico', slot: 'arma', price: 900, icon: 'eq-espada', tint: 0xffd04a, stats: { atk: 0.3, aspd: -0.05 } },
+  { id: 'lanca-ferro', name: 'Lança de Ferro', slot: 'arma', price: 150, icon: 'eq-lanca', tint: 0xd8dde5, stats: { atk: 0.12 } },
+  { id: 'espadao-ferro', name: 'Espadão de Ferro', slot: 'arma', price: 160, icon: 'eq-espadao', tint: 0xc8ccd4, stats: { atk: 0.16, aspd: -0.04 } },
+  { id: 'pique', name: 'Pique Longo', slot: 'arma', price: 900, icon: 'eq-lanca', tint: 0xffd04a, stats: { atk: 0.28, crit: 0.02 } },
+  { id: 'montante', name: 'Montante Rúnico', slot: 'arma', price: 900, icon: 'eq-espadao', tint: 0xffd04a, stats: { atk: 0.3, aspd: -0.05 } },
   { id: 'cetro', name: 'Cetro das Estrelas', slot: 'arma', price: 900, icon: 'eq-cajado', tint: 0xd070ff, stats: { matk: 0.32 } },
   // ---- mão esquerda
   { id: 'broquel', name: 'Broquel', slot: 'escudo', price: 80, icon: 'eq-escudo', tint: 0xa07a50, stats: { def: 2 } },
@@ -115,6 +126,7 @@ export const EQUIPMENT: EquipDef[] = [
   { id: 'ima', name: 'Ímã de Bolso', slot: 'acessorio', price: 180, icon: 'eq-colar', tint: 0xb8c4d4, stats: { magnet: 0.4 } },
 
   // ---- lendários da loja (meta de zeny do fim do jogo)
+  { id: 'lanca-destino', name: 'Lança do Destino', slot: 'arma', price: 3200, legend: true, icon: 'eq-lanca', tint: 0xff5a5a, stats: { atk: 0.45, crit: 0.03, attrs: { for: 3 } } },
   { id: 'lamina-dragao', name: 'Lâmina do Dragão', slot: 'arma', price: 3200, legend: true, icon: 'eq-espada', tint: 0xff6a3a, stats: { atk: 0.45, attrs: { for: 3 } } },
   { id: 'cajado-arcano', name: 'Cajado Arcanista', slot: 'arma', price: 3200, legend: true, icon: 'eq-cajado', tint: 0x7ad8ff, stats: { matk: 0.5, attrs: { int: 3 } } },
   { id: 'arco-elfico', name: 'Arco Élfico', slot: 'arma', price: 3200, legend: true, icon: 'eq-arco', tint: 0x9aff8a, stats: { atk: 0.4, crit: 0.06, attrs: { des: 3 } } },
@@ -126,6 +138,7 @@ export const EQUIPMENT: EquipDef[] = [
   { id: 'anel-rei', name: 'Anel do Rei', slot: 'acessorio', price: 3000, legend: true, icon: 'eq-anel', tint: 0xffd04a, stats: { attrs: { for: 3, int: 3, des: 3 } } },
 
   // ---- épicos da loja: o tier mais alto (meta de zeny de longo prazo)
+  { id: 'lanca-celeste', name: 'Lança Celestial', slot: 'arma', price: 6500, epic: true, icon: 'eq-lanca', tint: 0x9ae0ff, stats: { atk: 0.55, crit: 0.05, attrs: { for: 4 } } },
   { id: 'espada-celeste', name: 'Espada Celestial', slot: 'arma', price: 6500, epic: true, icon: 'eq-espada', tint: 0x9ae0ff, stats: { atk: 0.55, crit: 0.05, attrs: { for: 4 } } },
   { id: 'cajado-astral', name: 'Cajado Astral', slot: 'arma', price: 6500, epic: true, icon: 'eq-cajado', tint: 0xc8a0ff, stats: { matk: 0.62, attrs: { int: 4 } } },
   { id: 'arco-celeste', name: 'Arco Celestial', slot: 'arma', price: 6500, epic: true, icon: 'eq-arco', tint: 0xa0e8ff, stats: { atk: 0.5, crit: 0.08, attrs: { des: 4 } } },
@@ -235,6 +248,19 @@ export const COLLECTION: { count: number; desc: string; bonus: EquipStats }[] = 
 /** Bônus da coleção alcançados com esta quantidade de itens */
 export const collectionBonuses = (owned: number) => COLLECTION.filter((m) => owned >= m.count);
 
+/** Armas cujo tipo não sai do ícone */
+const WEAPON_OF: Record<string, WeaponType> = {
+  'machado-minotauro': 'espadao', 'martelo-titas': 'espadao', 'ceifadora-abissal': 'espadao', 'foice-bafome': 'espadao',
+  'foice-almas': 'espadao', 'martelo-sagrado': 'maca',
+};
+const WEAPON_BY_ICON: Record<string, WeaponType> = { 'eq-espada': 'espada', 'eq-espadao': 'espadao', 'eq-lanca': 'lanca', 'eq-arco': 'arco', 'eq-cajado': 'cajado' };
+for (const e of EQUIPMENT) if (e.slot === 'arma') e.weapon = WEAPON_OF[e.id] ?? WEAPON_BY_ICON[e.icon] ?? 'espada';
+
+/** Arma de cada linhagem quando nenhuma está equipada (o personagem já começa com ela) */
+export function baseWeapon(line: string | null): WeaponType {
+  return line === 'mago' ? 'cajado' : line === 'arqueiro' ? 'arco' : 'espada';
+}
+
 export const equipById = (id: string | null | undefined) => (id ? (id.startsWith('ax:') ? dynamicItems.get(id) : EQUIPMENT.find((e) => e.id === id)) : undefined);
 
 /** Slot do item → slots da janela onde ele pode ir */
@@ -246,8 +272,9 @@ const pct = (v: number) => `${v > 0 ? '+' : ''}${Math.round(v * 100)}%`;
 const ATTR_SHORT: Record<Attr, string> = { for: 'FOR', agi: 'AGI', vit: 'VIT', int: 'INT', des: 'DES', sor: 'SOR' };
 
 /** Texto curto com os efeitos do item */
-export function describe(stats: EquipStats) {
+export function describe(stats: EquipStats, weapon?: WeaponType) {
   const out: string[] = [];
+  if (weapon) out.push(WEAPON_NAMES[weapon]);
   if (stats.atk) out.push(`Atq ${pct(stats.atk)}`);
   if (stats.matk) out.push(`Matq ${pct(stats.matk)}`);
   if (stats.def) out.push(`Def +${stats.def}`);

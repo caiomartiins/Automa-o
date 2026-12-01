@@ -10,6 +10,7 @@ export type SkillId =
   | 'perfurar' | 'estocada' | 'lancabum' | 'titan' | 'fulminante' | 'provocar';
 
 import type { DamageKind, Element, Size, StatusId } from './rpg';
+import { WEAPON_NAMES, type WeaponType } from './equipment';
 
 export interface SkillDef {
   id: SkillId;
@@ -36,6 +37,8 @@ export interface SkillDef {
   sword?: boolean;
   /** Multiplicador de poder da habilidade (equilíbrio entre classes) */
   power?: number;
+  /** Armas com que a habilidade funciona (sem isso: qualquer arma) */
+  weapon?: WeaponType[];
 }
 
 export const SKILLS: Record<SkillId, SkillDef> = {
@@ -527,3 +530,23 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     ],
   },
 };
+
+// ------------------------------------------------------------------ armas exigidas
+
+const SWORDS: WeaponType[] = ['espada', 'espadao'];
+const SKILL_WEAPON: Partial<Record<SkillId, WeaponType[]>> = {
+  // espada (uma ou duas mãos)
+  espada: SWORDS, investida: SWORDS, cortex: SWORDS, turbilhao: SWORDS, impacto: SWORDS, explosao: SWORDS,
+  // só lança
+  lanca: ['lanca'], perfurar: ['lanca'], estocada: ['lanca'], lancabum: ['lanca'], brandir: ['lanca'],
+  // só espadão (duas mãos)
+  fulminante: ['espadao'], titan: ['espadao'],
+  // só arco (armadilha e falcão não precisam)
+  flecha: ['arco'], duplo: ['arco'], rajada: ['arco'], chuva: ['arco'], tiro: ['arco'], explosiva: ['arco'],
+};
+for (const [id, w] of Object.entries(SKILL_WEAPON)) SKILLS[id as SkillId].weapon = w;
+
+/** A habilidade funciona com esta arma? */
+export const weaponOk = (id: SkillId, w: WeaponType) => !SKILLS[id].weapon || SKILLS[id].weapon!.includes(w);
+/** Texto da arma exigida ("Lança", "Espada ou Espadão (duas mãos)") */
+export const weaponReq = (id: SkillId) => SKILLS[id].weapon?.map((w) => WEAPON_NAMES[w]).join(' ou ') ?? '';

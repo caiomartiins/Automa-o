@@ -239,7 +239,7 @@ export function affixToEquip(item: AffixItem): EquipDef {
     }
   }
   return {
-    id: `ax:${item.uid}`, name: affixItemName(item), slot: base.slot, price: 0, icon: base.icon,
+    id: `ax:${item.uid}`, name: affixItemName(item), slot: base.slot, price: 0, icon: base.icon, weapon: base.weapon,
     tint: item.rarity === 'raro' ? 0xffd24a : 0x7ab8ff, stats, affix: item.rarity,
   };
 }

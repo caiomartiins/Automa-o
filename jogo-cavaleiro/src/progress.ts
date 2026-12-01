@@ -6,7 +6,8 @@ import { TREE, TREE_PARENT, MAX_ACTIVE, MAX_PASSIVE, nodeMax, treeNode, type Tre
 import type { SkillId } from './data/skills';
 import { gemLevelFromXp, gemXpReq } from './data/progression';
 import { SUPPORT_LINKS, SUPPORT_MAX, SUPPORTS, type SupportId } from './data/supports';
-import { equipById, type EquipStats } from './data/equipment';
+import { baseWeapon, equipById, type EquipStats, type WeaponType } from './data/equipment';
+import { weaponOk } from './data/skills';
 import { activeChar, loadSave, writeSave, type CharSave } from './save';
 import type { Attr } from './data/rpg';
 
@@ -116,6 +117,15 @@ export class CharModel {
   }
 
   afterScreens() {}
+
+  /** Arma em uso: a equipada ou, sem nenhuma, a básica da linhagem */
+  weaponType(): WeaponType {
+    return equipById(loadSave().equip.arma)?.weapon ?? baseWeapon(this.line);
+  }
+
+  skillUsable(id: SkillId) {
+    return weaponOk(id, this.weaponType());
+  }
 
   // ------------------------------------------------------------------ gemas
 

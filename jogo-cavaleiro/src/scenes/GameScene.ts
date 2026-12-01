@@ -10,9 +10,9 @@ import { SpiderAI } from '../aranha';
 import { CLASSES, LINES, lineOf, type ClassDef, type ClassId, type LineId } from '../data/classes';
 import { feetOffset, heroScale, needsShadow } from '../sprites';
 import { BASE_STATS, type Stats } from '../data/stats';
-import { SKILLS, type SkillId } from '../data/skills';
+import { SKILLS, weaponOk, weaponReq, type SkillId } from '../data/skills';
 import type { Upgrade } from '../data/upgrades';
-import { EQUIPMENT, RARE_DUPLICATE_ZENY, activeSets, collectionBonuses, equipById, type EquipDef, type EquipStats } from '../data/equipment';
+import { EQUIPMENT, RARE_DUPLICATE_ZENY, activeSets, collectionBonuses, baseWeapon, equipById, type EquipDef, type EquipStats, type WeaponType } from '../data/equipment';
 import type { Skill } from '../skills/Skill';
 import { createSkill } from '../skills';
 import { MAX_ACTIVE, MAX_PASSIVE, POINT_CAP_FIRST, POINT_CAP_SECOND, TREE, TREE_CLASSES, TREE_PARENT, nodeColor, nodeMax, nodeName, treeNode, type PassiveFx, type PassiveId, type TreeId } from '../data/skilltree';
@@ -148,6 +148,8 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   classChain: ClassId[] = [];
   startLevel = 1;
   private saveTimer = 0;
+  /** Tipo da arma equipada (null = a arma básica da linhagem) */
+  private weaponEquipped: WeaponType | null = null;
   /** Ato da campanha (índice do mapa; 0 = Ato I) */
   act = 0;
   private bossesKilled = 0;
@@ -597,6 +599,8 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     this.updatePlayer(dt);
     this.updatePet(dt);
     this.skills.forEach((s) => {
+      // habilidade de arma (lança, espadão, arco...) só funciona com a arma certa
+      if (!this.skillUsable(s.id)) return;
       const m = this.supCache.get(s.id);
       if (!m) {
         s.update(dt);
@@ -1808,10 +1812,21 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     this.appliedStats = this.equipStatsList(equip);
     this.equipTotals = this.equipEffects(this.appliedStats, 1);
     this.appliedEquip = { ...equip };
+    this.weaponEquipped = equipById(equip.arma)?.weapon ?? null;
     this.updateWeaponGlow();
     // o refino só vale se houver uma arma equipada
     this.appliedRefine = equip.arma ? refine * REFINE_DMG : 0;
     this.mods.dmgAll += this.appliedRefine;
+  }
+
+  /** Arma em uso: a equipada ou, sem nenhuma, a básica da linhagem */
+  weaponType(): WeaponType {
+    return this.weaponEquipped ?? baseWeapon(this.line);
+  }
+
+  /** A habilidade funciona com a arma atual? */
+  skillUsable(id: SkillId) {
+    return weaponOk(id, this.weaponType());
   }
 
   /** Depois de comprar na loja no meio da partida: troca os efeitos antigos pelos novos */
@@ -2372,7 +2387,8 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       return;
     }
     if (this.socketGem(id)) {
-      this.events.emit('toast', `◆ Nova gema de ${n.passive ? 'DEFESA' : 'ATAQUE'}: ${name}!`, '#5af0ff');
+      const warn = !n.passive && !this.skillUsable(id as SkillId) ? ` (precisa de ${weaponReq(id as SkillId)})` : '';
+      this.events.emit('toast', `◆ Nova gema de ${n.passive ? 'DEFESA' : 'ATAQUE'}: ${name}!${warn}`, warn ? '#ffb08a' : '#5af0ff');
       return;
     }
     this.gemBag.push(id);
@@ -2858,7 +2874,8 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     const options: Upgrade[] = ids.map((id) => {
       const n = treeNode(id);
       return {
-        id: `tec-${id}`, title: nodeName(n), desc: SKILLS[id as SkillId].levelDesc[0], color: nodeColor(n),
+        id: `tec-${id}`, title: nodeName(n), color: nodeColor(n),
+        desc: SKILLS[id as SkillId].levelDesc[0] + (weaponReq(id as SkillId) ? `\nArma: ${weaponReq(id as SkillId)}${this.skillUsable(id as SkillId) ? ' ✓' : ' (equipe uma)'}` : ''),
         apply: (g: GameScene) => g.gainGem(id),
       };
     });

@@ -112,7 +112,7 @@ export class ShopScene extends Phaser.Scene {
         c.add(halo);
         this.tweens.add({ targets: halo, alpha: 0.2, duration: 600, yoyo: true, repeat: -1 });
       }
-      c.add(wtext(this, tx, cy + 10 * k, describe(item.stats), 11 * k, WIN.label).setOrigin(0, 0.5).setWordWrapWidth(listW - icon - btnW - 50));
+      c.add(wtext(this, tx, cy + 10 * k, describe(item.stats, item.weapon), 11 * k, WIN.label).setOrigin(0, 0.5).setWordWrapWidth(listW - icon - btnW - 50));
 
       const owned = save.owned.includes(item.id);
       const slots = slotsFor(item.slot);

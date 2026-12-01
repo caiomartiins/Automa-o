@@ -1536,6 +1536,17 @@ function drawEquipIcons(scene: Phaser.Scene) {
     paint(c, () => { c.moveTo(4, 13); c.lineTo(11, 20); c.lineTo(9.5, 21.5); c.lineTo(2.5, 14.5); c.closePath(); }, D, 1);
     paint(c, () => { c.moveTo(5, 18); c.lineTo(2, 21); c.lineTo(3, 22); c.lineTo(6, 19); c.closePath(); }, '#7a5a3a', 0.8);
   });
+  icon('eq-lanca', (c) => {
+    c.strokeStyle = '#2a1c14'; c.lineWidth = 3; c.beginPath(); c.moveTo(3, 21); c.lineTo(16, 8); c.stroke();
+    c.strokeStyle = '#b08050'; c.lineWidth = 1.6; c.stroke();
+    paint(c, () => { c.moveTo(22, 2); c.lineTo(19, 10); c.lineTo(16.5, 8.5); c.lineTo(14, 6); c.closePath(); }, vgrad(c, 2, 10, '#ffffff', M), 1);
+    paint(c, () => { c.moveTo(13, 9); c.lineTo(15, 11); c.lineTo(14, 12); c.lineTo(12, 10); c.closePath(); }, D, 0.8);
+  });
+  icon('eq-espadao', (c) => {
+    paint(c, () => { c.moveTo(18, 1); c.lineTo(23, 6); c.lineTo(10, 19); c.lineTo(5, 14); c.closePath(); }, vgrad(c, 1, 19, '#ffffff', M), 1);
+    paint(c, () => { c.moveTo(2.5, 12); c.lineTo(12, 21.5); c.lineTo(10, 23); c.lineTo(1, 14); c.closePath(); }, D, 1);
+    paint(c, () => { c.moveTo(5, 18); c.lineTo(1.5, 21.5); c.lineTo(2.5, 22.5); c.lineTo(6, 19); c.closePath(); }, '#7a5a3a', 0.8);
+  });
   icon('eq-cajado', (c) => {
     c.strokeStyle = '#2a1c14'; c.lineWidth = 3.4; c.beginPath(); c.moveTo(4, 22); c.lineTo(17, 7); c.stroke();
     c.strokeStyle = '#b08050'; c.lineWidth = 2; c.stroke();

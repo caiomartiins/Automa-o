@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { CLASSES } from '../data/classes';
-import { SKILLS, type SkillId } from '../data/skills';
+import { SKILLS, weaponReq, type SkillId } from '../data/skills';
+import { WEAPON_NAMES } from '../data/equipment';
 import { MAX_ACTIVE, MAX_PASSIVE, TREE, nodeColor, nodeMax, nodeName, treeNode, type TreeId } from '../data/skilltree';
 import { SUPPORTS, SUPPORT_IDS, SUPPORT_LINKS, SUPPORT_MAX, type SupportId } from '../data/supports';
 import { progressFor } from '../progress';
@@ -64,7 +65,7 @@ export class GemsScene extends Phaser.Scene {
     const zeny = loadSave().zeny + g.zenyRun;
     const w = Math.min(width - 16, 1100);
     const h = height - 16;
-    const win = uiWindow(this, (width - w) / 2, 8, w, h, `Gemas   •   ${zeny} z`, s);
+    const win = uiWindow(this, (width - w) / 2, 8, w, h, `Gemas   •   Arma: ${WEAPON_NAMES[g.weaponType()]}   •   ${zeny} z`, s);
     const c = win.c;
     const pad = 12;
     const gap = 8;
@@ -110,7 +111,8 @@ export class GemsScene extends Phaser.Scene {
           continue;
         }
         const n = treeNode(id);
-        chip(x, cy, cw, ch, true, nodeName(n), `Nv ${lv(id)}/${nodeMax(n)}`, nodeColor(n), isSel('slot', id), () => {
+        const noWeapon = !passive && !g.skillUsable(id as SkillId);
+        chip(x, cy, cw, ch, true, nodeName(n), `Nv ${lv(id)}/${nodeMax(n)}${noWeapon ? `  ✖ ${SKILLS[id as SkillId].weapon!.map((x) => WEAPON_NAMES[x].split(' ')[0]).join('/')}` : ''}`, noWeapon ? 0xff6a5a : nodeColor(n), isSel('slot', id), () => {
           if (sel?.k === 'bag' && !!treeNode(sel.id as TreeId).passive === passive) {
             const ok = g.swapGem(id, sel.id as TreeId);
             this.redraw({ sel: ok ? { k: 'slot', id: sel.id } : sel, msg: ok ? `${nodeName(treeNode(sel.id as TreeId))} encaixada no lugar de ${nodeName(n)}` : 'Essa gema não funciona na sua classe' });
@@ -196,7 +198,8 @@ export class GemsScene extends Phaser.Scene {
         } else {
           const id = it.id as TreeId;
           const n = treeNode(id);
-          const tag = n.passive ? 'DEF' : 'ATQ';
+          const wr = n.passive ? '' : SKILLS[id as SkillId].weapon;
+          const tag = n.passive ? 'DEF' : wr ? `ATQ • ${wr.map((x) => WEAPON_NAMES[x].split(' ')[0]).join('/')}` : 'ATQ';
           const sub = kind === 'bag'
             ? `${tag}  •  ${g.canUseGem(id) ? `Nv ${g.gemTarget(id)}/${nodeMax(n)}` : `só ${CLASSES[n.cls].name}`}`
             : `${tag}  •  ${g.gemPrice(id)} z${g.gemOwned(id) ? '  • +1 nível' : ''}`;
@@ -233,8 +236,13 @@ export class GemsScene extends Phaser.Scene {
     const by = iy + ih - 10 - 17 * s;
     const button = (label: string, fn: () => void, primary = false, enabled = true) =>
       c.add(uiButton(this, bx, by, 124 * s, 34 * s, label, fn, { size: 12.5 * s, primary, enabled }).c);
-    const title = (t: string, color: number) => c.add(wtext(this, ix + 10, iy + 8, t, 13 * s, hex(color), true).setWordWrapWidth(iw - 20));
-    const body = (t: string, narrow: boolean) => c.add(wtext(this, ix + 10, iy + 10 + 20 * s, t, 11.5 * s, WIN.text).setWordWrapWidth(iw - 20 - (narrow ? 130 * s : 0)));
+    let bodyY = iy + 10 + 20 * s;
+    const title = (t: string, color: number) => {
+      const tt = wtext(this, ix + 10, iy + 8, t, 13 * s, hex(color), true).setWordWrapWidth(iw - 20);
+      c.add(tt);
+      bodyY = iy + 12 + tt.height;
+    };
+    const body = (t: string, narrow: boolean) => c.add(wtext(this, ix + 10, bodyY, t, 11.5 * s, WIN.text).setWordWrapWidth(iw - 20 - (narrow ? 130 * s : 0)));
     const hint = (t: string) => c.add(wtext(this, ix + 10, iy + ih - 8, t, 11 * s, '#5af0ff', true).setOrigin(0, 1).setWordWrapWidth(iw - 150 * s));
 
     if (sel && (sel.k === 'sup' || sel.k === 'supbag' || sel.k === 'supshop')) {
@@ -262,7 +270,9 @@ export class GemsScene extends Phaser.Scene {
       const xi = g.gemXpInfo(id);
       const cur = sel.k === 'slot' ? lv(id) : xi.lv;
       const shown = Math.max(1, Math.min(max, sel.k === 'shop' && g.gemOwned(id) ? cur + 1 : cur));
-      const desc = n.passive ? `${n.passive.desc}\nNv ${shown}: ${n.passive.per(shown)}` : SKILLS[id as SkillId].levelDesc[shown - 1] ?? '';
+      const req = n.passive ? '' : weaponReq(id as SkillId);
+      const reqTxt = req ? `\nArma: ${req}${g.skillUsable(id as SkillId) ? ' ✓' : ` ✖ (você está com ${WEAPON_NAMES[g.weaponType()]})`}` : '';
+      const desc = (n.passive ? `${n.passive.desc}\nNv ${shown}: ${n.passive.per(shown)}` : SKILLS[id as SkillId].levelDesc[shown - 1] ?? '') + reqTxt;
       const xpTxt = xi.next === null ? 'nível máximo' : `faltam ${Math.ceil(xi.next)} XP para o Nv ${xi.lv + 1}`;
       title(`${nodeName(n)}  •  ${n.passive ? 'DEFESA' : 'ATAQUE'}  •  ${CLASSES[n.cls].name}  •  Nv ${shown}/${max}  (${xpTxt})`, nodeColor(n));
       body(desc, true);
