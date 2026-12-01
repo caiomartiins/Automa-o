@@ -116,6 +116,13 @@ O **Meteoro** (Bruxo) pede só Bola de Fogo nv 3, para caber no limite de 4 ativ
 
 Gosma, Esqueleto, **Lobo Cinzento** (a partir de 1:30, rápido e ágil; as hordas viram matilhas até os orcs chegarem) e **Ent Ancião** (a partir de 3:20, lento e resistente) usam arte desenhada (`sprites/en-*.png`, 8 quadros). Morcego, Cogumelo, Fantasma e Orc ainda usam a arte feita por código. Lobos e Ents aparecem mais nos Campos Verdes; cada um tem carta e um item raro (Capa de Pele de Lobo, Coroa de Folhas).
 
+## Árvore de passivas e Ascensão (`src/data/passivetree.ts`, `src/scenes/TreeScenes.ts`)
+
+- **Árvore de passivas compartilhada** (estilo ARPG, ~50 nós): todas as classes usam a mesma árvore e cada linhagem começa no seu canto (Caminho da Espada, Arcano e da Flecha), liberado ao escolher a profissão. Nós **pequenos** (+atributos, +%), **notáveis** (bônus fortes) e **chaves** (bônus enorme com um preço, ex.: Coração de Ferro +40% vida / -15% movimento). Pontes no meio permitem builds híbridas. Pontos: 1 por nível base até o 20, depois 1 a cada 2 níveis. Só dá para escolher nós ligados aos que você já tem (contorno ciano).
+- **Ascensão** (a 2ª classe do nível 15): árvore pequena com 6 notáveis poderosos por Ascensão (Cavaleiro, Paladino, Bruxo, Professor, Atirador de Elite e Caçador de Sombras). 2 pontos nos níveis 15, 30, 45 e 60; cada notável custa 2 (escolhe 4 de 6).
+- **Trocar de Ascensão**: na tela da Ascensão dá para virar a outra Ascensão da sua linhagem pagando zeny guardado (1.500, dobrando a cada troca na partida); os pontos de Ascensão voltam.
+- O botão de pontos no HUD e os botões **Árvore** e **Ascensão** na pausa abrem as telas. As habilidades ativas continuam nas cartas de nível de classe.
+
 ## Endgame: Fendas (`src/data/endgame.ts`, `src/scenes/EndgameScenes.ts`)
 
 Liberado ao derrotar o **Lorde Ossário** pela 1ª vez (botão **◆ FENDAS** no menu; na versão de teste já vem liberado). Inspirado nos "mapas" dos ARPGs, com nomes e regras próprios.

@@ -15,7 +15,7 @@ import type { Upgrade } from '../data/upgrades';
 import { EQUIPMENT, RARE_DUPLICATE_ZENY, activeSets, collectionBonuses, equipById, type EquipDef, type EquipStats } from '../data/equipment';
 import type { Skill } from '../skills/Skill';
 import { createSkill } from '../skills';
-import { MAX_ACTIVE, MAX_PASSIVE, POINT_CAP_FIRST, POINT_CAP_SECOND, TREE, TREE_CLASSES, TREE_PARENT, nodeColor, nodeMax, nodeName, treeNode, type PassiveId, type TreeId } from '../data/skilltree';
+import { MAX_ACTIVE, MAX_PASSIVE, POINT_CAP_FIRST, POINT_CAP_SECOND, TREE, TREE_CLASSES, TREE_PARENT, nodeColor, nodeMax, nodeName, treeNode, type PassiveFx, type PassiveId, type TreeId } from '../data/skilltree';
 import { isTouch, onResize } from '../ui';
 import { SpatialGrid } from '../spatialGrid';
 import { Fx, FX_DEPTH } from '../fx';
@@ -25,6 +25,7 @@ import {
   type Attr, type Attrs, type Element as Elem, type MapDef, type Mods, type PetDef, type RpgHost, type StatusId,
 } from '../data/rpg';
 import { loadSave, writeSave } from '../save';
+import { ASCENDANCY, ASC_COST, ascPointsAt, ascSwapCost, neighbors, passivePointsAt, pnode } from '../data/passivetree';
 import { RIFT_MODS, grantRewards, rollFragment, rollRewards, type Fragment, type ModId, type RiftNode } from '../data/endgame';
 import type { ItemKind } from '../data/rpg';
 
@@ -411,6 +412,11 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     this.attrPoints = 0;
     this.pendingCards = 0;
     this.pendingSkillCards = 0;
+    this.passivePoints = 0;
+    this.allocated = new Set(['origem']);
+    this.ascPoints = 0;
+    this.ascAlloc = new Set();
+    this.ascSwaps = 0;
     this.pendingTechnique = false;
     this.cards = [];
     this.items = { asa: 0, pena: 0 };
@@ -1921,7 +1927,11 @@ export class GameScene extends Phaser.Scene implements RpgHost {
 
   /** Soma (sign 1) ou tira (sign -1) o bônus de UM nível de uma passiva */
   private passiveFx(id: PassiveId, sign: 1 | -1) {
-    const f = treeNode(id).passive!.fx;
+    this.applyFx(treeNode(id).passive!.fx, sign);
+  }
+
+  /** Soma (sign 1) ou tira (sign -1) um efeito de passiva (cartas, árvore de passivas, Ascensão) */
+  private applyFx(f: PassiveFx, sign: 1 | -1) {
     const m = this.mods;
     m.kindDmg.melee += sign * (f.melee ?? 0);
     m.kindDmg.ranged += sign * (f.ranged ?? 0);
@@ -2087,6 +2097,8 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       this.xpNext = xpForLevel(this.level);
       this.pendingCards++;
       gained++;
+      this.passivePoints += passivePointsAt(this.level);
+      this.ascPoints += ascPointsAt(this.level);
       // cada nível de base também vale meio nível de classe (mais pontos de habilidade)
       this.gainJob(Math.ceil(jobForLevel(this.jobLevel) / 2));
     }
@@ -2129,9 +2141,9 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     else this.afterScreens();
   }
 
-  /** Os pontos agora vêm das cartas: nada fica esperando no HUD */
+  /** Pontos esperando no HUD: árvore de passivas e Ascensão */
   pendingPoints() {
-    return { attr: 0, skill: 0 };
+    return { attr: this.passivePoints, skill: this.ascNodes().length ? this.ascPoints : 0 };
   }
 
   // ---------------------------------------------------------------- cartas ao upar
@@ -2196,6 +2208,87 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   }
 
   /** Cartas do nível: até 3 habilidades/passivas + atributos (4 cartas) */
+  // ---------------------------------------------------------------- árvore de passivas e Ascensão
+
+  /** Pontos da árvore de passivas (nível base) e nós escolhidos */
+  passivePoints = 0;
+  allocated = new Set<string>(['origem']);
+  /** Pontos de Ascensão (níveis 15, 30, 45, 60), notáveis escolhidos e trocas feitas */
+  ascPoints = 0;
+  ascAlloc = new Set<string>();
+  ascSwaps = 0;
+
+  /** Por que o nó não pode ser escolhido agora (ou null se pode) */
+  passiveBlock(id: string): string | null {
+    const n = pnode(id);
+    if (this.allocated.has(id)) return 'Já escolhido';
+    if (n.kind === 'inicio') return n.line === this.line ? 'Liberado ao escolher a profissão' : 'Início de outra linhagem';
+    if (!neighbors(id).some((x) => this.allocated.has(x))) return 'Precisa estar ligado a um nó escolhido';
+    if (this.passivePoints <= 0) return 'Sem pontos (ganhe subindo o nível base)';
+    return null;
+  }
+
+  allocatePassive(id: string) {
+    if (this.passiveBlock(id)) return false;
+    this.passivePoints--;
+    this.allocated.add(id);
+    this.applyFx(pnode(id).fx, 1);
+    return true;
+  }
+
+  /** Notáveis da Ascensão atual (vazio antes da 2ª classe) */
+  ascNodes() {
+    return ASCENDANCY[this.classId] ?? [];
+  }
+
+  ascBlock(id: string): string | null {
+    if (!this.ascNodes().some((n) => n.id === id)) return 'Não é da sua Ascensão';
+    if (this.ascAlloc.has(id)) return 'Já escolhido';
+    if (this.ascPoints < ASC_COST) return `Precisa de ${ASC_COST} pontos de Ascensão`;
+    return null;
+  }
+
+  allocateAsc(id: string) {
+    if (this.ascBlock(id)) return false;
+    this.ascPoints -= ASC_COST;
+    this.ascAlloc.add(id);
+    this.applyFx(this.ascNodes().find((n) => n.id === id)!.fx, 1);
+    return true;
+  }
+
+  /** A outra Ascensão da mesma linhagem (para trocar) */
+  ascSibling(): ClassId | null {
+    const parent = TREE_PARENT[this.classId];
+    if (!parent) return null;
+    return CLASSES[parent].choices?.find((c) => c !== this.classId) ?? null;
+  }
+
+  /** Troca de Ascensão pagando zeny (do guardado): devolve os pontos e troca a classe */
+  switchAscension() {
+    const target = this.ascSibling();
+    if (!target) return 'Sem Ascensão para trocar';
+    const cost = ascSwapCost(this.ascSwaps);
+    const save = loadSave();
+    if (save.zeny < cost) return `Precisa de ${cost} zeny guardados`;
+    save.zeny -= cost;
+    writeSave(save);
+    for (const id of this.ascAlloc) this.applyFx(this.ascNodes().find((n) => n.id === id)!.fx, -1);
+    this.ascPoints += this.ascAlloc.size * ASC_COST;
+    this.ascAlloc.clear();
+    this.ascSwaps++;
+    const old = CLASSES[this.classId];
+    for (const [k, v] of Object.entries(old.statBonus) as [keyof Stats, number][]) this.stats[k] -= v;
+    const def = CLASSES[target];
+    for (const [k, v] of Object.entries(def.statBonus) as [keyof Stats, number][]) this.stats[k] += v;
+    this.classId = target;
+    if (this.hp > this.stats.maxHp) this.hp = this.stats.maxHp;
+    this.player.setTexture(def.texture, 'idle0').setScale(heroScale(def.texture));
+    this.player.play(`${def.texture}-idle`);
+    this.burst(this.player.x, this.player.y, 30);
+    this.events.emit('toast', `Ascensão trocada: agora você é ${def.name}!`, '#ffd27a');
+    return null;
+  }
+
   /** Carta de uma habilidade/passiva (nova ou próximo nível) */
   private skillCard(id: TreeId): Upgrade {
     const n = treeNode(id);
@@ -2299,7 +2392,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     const first = this.classId === 'aprendiz';
     return {
       level: this.level, promotion: null, options,
-      choiceTitle: first ? 'ESCOLHA SUA PROFISSÃO' : 'ESCOLHA SUA 2ª CLASSE',
+      choiceTitle: first ? 'ESCOLHA SUA PROFISSÃO' : 'ESCOLHA SUA ASCENSÃO',
       choiceSubtitle: first
         ? `Nível ${this.level}: o Aprendiz está pronto para se especializar`
         : `Nível ${this.level}: o ${cur.name} pode seguir dois caminhos`,
@@ -2316,6 +2409,8 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   /** Chamado ao escolher a profissão no nível 5 */
   chooseProfession(id: ClassId) {
     this.line = lineOf(id);
+    // o início da linhagem na árvore de passivas é liberado de graça
+    if (this.line) this.allocated.add(`${this.line}-inicio`);
     this.promote(id);
     // Espadachim: em vez de ganhar o Escudo de graça, escolhe a 1ª técnica (escolha de build)
     if (id === 'espadachim') this.pendingTechnique = true;
@@ -2363,7 +2458,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     if (TREE_PARENT[id]) {
       // 2ª classe: a árvore nova é liberada; as habilidades vêm dos pontos (sem habilidade grátis)
       // 1 ponto na hora, para já poder aprender algo da árvore nova
-      this.events.emit('toast', `Habilidades de ${def.name} agora aparecem nas cartas ao upar!`, '#9fc3ff');
+      this.events.emit('toast', `Ascensão: ${def.name}! Habilidades novas nas cartas e +2 pontos de Ascensão (botão do HUD)`, '#ffd27a');
     } else if (def.grantsSkill) {
       // 1ª classe: o Golpe de Espada do Aprendiz só continua para o Espadachim
       if (lineOf(id) !== 'espadachim' && this.skills.has('espada')) {

@@ -102,6 +102,10 @@ export class StatusScene extends Phaser.Scene {
     if (pending) {
       buttons.push({ label: 'Desfazer', fn: () => this.undo() });
       buttons.push({ label: 'Confirmar', fn: () => this.confirm(), primary: true });
+    } else if (!start) {
+      // árvore de passivas e Ascensão (pontos esperando aparecem no botão)
+      buttons.push({ label: g.passivePoints ? `Árvore (${g.passivePoints})` : 'Árvore', fn: () => this.openScene('Passives'), primary: g.passivePoints > 0 });
+      if (g.ascNodes().length) buttons.push({ label: g.ascPoints ? `Ascensão (${g.ascPoints})` : 'Ascensão', fn: () => this.openScene('Ascend'), primary: g.ascPoints >= 2 });
     }
     buttons.push({ label, fn: () => this.close(), primary: !pending, enabled: !pending });
     const bw = Math.min(220 * k, (w - pad * 2 - 8 * (buttons.length - 1)) / buttons.length);
@@ -278,6 +282,12 @@ export class StatusScene extends Phaser.Scene {
   }
 
   /** Abre a árvore de habilidades (linha do Mago) */
+  /** Abre a árvore de passivas ou a Ascensão (o jogo continua pausado) */
+  openScene(key: 'Passives' | 'Ascend') {
+    this.scene.stop();
+    this.scene.launch(key, { reason: 'status', statusReason: this.data_.reason });
+  }
+
   openTree() {
     this.scene.stop();
     this.scene.launch('SkillTree', { reason: this.data_.reason });

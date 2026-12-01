@@ -214,12 +214,15 @@ export class UIScene extends Phaser.Scene {
 
   /** Abre a janela de Status para distribuir os pontos (o jogo pausa) */
   openPoints() {
-    if (this.scene.isActive('LevelUp') || this.scene.isActive('Status') || this.scene.isActive('SkillTree')) return;
+    if (this.scene.isActive('LevelUp') || this.scene.isActive('Status') || this.scene.isActive('SkillTree') || this.scene.isActive('Passives') || this.scene.isActive('Ascend')) return;
     if (this.scene.isPaused('Game')) return;
     this.scene.pause('Game');
     this.game_.choosing = true;
-    this.scene.launch('Status', { reason: 'levelup' });
-    this.scene.bringToTop('Status');
+    // pontos de Ascensão primeiro (notáveis), senão a árvore de passivas
+    const g = this.game_;
+    const target = g.ascNodes().length && g.ascPoints >= 2 ? 'Ascend' : 'Passives';
+    this.scene.launch(target, { reason: 'hud' });
+    this.scene.bringToTop(target);
     this.pauseBtn.setText('▶');
   }
 
