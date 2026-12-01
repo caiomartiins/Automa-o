@@ -209,7 +209,7 @@ export const cardOf = (monster: string) => CARDS.find((c) => c.monster === monst
 
 // ------------------------------------------------------------------ itens
 
-export type ItemKind = 'xp' | 'comida' | 'pocao1' | 'pocao2' | 'pocao3' | 'asa' | 'pena' | 'zeny' | 'carta' | 'ovo' | 'equip' | 'gema';
+export type ItemKind = 'xp' | 'comida' | 'pocao1' | 'pocao2' | 'pocao3' | 'asa' | 'pena' | 'zeny' | 'carta' | 'ovo' | 'equip' | 'gema' | 'afixo';
 
 export const ITEMS: Partial<Record<ItemKind, { name: string; texture: string }>> = {
   pocao1: { name: 'Poção Vermelha', texture: 'item-pocao1' },
@@ -221,6 +221,7 @@ export const ITEMS: Partial<Record<ItemKind, { name: string; texture: string }>>
   carta: { name: 'Carta', texture: 'item-carta' },
   ovo: { name: 'Ovo de Mascote', texture: 'item-ovo' },
   gema: { name: 'Gema de Habilidade', texture: 'item-gema' },
+  afixo: { name: 'Equipamento com afixos', texture: 'eq-armadura' },
 };
 
 /** Chances de queda por inimigo comum (multiplicadas pela Sorte) */

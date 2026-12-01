@@ -541,8 +541,17 @@ const SKILL_WEAPON: Partial<Record<SkillId, WeaponType[]>> = {
   lanca: ['lanca'], perfurar: ['lanca'], estocada: ['lanca'], lancabum: ['lanca'], brandir: ['lanca'],
   // só espadão (duas mãos)
   fulminante: ['espadao'], titan: ['espadao'],
-  // só arco (armadilha e falcão não precisam)
+  // só arco
   flecha: ['arco'], duplo: ['arco'], rajada: ['arco'], chuva: ['arco'], tiro: ['arco'], explosiva: ['arco'],
+  armadilha: ['arco'], falcao: ['arco'],
+  // magias: só com cajado
+  fogo: ['cajado'], gelo: ['cajado'], relampago: ['cajado'], alma: ['cajado'], parede: ['cajado'], congelar: ['cajado'],
+  tempestade: ['cajado'], raio: ['cajado'], meteoro: ['cajado'], nevasca: ['cajado'], trovao: ['cajado'], pantano: ['cajado'],
+  livro: ['cajado'], espinhos: ['cajado'],
+  // Paladino (escudo e sagradas): espada ou maça
+  escudo: ['espada', 'maca'], aura: ['espada', 'maca'], bumerangue: ['espada', 'maca'], cruz: ['espada', 'maca'],
+  // Provocar: qualquer arma de corpo a corpo
+  provocar: ['espada', 'espadao', 'lanca', 'maca'],
 };
 for (const [id, w] of Object.entries(SKILL_WEAPON)) SKILLS[id as SkillId].weapon = w;
 

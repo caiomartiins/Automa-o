@@ -342,6 +342,7 @@ export class CharModel {
       res.agua += st.resAgua ?? 0;
       res.vento += st.resVento ?? 0;
       res.terra += st.resTerra ?? 0;
+      for (const e of Object.keys(res) as (keyof typeof res)[]) res[e] += st.resAll ?? 0;
       flatHp += st.hp ?? 0;
     }
     // vida estimada (sem cartas e mascote), pela mesma fórmula do jogo

@@ -78,6 +78,8 @@ export class MenuScene extends Phaser.Scene {
       buildCharPanel(this, c, winW, winH, win.top, s, portrait, curChar, (key) => {
         if (key === 'classes') this.scene.restart({ view: 'classes' });
         else if (key === 'Chars' || key === 'XpTable') this.scene.start(key);
+        else if (key === 'Craft') this.scene.start('Craft', { from: 'menu' });
+        else if (key === 'Shop') this.scene.start('Shop', { inRun: false });
         else this.scene.start(key, { offline: true });
       });
     } else this.buildClasses(c, win.top, winW, winH, s, portrait, !!curChar);

@@ -1,5 +1,8 @@
 # Prompt para gerar as sprites das armas
 
+Tipos no jogo: Espada, Espadão (duas mãos), Lança, Arco, Cajado e Maça. Cada habilidade só funciona com o
+tipo certo (ex.: Perfurar só com lança, magias só com cajado), então o desenho precisa deixar o tipo óbvio.
+
 Use com uma IA de imagem (Gemini, por exemplo), anexando como **referência de estilo** 1 ou 2 folhas
 dos heróis (`sprites/referencias/`). Gere **uma folha por grupo** (5 folhas): com poucas armas por imagem
 a IA erra menos. Depois o script recorta cada célula, remove o fundo e reduz para o ícone do jogo.
@@ -28,6 +31,8 @@ Regras da folha:
 ```
 
 ## Folha 1 — Espadas e espadões (8 armas, 4 colunas x 2 linhas)
+
+(O Espadão de Ferro entra na Folha 5, que tem espaço.)
 
 ```
 [BLOCO DE ESTILO]
@@ -81,7 +86,7 @@ Linha 2:
 6. Cetro do Eclipse (mítico) — cetro escuro com disco de eclipse roxo (#b070ff), anel de luz em volta.
 ```
 
-## Folha 5 — Maças, martelos e machados (4 armas, 4 colunas x 1 linha)
+## Folha 5 — Maças, martelos, machados e espadão comum (6 armas, 4 colunas x 2 linhas)
 
 ```
 [BLOCO DE ESTILO]
@@ -89,6 +94,9 @@ Linha 2:
 2. Martelo dos Titãs (mítico, duas mãos) — marreta enorme de pedra e bronze laranja (#ffa030), runas brilhando.
 3. Machado do Minotauro (raro, duas mãos) — machado de duas lâminas, ferro bruto marrom (#a87a4a), cabo grosso com couro.
 4. Foice do Bafome (rara, duas mãos) — foice curta vermelho-escura (#9a3a4a), lâmina com chifres, cabo preto.
+Linha 2:
+5. Maça de Ferro (comum, uma mão) — cabo de madeira curto, cabeça redonda de ferro (#c8ccd4) com 4 cravos.
+6. Espadão de Ferro (comum, duas mãos) — espada larga e simples de ferro (#c8ccd4), cabo longo enrolado em couro, guarda reta grossa.
 ```
 
 ## Depois de gerar

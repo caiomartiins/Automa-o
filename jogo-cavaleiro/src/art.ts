@@ -1542,6 +1542,12 @@ function drawEquipIcons(scene: Phaser.Scene) {
     paint(c, () => { c.moveTo(22, 2); c.lineTo(19, 10); c.lineTo(16.5, 8.5); c.lineTo(14, 6); c.closePath(); }, vgrad(c, 2, 10, '#ffffff', M), 1);
     paint(c, () => { c.moveTo(13, 9); c.lineTo(15, 11); c.lineTo(14, 12); c.lineTo(12, 10); c.closePath(); }, D, 0.8);
   });
+  icon('eq-maca', (c) => {
+    c.strokeStyle = '#2a1c14'; c.lineWidth = 3; c.beginPath(); c.moveTo(4, 21); c.lineTo(14, 10); c.stroke();
+    c.strokeStyle = '#8a6040'; c.lineWidth = 1.6; c.stroke();
+    paint(c, ell(c, 16.5, 7.5, 5.2, 5.2), vgrad(c, 2, 13, '#ffffff', M), 1);
+    for (const [x, y] of [[16.5, 1.5], [22.5, 7.5], [16.5, 13.5], [10.5, 7.5]]) paint(c, ell(c, x, y, 1.4, 1.4), D, 0.6);
+  });
   icon('eq-espadao', (c) => {
     paint(c, () => { c.moveTo(18, 1); c.lineTo(23, 6); c.lineTo(10, 19); c.lineTo(5, 14); c.closePath(); }, vgrad(c, 1, 19, '#ffffff', M), 1);
     paint(c, () => { c.moveTo(2.5, 12); c.lineTo(12, 21.5); c.lineTo(10, 23); c.lineTo(1, 14); c.closePath(); }, D, 1);

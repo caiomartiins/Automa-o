@@ -121,6 +121,8 @@ export function rollFragment(tier: number): Fragment {
 export type AffixStat = Exclude<keyof EquipStats, 'attrs'> | `attr:${Attr}`;
 
 interface AffixDef {
+  /** Chance relativa de aparecer (padrão 1; "Todas as resistências" é mais rara) */
+  weight?: number;
   stat: AffixStat;
   name: string;
   /** Faixas de valor por nível de afixo (1 a 5) */
@@ -143,6 +145,7 @@ export const AFFIXES: AffixDef[] = [
   { stat: 'flee', name: 'Esquiva', ranges: [[0.01, 0.02], [0.02, 0.03], [0.03, 0.04], [0.04, 0.055], [0.055, 0.07]] },
   { stat: 'speed', name: 'Movimento', ranges: [[4, 7], [7, 11], [11, 16], [16, 22], [22, 30]], slots: ['calcado', 'capa', 'acessorio'] },
   { stat: 'regen', name: 'Regen/s', ranges: [[0.2, 0.4], [0.4, 0.7], [0.7, 1], [1, 1.4], [1.4, 2]] },
+  { stat: 'resAll', name: 'Todas as resist.', ranges: [[0.03, 0.05], [0.05, 0.07], [0.07, 0.09], [0.09, 0.11], [0.11, 0.13]], slots: ['acessorio', 'escudo'], weight: 0.35 },
   { stat: 'resFogo', name: 'Res. Fogo', ranges: RES_R },
   { stat: 'resAgua', name: 'Res. Água', ranges: RES_R },
   { stat: 'resVento', name: 'Res. Vento', ranges: RES_R },
@@ -195,7 +198,8 @@ function rollAffix(item: AffixItem): Affix | null {
   const slot = baseOf(item).slot;
   const pool = AFFIXES.filter((d) => (!d.slots || d.slots.includes(slot)) && !item.affixes.some((x) => x.stat === d.stat));
   if (!pool.length) return null;
-  const def = pick(pool);
+  let r = Math.random() * pool.reduce((t, d) => t + (d.weight ?? 1), 0);
+  const def = pool.find((d) => (r -= d.weight ?? 1) <= 0) ?? pool[pool.length - 1];
   const top = maxAffixTier(item.ilvl);
   // níveis altos são mais raros
   let tier = 1;

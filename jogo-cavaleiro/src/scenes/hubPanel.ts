@@ -7,7 +7,7 @@ import { SUPPORTS } from '../data/supports';
 import type { SkillId } from '../data/skills';
 import { heroScale } from '../sprites';
 import { CharModel } from '../progress';
-import type { CharSave } from '../save';
+import { loadSave, type CharSave } from '../save';
 import { darken, hex, uiBar, uiButton, uiPanel, WIN, wtext } from '../ui';
 
 const RES_CAP = 0.75;
@@ -76,7 +76,7 @@ export function buildCharPanel(
 
   // gemas encaixadas
   let ry = portrait ? y : top + 8;
-  const btnRows = 3;
+  const btnRows = 4;
   const btnH = 38 * s;
   const btnBlock = btnRows * (btnH + 8);
   const gemsH = portrait ? Math.max(70 * s, h - ry - btnBlock - 14) : h - ry - btnBlock - 14;
@@ -113,6 +113,8 @@ export function buildCharPanel(
     ['Tabela de XP', () => nav('XpTable'), false, true],
     ['Personagens', () => nav('Chars'), false, true],
     ['Classes', () => nav('classes'), false, true],
+    [`Bancada${loadSave().endgame.items.length ? ` (${loadSave().endgame.items.length})` : ''}`, () => nav('Craft'), false, true],
+    ['Equipamentos', () => nav('Shop'), false, true],
   ];
   const bw = (rightW - 8) / 2;
   buttons.forEach(([label, fn, primary, enabled], i) => {

@@ -229,7 +229,7 @@ export class AtlasScene extends Phaser.Scene {
 
 // ======================================================================= BANCADA (criação)
 
-interface CraftData { sel?: string; page?: number; msg?: string; drop?: string }
+interface CraftData { sel?: string; page?: number; msg?: string; drop?: string; from?: 'menu' }
 
 /** Bancada: itens com afixos, equipar e usar orbes */
 export class CraftScene extends Phaser.Scene {
@@ -339,7 +339,9 @@ export class CraftScene extends Phaser.Scene {
       c.add(wtext(this, dx + 10, dy + 10, 'Escolha um item na lista.', 12 * s, WIN.muted));
     }
 
-    c.add(uiButton(this, w / 2, h - 12 - 20 * s, Math.min(300 * s, w - 24), 40 * s, 'Voltar às Fendas', () => this.scene.start('Atlas'), { size: 15 * s, primary: true }).c);
+    // aberta da home (campanha) volta para a home; das Fendas volta para o mapa das Fendas
+    const back = this.d.from === 'menu' || !eg.unlocked ? 'Menu' : 'Atlas';
+    c.add(uiButton(this, w / 2, h - 12 - 20 * s, Math.min(300 * s, w - 24), 40 * s, back === 'Menu' ? 'Voltar' : 'Voltar às Fendas', () => this.scene.start(back), { size: 15 * s, primary: true }).c);
     onResize(this, () => this.scene.restart(this.d));
   }
 

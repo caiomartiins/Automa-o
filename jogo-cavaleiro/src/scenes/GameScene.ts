@@ -27,9 +27,10 @@ import {
 import { activeChar, loadSave, writeSave, type CharSave } from '../save';
 import { ASCENDANCY, ASC_COST, ascPointsAt, ascSwapCost, neighbors, passivePointsAt, pnode } from '../data/passivetree';
 import { PASSIVE_NODES } from '../data/passivetree';
-import { RIFT_ELEM, RIFT_MODS, RIFT_RES_PENALTY, grantRewards, riftAreaLevel, rollFragment, rollRewards, type Fragment, type ModId, type RiftNode } from '../data/endgame';
+import { RIFT_ELEM, RIFT_MODS, RIFT_RES_PENALTY, affixItemName, affixText, grantRewards, riftAreaLevel, rollAffixItem, rollFragment, rollRewards, type Fragment, type ModId, type RiftNode } from '../data/endgame';
 import type { ItemKind } from '../data/rpg';
 
+import { GearLayers } from '../gearVisual';
 import { MAX_LEVEL, gemLevelFromXp, gemXpReq, xpForLevel } from '../data/progression';
 import { SUPPORTS, SUPPORT_IDS, SUPPORT_LINKS, SUPPORT_MAX, combineSupports, isSupport, type SupportId, type SupportMods } from '../data/supports';
 export { xpForLevel };
@@ -148,6 +149,8 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   classChain: ClassId[] = [];
   startLevel = 1;
   private saveTimer = 0;
+  /** Equipamento desenhado sobre o herói (chapéu, elmo, capa) */
+  private gear: GearLayers | null = null;
   /** Tipo da arma equipada (null = a arma básica da linhagem) */
   private weaponEquipped: WeaponType | null = null;
   /** Ato da campanha (índice do mapa; 0 = Ato I) */
@@ -156,7 +159,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   /** Bônus de atributo vindos de equipamento e cartas (não custam pontos) */
   bonusAttrs: Attrs = { for: 0, agi: 0, vit: 0, int: 0, des: 0, sor: 0 };
   /** Soma dos efeitos do equipamento usado nesta partida */
-  equipTotals: Required<Omit<EquipStats, 'attrs'>> = { atk: 0, matk: 0, def: 0, hp: 0, speed: 0, crit: 0, flee: 0, aspd: 0, regen: 0, magnet: 0, resFogo: 0, resAgua: 0, resVento: 0, resTerra: 0 };
+  equipTotals: Required<Omit<EquipStats, 'attrs'>> = { atk: 0, matk: 0, def: 0, hp: 0, speed: 0, crit: 0, flee: 0, aspd: 0, regen: 0, magnet: 0, resFogo: 0, resAgua: 0, resVento: 0, resTerra: 0, resAll: 0 };
   /** Penalidade nas resistências pela etapa (atos da campanha; Fendas -60%) */
   resPenalty = 0;
   /** Resistências elementais somadas (o efeito vai até RES_CAP) */
@@ -449,6 +452,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     this.decor = new Map();
     this.decorPool = [];
     this.mods = emptyMods();
+    this.gear = null;
     this.playerRes = { fogo: 0, agua: 0, vento: 0, terra: 0 };
     this.attrs = { for: 1, agi: 1, vit: 1, int: 1, des: 1, sor: 1 };
     // sem pontos para distribuir: atributos vêm da árvore de progressão
@@ -514,6 +518,9 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     const startTex = CLASSES[this.classId].texture;
     this.shadow = this.add.image(0, 0, 'fx-sombra').setAlpha(0.45);
     this.player = this.add.sprite(0, 0, startTex, 'idle0').setScale(heroScale(startTex));
+    // equipamento visível no herói (chapéu, elmo, capa)
+    this.gear = new GearLayers(this, this.player);
+    this.gear.setEquip(this.appliedEquip);
     this.player.play(`${startTex}-idle`);
     this.updateWeaponGlow();
     this.projectiles = new Projectiles(this);
@@ -743,6 +750,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       if (!this.player.anims.isPlaying || this.player.anims.currentAnim?.key !== anim) this.player.play(anim);
     }
     this.player.setDepth(this.player.y);
+    this.gear?.update();
     // sombra no chão para os sprites que não têm sombra desenhada
     this.shadow.setVisible(needsShadow(tex)).setPosition(this.player.x, this.player.y + feetOffset(tex) - 2).setDepth(this.player.y - 1);
 
@@ -1560,6 +1568,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       this.dropPickup('zeny', 25 + Math.floor(Math.random() * 30), x, y + 20);
       if (Math.random() < 0.35) this.dropPickup('carta', 0, x + 24, y, def.id);
       if (this.usesTree()) this.dropPickup('gema', 0, x - 24, y);
+      if (!this.rift && this.act >= 2 && Math.random() < 0.5) this.dropAffixItem(x + 24, y - 20);
       this.rollRare(def.id, x, y);
       this.gainJob(15);
       this.events.emit('toast', `${def.name} derrotada!`.replace('Carniçal derrotada', 'Carniçal derrotado'), '#9aff8a');
@@ -1586,6 +1595,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       if (cardOf(def.id)) this.dropPickup('carta', 0, x + 30, y + 10, def.id);
       if (def.id === 'bafome') this.dropPickup('pena', 1, x, y + 36);
       if (this.usesTree()) for (const dx of [-36, 36]) this.dropPickup('gema', 0, x + dx, y - 20);
+      if (!this.rift && this.act >= 2) this.dropAffixItem(x, y - 40, true);
       this.rollRare(def.id, x, y);
       this.gainJob(50);
       this.bossesKilled++;
@@ -1623,6 +1633,8 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     if (r() < DROPS.pena * luck * elite) this.dropPickup('pena', 1, x + off(), y + off());
     if (cardOf(def.id) && r() < DROPS.carta * luck * (def.elite ? 12 : 1)) this.dropPickup('carta', 0, x, y, def.id);
     if (PETS[def.id] && r() < DROPS.ovo * luck) this.dropPickup('ovo', 0, x + off(), y + off(), def.id);
+    // campanha (Atos III e IV): itens mágicos e raros com afixos (resistências!), como no endgame
+    if (!this.rift && this.act >= 2 && r() < 0.0025 * luck * (def.elite ? 15 : 1)) this.dropAffixItem(x + off(), y + off());
     this.rollRare(def.id, x, y, luck);
   }
 
@@ -1645,6 +1657,23 @@ export class GameScene extends Phaser.Scene implements RpgHost {
         this.events.emit('announce', `✦ ARMA MÍTICA! ${item.name} caiu do ${from}! ✦`);
       }
     }
+  }
+
+  /** Item com afixos da campanha: Ato III nível 4, Ato IV nível 8 (+1 a cada 20 níveis do personagem) */
+  private dropAffixItem(x: number, y: number, rare = Math.random() < 0.3) {
+    const ilvl = (this.act >= 3 ? 8 : 4) + Math.floor(this.level / 20);
+    const p = this.dropPickup('afixo', rare ? 1 : 0, x, y, String(ilvl));
+    if (p) this.fx.beam(x, y, rare ? 0xffd24a : 0x7ab8ff, 3000);
+  }
+
+  /** Pegou um item com afixos: vai para a Bancada (equipar nela, na home) */
+  private collectAffixItem(ilvl: number, rare: boolean) {
+    const item = rollAffixItem(ilvl, rare);
+    const save = loadSave();
+    save.endgame.items.push(item);
+    writeSave(save);
+    const name = affixItemName(item);
+    this.events.emit('announce', `${rare ? 'Item RARO' : 'Item mágico'}: ${name}\n${item.affixes.map((a) => affixText(a)).join(' • ')}\n(equipe na Bancada)`);
   }
 
   /** Pegou um equipamento raro: entra na coleção (ou vira zeny, se repetido) */
@@ -1719,6 +1748,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       case 'carta': this.collectCard(extra); break;
       case 'ovo': this.equipPet(extra, true); break;
       case 'equip': this.collectEquip(extra); break;
+      case 'afixo': this.collectAffixItem(Number(extra) || 4, value === 1); break;
       case 'gema': {
         const id = extra || this.rollAnyGem();
         if (id && isSupport(id)) this.gainSupport(id);
@@ -1742,7 +1772,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
 
   /** Soma ou remove (sign = -1) uma lista de efeitos (itens, conjuntos, coleção) */
   private equipEffects(list: EquipStats[], sign: 1 | -1) {
-    const t = { atk: 0, matk: 0, def: 0, hp: 0, speed: 0, crit: 0, flee: 0, aspd: 0, regen: 0, magnet: 0, resFogo: 0, resAgua: 0, resVento: 0, resTerra: 0 };
+    const t = { atk: 0, matk: 0, def: 0, hp: 0, speed: 0, crit: 0, flee: 0, aspd: 0, regen: 0, magnet: 0, resFogo: 0, resAgua: 0, resVento: 0, resTerra: 0, resAll: 0 };
     for (const st of list) {
       for (const key of Object.keys(t) as (keyof typeof t)[]) t[key] += st[key] ?? 0;
       for (const [a, v] of Object.entries(st.attrs ?? {})) this.addAttr(a as Attr, sign * v!);
@@ -1757,10 +1787,10 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     this.mods.evade += sign * t.flee;
     this.stats.haste += sign * t.aspd;
     this.stats.regen += sign * t.regen;
-    this.playerRes.fogo += sign * t.resFogo;
-    this.playerRes.agua += sign * t.resAgua;
-    this.playerRes.vento += sign * t.resVento;
-    this.playerRes.terra += sign * t.resTerra;
+    this.playerRes.fogo += sign * (t.resFogo + t.resAll);
+    this.playerRes.agua += sign * (t.resAgua + t.resAll);
+    this.playerRes.vento += sign * (t.resVento + t.resAll);
+    this.playerRes.terra += sign * (t.resTerra + t.resAll);
     if (sign > 0) this.stats.magnet *= 1 + t.magnet;
     else this.stats.magnet /= 1 + t.magnet;
     return t;
@@ -1821,6 +1851,10 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     this.equipTotals = this.equipEffects(this.appliedStats, 1);
     this.appliedEquip = { ...equip };
     this.weaponEquipped = equipById(equip.arma)?.weapon ?? null;
+    if (this.player?.scene) {
+      this.gear ??= new GearLayers(this, this.player);
+      this.gear.setEquip(equip);
+    }
     this.updateWeaponGlow();
     // o refino só vale se houver uma arma equipada
     this.appliedRefine = equip.arma ? refine * REFINE_DMG : 0;
