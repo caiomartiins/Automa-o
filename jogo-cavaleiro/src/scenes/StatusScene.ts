@@ -250,7 +250,7 @@ export class StatusScene extends Phaser.Scene {
       ['Esq. perfeita', `${(g.perfectDodge() * 100).toFixed(1)}%`],
       ['Vel. ataque', pct(g.atkHaste)],
       ['Mov', `${Math.round(g.stats.speed)}`],
-      ['Zeny', `${g.zenyRun} z`],
+      ['Res F/Á/V/T', ['fogo', 'agua', 'vento', 'terra'].map((e) => Math.round(g.resistance(e) * 100)).join('/') + '%'],
     ];
     const dRow = portrait ? rowH * 0.72 : rowH;
     const dTop = portrait ? top + 6 + rowH * 6 + 6 : top + 6;

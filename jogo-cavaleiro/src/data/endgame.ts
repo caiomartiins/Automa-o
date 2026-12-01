@@ -121,6 +121,7 @@ interface AffixDef {
 }
 
 const PCT: [number, number][] = [[0.04, 0.07], [0.07, 0.11], [0.11, 0.16], [0.16, 0.22], [0.22, 0.3]];
+const RES_R: [number, number][] = [[0.05, 0.08], [0.08, 0.12], [0.12, 0.17], [0.17, 0.23], [0.23, 0.3]];
 const ATTR_R: [number, number][] = [[1, 2], [2, 4], [4, 6], [6, 9], [9, 13]];
 
 export const AFFIXES: AffixDef[] = [
@@ -133,6 +134,10 @@ export const AFFIXES: AffixDef[] = [
   { stat: 'flee', name: 'Esquiva', ranges: [[0.01, 0.02], [0.02, 0.03], [0.03, 0.04], [0.04, 0.055], [0.055, 0.07]] },
   { stat: 'speed', name: 'Movimento', ranges: [[4, 7], [7, 11], [11, 16], [16, 22], [22, 30]], slots: ['calcado', 'capa', 'acessorio'] },
   { stat: 'regen', name: 'Regen/s', ranges: [[0.2, 0.4], [0.4, 0.7], [0.7, 1], [1, 1.4], [1.4, 2]] },
+  { stat: 'resFogo', name: 'Res. Fogo', ranges: RES_R },
+  { stat: 'resAgua', name: 'Res. Água', ranges: RES_R },
+  { stat: 'resVento', name: 'Res. Vento', ranges: RES_R },
+  { stat: 'resTerra', name: 'Res. Terra', ranges: RES_R },
   { stat: 'attr:for', name: 'FOR', ranges: ATTR_R },
   { stat: 'attr:agi', name: 'AGI', ranges: ATTR_R },
   { stat: 'attr:vit', name: 'VIT', ranges: ATTR_R },

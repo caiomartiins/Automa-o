@@ -81,6 +81,10 @@ export interface PassiveFx {
   potion?: number;
   /** Resistência a estados (lentidão, maldição, veneno, teia) */
   resist?: number;
+  /** Resistências elementais (fração; o total vai até 75%) */
+  res?: Partial<Record<'fogo' | 'agua' | 'vento' | 'terra', number>>;
+  /** Área das habilidades (0.1 = +10%) */
+  area?: number;
 }
 
 export interface TreeNode {

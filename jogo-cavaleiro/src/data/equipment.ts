@@ -38,6 +38,11 @@ export interface EquipStats {
   regen?: number;
   /** Raio de coleta (fração) */
   magnet?: number;
+  /** Resistências elementais do jogador (fração; o total vai até 75%) */
+  resFogo?: number;
+  resAgua?: number;
+  resVento?: number;
+  resTerra?: number;
   attrs?: Partial<Record<Attr, number>>;
 }
 
@@ -84,13 +89,13 @@ export const EQUIPMENT: EquipDef[] = [
   { id: 'cetro', name: 'Cetro das Estrelas', slot: 'arma', price: 900, icon: 'eq-cajado', tint: 0xd070ff, stats: { matk: 0.32 } },
   // ---- mão esquerda
   { id: 'broquel', name: 'Broquel', slot: 'escudo', price: 80, icon: 'eq-escudo', tint: 0xa07a50, stats: { def: 2 } },
-  { id: 'escudo-torre', name: 'Escudo Torre', slot: 'escudo', price: 500, icon: 'eq-escudo', tint: 0xb8c4d4, stats: { def: 6, hp: 20, speed: -10 } },
+  { id: 'escudo-torre', name: 'Escudo Torre', slot: 'escudo', price: 500, icon: 'eq-escudo', tint: 0xb8c4d4, stats: { resTerra: 0.1, def: 6, hp: 20, speed: -10 } },
   { id: 'grimorio', name: 'Grimório', slot: 'escudo', price: 380, icon: 'eq-livro', tint: 0x9a4a2e, stats: { matk: 0.08, aspd: 0.05 } },
   { id: 'aljava', name: 'Aljava Encantada', slot: 'escudo', price: 380, icon: 'eq-aljava', tint: 0x6a8a4a, stats: { atk: 0.06, aspd: 0.06 } },
   // ---- capa
   { id: 'capa-viagem', name: 'Capa de Viagem', slot: 'capa', price: 70, icon: 'eq-capa', tint: 0x8a6a4a, stats: { flee: 0.02 } },
   { id: 'capuz-sombrio', name: 'Capuz Sombrio', slot: 'capa', price: 420, icon: 'eq-capa', tint: 0x3a2a4a, stats: { flee: 0.05, crit: 0.02 } },
-  { id: 'manto-rubi', name: 'Manto Rubi', slot: 'capa', price: 480, icon: 'eq-capa', tint: 0xb3262e, stats: { def: 2, hp: 20 } },
+  { id: 'manto-rubi', name: 'Manto Rubi', slot: 'capa', price: 480, icon: 'eq-capa', tint: 0xb3262e, stats: { resFogo: 0.15, def: 2, hp: 20 } },
   // ---- calçado
   { id: 'sandalias', name: 'Sandálias', slot: 'calcado', price: 60, icon: 'eq-bota', tint: 0xc8a070, stats: { speed: 10 } },
   { id: 'botas-couro', name: 'Botas de Couro', slot: 'calcado', price: 300, icon: 'eq-bota', tint: 0x6a4a2a, stats: { speed: 15, def: 1 } },
@@ -100,6 +105,11 @@ export const EQUIPMENT: EquipDef[] = [
   { id: 'brinco-agil', name: 'Brinco Ágil', slot: 'acessorio', price: 250, icon: 'eq-anel', tint: 0x7ae0a0, stats: { attrs: { agi: 3 } } },
   { id: 'amuleto-vital', name: 'Amuleto Vital', slot: 'acessorio', price: 250, icon: 'eq-colar', tint: 0xffc06a, stats: { attrs: { vit: 3 } } },
   { id: 'anel-mente', name: 'Anel da Mente', slot: 'acessorio', price: 250, icon: 'eq-anel', tint: 0x9a8aff, stats: { attrs: { int: 3 } } },
+  { id: 'amuleto-brasa', name: 'Amuleto de Brasa', slot: 'acessorio', price: 600, icon: 'eq-colar', tint: 0xff6a3a, stats: { resFogo: 0.18 } },
+  { id: 'pingente-glacial', name: 'Pingente Glacial', slot: 'acessorio', price: 600, icon: 'eq-colar', tint: 0x7ad0ff, stats: { resAgua: 0.18 } },
+  { id: 'talisma-vento', name: 'Talismã do Vento', slot: 'acessorio', price: 600, icon: 'eq-colar', tint: 0x9ae8a0, stats: { resVento: 0.18 } },
+  { id: 'amuleto-pedra', name: 'Amuleto de Pedra', slot: 'acessorio', price: 600, icon: 'eq-colar', tint: 0xc8a070, stats: { resTerra: 0.18 } },
+  { id: 'anel-elemental', name: 'Anel Elemental', slot: 'acessorio', price: 1400, icon: 'eq-anel', tint: 0xffd27a, stats: { resFogo: 0.08, resAgua: 0.08, resVento: 0.08, resTerra: 0.08 } },
   { id: 'luva-precisa', name: 'Luva Precisa', slot: 'acessorio', price: 250, icon: 'eq-anel', tint: 0x6ad0ff, stats: { attrs: { des: 3 } } },
   { id: 'trevo', name: 'Trevo da Sorte', slot: 'acessorio', price: 250, icon: 'eq-colar', tint: 0x7aff8a, stats: { attrs: { sor: 3 } } },
   { id: 'ima', name: 'Ímã de Bolso', slot: 'acessorio', price: 180, icon: 'eq-colar', tint: 0xb8c4d4, stats: { magnet: 0.4 } },
@@ -110,8 +120,8 @@ export const EQUIPMENT: EquipDef[] = [
   { id: 'arco-elfico', name: 'Arco Élfico', slot: 'arma', price: 3200, legend: true, icon: 'eq-arco', tint: 0x9aff8a, stats: { atk: 0.4, crit: 0.06, attrs: { des: 3 } } },
   { id: 'coroa', name: 'Coroa Real', slot: 'cabeca', price: 2800, legend: true, icon: 'eq-tiara', tint: 0xffd04a, stats: { def: 3, attrs: { for: 2, agi: 2, vit: 2, int: 2, des: 2, sor: 2 } } },
   { id: 'placas', name: 'Armadura de Placas', slot: 'corpo', price: 2400, legend: true, icon: 'eq-armadura', tint: 0xe8eef8, stats: { def: 9, hp: 50, speed: -8 } },
-  { id: 'escudo-sagrado', name: 'Escudo Sagrado', slot: 'escudo', price: 2600, legend: true, icon: 'eq-escudo', tint: 0xfff0a0, stats: { def: 8, hp: 30, regen: 0.5 } },
-  { id: 'capa-valquiria', name: 'Capa da Valquíria', slot: 'capa', price: 2200, legend: true, icon: 'eq-capa', tint: 0xe8f0ff, stats: { def: 3, hp: 25, flee: 0.04 } },
+  { id: 'escudo-sagrado', name: 'Escudo Sagrado', slot: 'escudo', price: 2600, legend: true, icon: 'eq-escudo', tint: 0xfff0a0, stats: { resFogo: 0.1, resAgua: 0.1, def: 8, hp: 30, regen: 0.5 } },
+  { id: 'capa-valquiria', name: 'Capa da Valquíria', slot: 'capa', price: 2200, legend: true, icon: 'eq-capa', tint: 0xe8f0ff, stats: { resVento: 0.15, resAgua: 0.1, def: 3, hp: 25, flee: 0.04 } },
   { id: 'botas-vento', name: 'Botas do Vento', slot: 'calcado', price: 2400, legend: true, icon: 'eq-bota', tint: 0x9ae8ff, stats: { speed: 40, flee: 0.04, aspd: 0.05 } },
   { id: 'anel-rei', name: 'Anel do Rei', slot: 'acessorio', price: 3000, legend: true, icon: 'eq-anel', tint: 0xffd04a, stats: { attrs: { for: 3, int: 3, des: 3 } } },
 
@@ -122,8 +132,8 @@ export const EQUIPMENT: EquipDef[] = [
   { id: 'martelo-sagrado', name: 'Martelo da Aurora', slot: 'arma', price: 6000, epic: true, icon: 'eq-espada', tint: 0xffe9a0, stats: { atk: 0.4, hp: 40, attrs: { vit: 5 } } },
   { id: 'elmo-celeste', name: 'Elmo Celestial', slot: 'cabeca', price: 5000, epic: true, icon: 'eq-elmo', tint: 0xcfe8ff, stats: { def: 5, hp: 30, attrs: { for: 1, agi: 1, vit: 1, int: 1, des: 1, sor: 1 } } },
   { id: 'armadura-celeste', name: 'Armadura Celestial', slot: 'corpo', price: 5500, epic: true, icon: 'eq-armadura', tint: 0xcfe8ff, stats: { def: 12, hp: 70 } },
-  { id: 'egide', name: 'Égide Radiante', slot: 'escudo', price: 5500, epic: true, icon: 'eq-escudo', tint: 0xffe9a0, stats: { def: 10, hp: 40, regen: 1 } },
-  { id: 'manto-estelar', name: 'Manto Estelar', slot: 'capa', price: 5000, epic: true, icon: 'eq-capa', tint: 0x6a7ad0, stats: { def: 4, flee: 0.06, atk: 0.08, matk: 0.08 } },
+  { id: 'egide', name: 'Égide Radiante', slot: 'escudo', price: 5500, epic: true, icon: 'eq-escudo', tint: 0xffe9a0, stats: { resFogo: 0.12, resAgua: 0.12, resVento: 0.12, resTerra: 0.12, def: 10, hp: 40, regen: 1 } },
+  { id: 'manto-estelar', name: 'Manto Estelar', slot: 'capa', price: 5000, epic: true, icon: 'eq-capa', tint: 0x6a7ad0, stats: { resFogo: 0.08, resAgua: 0.08, resVento: 0.08, resTerra: 0.08, def: 4, flee: 0.06, atk: 0.08, matk: 0.08 } },
   { id: 'botas-hermes', name: 'Botas Aladas de Prata', slot: 'calcado', price: 5000, epic: true, icon: 'eq-bota', tint: 0xe8f0ff, stats: { speed: 50, flee: 0.05, aspd: 0.08 } },
   { id: 'anel-celeste', name: 'Anel Celestial', slot: 'acessorio', price: 8000, epic: true, icon: 'eq-anel', tint: 0x9ae0ff, stats: { attrs: { for: 4, agi: 4, vit: 4, int: 4, des: 4, sor: 4 } } },
   { id: 'amuleto-vida', name: 'Amuleto da Vida Eterna', slot: 'acessorio', price: 4500, epic: true, icon: 'eq-colar', tint: 0x9aff8a, stats: { hp: 60, regen: 1, attrs: { vit: 4 } } },
@@ -136,7 +146,7 @@ export const EQUIPMENT: EquipDef[] = [
   // ---- conjunto do Bastião Sagrado (loja, épico): VIT, vida e defesa; o Atq extra fortalece as habilidades pela VIT do Paladino
   { id: 'elmo-bastiao', name: 'Elmo do Bastião', slot: 'cabeca', price: 4500, epic: true, icon: 'eq-elmo', tint: 0xffe08a, stats: { def: 4, hp: 30, attrs: { vit: 3 } } },
   { id: 'couraca-bastiao', name: 'Couraça do Bastião', slot: 'corpo', price: 5200, epic: true, icon: 'eq-armadura', tint: 0xffe9a0, stats: { def: 8, hp: 60, atk: 0.1, attrs: { vit: 2 } } },
-  { id: 'escudo-bastiao', name: 'Escudo do Bastião', slot: 'escudo', price: 5000, epic: true, icon: 'eq-escudo', tint: 0xffd04a, stats: { def: 7, hp: 40, atk: 0.12 } },
+  { id: 'escudo-bastiao', name: 'Escudo do Bastião', slot: 'escudo', price: 5000, epic: true, icon: 'eq-escudo', tint: 0xffd04a, stats: { resTerra: 0.12, resFogo: 0.08, def: 7, hp: 40, atk: 0.12 } },
   { id: 'grevas-bastiao', name: 'Grevas do Bastião', slot: 'calcado', price: 4200, epic: true, icon: 'eq-bota', tint: 0xe8c870, stats: { speed: 15, def: 3, attrs: { vit: 3 } } },
 
   // ---- conjunto do Abismo: só cai dos chefes e mini-chefes (o set mágico mais forte do jogo)
@@ -148,7 +158,7 @@ export const EQUIPMENT: EquipDef[] = [
 
   // ---- raros: só caem dos monstros (chance multiplicada pela Sorte)
   { id: 'foice-bafome', name: 'Foice do Bafome', slot: 'arma', price: 0, drop: { monster: 'bafome', chance: 0.35 }, icon: 'eq-espada', tint: 0x9a3a4a, stats: { atk: 0.38, crit: 0.05, attrs: { for: 2 } } },
-  { id: 'manto-infernal', name: 'Manto Infernal', slot: 'capa', price: 0, drop: { monster: 'bafome', chance: 0.35 }, icon: 'eq-capa', tint: 0x5a1a2a, stats: { def: 3, atk: 0.1, matk: 0.1 } },
+  { id: 'manto-infernal', name: 'Manto Infernal', slot: 'capa', price: 0, drop: { monster: 'bafome', chance: 0.35 }, icon: 'eq-capa', tint: 0x5a1a2a, stats: { resFogo: 0.2, def: 3, atk: 0.1, matk: 0.1 } },
   { id: 'machado-minotauro', name: 'Machado do Minotauro', slot: 'arma', price: 0, drop: { monster: 'minotauro', chance: 0.35 }, icon: 'eq-espada', tint: 0xa87a4a, stats: { atk: 0.42, hp: 20, aspd: -0.06 } },
   { id: 'botas-brutas', name: 'Botas Brutas', slot: 'calcado', price: 0, drop: { monster: 'minotauro', chance: 0.35 }, icon: 'eq-bota', tint: 0x7a4a2a, stats: { speed: 20, def: 2, hp: 20 } },
   { id: 'mortalha', name: 'Mortalha do Carniçal', slot: 'corpo', price: 0, drop: { monster: 'zumbi', chance: 0.25 }, icon: 'eq-manto', tint: 0x6a7a5a, stats: { def: 4, hp: 30, regen: 0.5 } },
@@ -157,7 +167,7 @@ export const EQUIPMENT: EquipDef[] = [
   { id: 'colar-presas', name: 'Colar de Presas', slot: 'acessorio', price: 0, drop: { monster: 'orc', chance: 0.0015 }, icon: 'eq-colar', tint: 0xe8d8b0, stats: { attrs: { for: 2, vit: 2 } } },
   { id: 'brinco-morcego', name: 'Brinco de Morcego', slot: 'acessorio', price: 0, drop: { monster: 'morcego', chance: 0.001 }, icon: 'eq-anel', tint: 0x5a4a6a, stats: { flee: 0.03, attrs: { agi: 2 } } },
   { id: 'veu-fantasma', name: 'Véu Fantasma', slot: 'capa', price: 0, drop: { monster: 'fantasma', chance: 0.0015 }, icon: 'eq-capa', tint: 0xc8d0ff, stats: { flee: 0.06, matk: 0.05 } },
-  { id: 'escudo-ossos', name: 'Escudo de Ossos', slot: 'escudo', price: 0, drop: { monster: 'esqueleto', chance: 0.0015 }, icon: 'eq-escudo', tint: 0xe8e0c8, stats: { def: 4, hp: 10 } },
+  { id: 'escudo-ossos', name: 'Escudo de Ossos', slot: 'escudo', price: 0, drop: { monster: 'esqueleto', chance: 0.0015 }, icon: 'eq-escudo', tint: 0xe8e0c8, stats: { resTerra: 0.08, def: 4, hp: 10 } },
   { id: 'chapeu-cogumelo', name: 'Chapéu de Cogumelo', slot: 'cabeca', price: 0, drop: { monster: 'cogumelo', chance: 0.0015 }, icon: 'eq-chapeu', tint: 0xd04a3a, stats: { hp: 25, regen: 0.3 } },
   // ---- míticas: armas super raras dos chefes (3% na 1ª vez; a chance sobe a cada volta do chefe). Equipada, o herói brilha.
   { id: 'ceifadora-abissal', name: 'Ceifadora Abissal', slot: 'arma', price: 0, drop: { monster: 'bafome', chance: 0.03 }, glow: 0xff3a8a, icon: 'eq-espada', tint: 0xff3a8a, stats: { atk: 0.6, crit: 0.08, attrs: { for: 4 } } },
@@ -168,8 +178,8 @@ export const EQUIPMENT: EquipDef[] = [
   { id: 'coroa-ossaria', name: 'Coroa Ossária', slot: 'cabeca', price: 0, drop: { monster: 'lich', chance: 0.35 }, icon: 'eq-tiara', tint: 0xe8e0c8, stats: { def: 4, hp: 25, matk: 0.12 } },
   { id: 'manto-almas', name: 'Manto das Almas', slot: 'capa', price: 0, drop: { monster: 'lich', chance: 0.35 }, icon: 'eq-capa', tint: 0x2a3a2a, stats: { flee: 0.05, atk: 0.08, matk: 0.08 } },
   { id: 'presa-magma', name: 'Presa de Magma', slot: 'acessorio', price: 0, drop: { monster: 'aranha', chance: 0.25 }, icon: 'eq-colar', tint: 0xff6a20, stats: { atk: 0.08, matk: 0.08, attrs: { des: 2 } } },
-  { id: 'seda-rainha', name: 'Capa de Seda Rubra', slot: 'capa', price: 0, drop: { monster: 'aranha', chance: 0.25 }, icon: 'eq-capa', tint: 0xb02a1a, stats: { def: 2, flee: 0.05, speed: 10 } },
-  { id: 'pele-lobo', name: 'Capa de Pele de Lobo', slot: 'capa', price: 0, drop: { monster: 'lobo', chance: 0.0015 }, icon: 'eq-capa', tint: 0x8a96a8, stats: { flee: 0.03, speed: 12, attrs: { agi: 1 } } },
+  { id: 'seda-rainha', name: 'Capa de Seda Rubra', slot: 'capa', price: 0, drop: { monster: 'aranha', chance: 0.25 }, icon: 'eq-capa', tint: 0xb02a1a, stats: { resTerra: 0.12, def: 2, flee: 0.05, speed: 10 } },
+  { id: 'pele-lobo', name: 'Capa de Pele de Lobo', slot: 'capa', price: 0, drop: { monster: 'lobo', chance: 0.0015 }, icon: 'eq-capa', tint: 0x8a96a8, stats: { resAgua: 0.12, flee: 0.03, speed: 12, attrs: { agi: 1 } } },
   { id: 'coroa-folhas', name: 'Coroa de Folhas', slot: 'cabeca', price: 0, drop: { monster: 'arvore', chance: 0.003 }, icon: 'eq-tiara', tint: 0x6ac04a, stats: { hp: 25, regen: 0.4, def: 1 } },
   { id: 'lamina-negra', name: 'Lâmina Negra', slot: 'arma', price: 0, drop: { monster: 'cavaleiro-negro', chance: 0.04 }, icon: 'eq-espada', tint: 0x4a4a6a, stats: { atk: 0.35, crit: 0.04, attrs: { for: 2 } } },
   { id: 'amuleto-bafome', name: 'Amuleto Profano', slot: 'acessorio', price: 0, drop: { monster: 'bafome', chance: 0.25 }, icon: 'eq-colar', tint: 0x9a2a4a, stats: { atk: 0.1, matk: 0.1, crit: 0.02 } },
@@ -248,6 +258,14 @@ export function describe(stats: EquipStats) {
   if (stats.aspd) out.push(`Vel. ataque ${pct(stats.aspd)}`);
   if (stats.regen) out.push(`Regen +${stats.regen}/s`);
   if (stats.magnet) out.push(`Coleta ${pct(stats.magnet)}`);
+  const res = [stats.resFogo, stats.resAgua, stats.resVento, stats.resTerra];
+  if (res.every((v) => v && v === res[0])) out.push(`Todas as resistências ${pct(res[0]!)}`);
+  else {
+    if (stats.resFogo) out.push(`Res. Fogo ${pct(stats.resFogo)}`);
+    if (stats.resAgua) out.push(`Res. Água ${pct(stats.resAgua)}`);
+    if (stats.resVento) out.push(`Res. Vento ${pct(stats.resVento)}`);
+    if (stats.resTerra) out.push(`Res. Terra ${pct(stats.resTerra)}`);
+  }
   for (const [a, v] of Object.entries(stats.attrs ?? {})) out.push(`${ATTR_SHORT[a as Attr]} +${v}`);
   return out.join(', ');
 }

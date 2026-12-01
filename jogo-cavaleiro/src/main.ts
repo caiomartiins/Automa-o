@@ -8,6 +8,9 @@ import { StatusScene } from './scenes/StatusScene';
 import { SkillTreeScene } from './scenes/SkillTreeScene';
 import { GemsScene } from './scenes/GemsScene';
 import { CharsScene } from './scenes/CharsScene';
+import { XpTableScene } from './scenes/XpTableScene';
+import * as SaveMod from './save';
+import * as ProgressMod from './progress';
 import { AtlasScene, CraftScene, RiftEndScene } from './scenes/EndgameScenes';
 import { AscendScene, PassivesScene } from './scenes/TreeScenes';
 import { gameSizeFor } from './ui';
@@ -58,7 +61,7 @@ function startGame(hz: number) {
     },
     // o jogo não usa o motor de física: movimento e colisões são feitos à mão (mais leve)
     input: { activePointers: 2 },
-    scene: [BootScene, MenuScene, GameScene, UIScene, LevelUpScene, StatusScene, SkillTreeScene, GameOverScene, ShopScene, AtlasScene, CraftScene, RiftEndScene, PassivesScene, AscendScene, GemsScene, CharsScene],
+    scene: [BootScene, MenuScene, GameScene, UIScene, LevelUpScene, StatusScene, SkillTreeScene, GameOverScene, ShopScene, AtlasScene, CraftScene, RiftEndScene, PassivesScene, AscendScene, GemsScene, CharsScene, XpTableScene],
   });
 
   // Ao girar o celular (ou redimensionar a janela), ajusta o tamanho do jogo ao novo formato
@@ -74,7 +77,13 @@ function startGame(hz: number) {
   window.addEventListener('orientationchange', refit);
 
   // acesso pelo console do navegador para depuração
-  if (import.meta.env.DEV) (window as unknown as { __game: Phaser.Game }).__game = game;
+  if (import.meta.env.DEV) {
+    // ganchos para os testes automáticos (só no modo de desenvolvimento)
+    const w = window as unknown as Record<string, unknown>;
+    w.__game = game;
+    w.__save = SaveMod;
+    w.__progress = ProgressMod;
+  }
 }
 
 measureRefresh().then(startGame);

@@ -30,11 +30,18 @@ export interface CharSave {
   /** Gemas encaixadas, na bolsa, níveis extras e contadores */
   gems: string[];
   gemBag: string[];
-  gemBonus: Record<string, number>;
+  /** XP de cada gema (o nível vem dele) */
+  gemXp: Record<string, number>;
+  /** Gemas de suporte: na bolsa, ligadas a cada habilidade e XP de cada uma */
+  supBag: string[];
+  supLinks: Record<string, string[]>;
+  supXp: Record<string, number>;
   gemsFound: number;
   gemsBought: number;
   gemMeter: number;
   pendingTechnique: boolean;
+  /** Campanha: atos (mapas) concluídos */
+  acts: string[];
   /** Histórico */
   runs: number;
   kills: number;
@@ -49,8 +56,8 @@ export function newChar(name: string): CharSave {
     id: `c${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`, name, created: Date.now(),
     level: 1, xp: 0, jobLevel: 1, jobXp: 0, jobCarry: 0, classes: [],
     allocated: ['origem'], passivePoints: 0, ascPoints: 0, ascAlloc: [], ascSwaps: 0,
-    gems: [], gemBag: [], gemBonus: {}, gemsFound: 0, gemsBought: 0, gemMeter: 0, pendingTechnique: false,
-    runs: 0, kills: 0, bestTime: 0, bosses: 0,
+    gems: [], gemBag: [], gemXp: {}, supBag: [], supLinks: {}, supXp: {}, gemsFound: 0, gemsBought: 0, gemMeter: 0, pendingTechnique: false,
+    acts: [], runs: 0, kills: 0, bestTime: 0, bosses: 0,
   };
 }
 

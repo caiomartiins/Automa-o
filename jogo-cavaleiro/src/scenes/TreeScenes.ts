@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
-import type { GameScene } from './GameScene';
+import { progressFor } from '../progress';
 import { CLASSES } from '../data/classes';
 import { ASC_COST, PASSIVE_LINKS, PASSIVE_NODES, REGIONS, REGION_COLOR, ascSwapCost, pnode, type PNode, type RegionId } from '../data/passivetree';
 import { loadSave } from '../save';
-import { dim, isPortrait, onResize, uiButton, uiPanel, uiScale, uiWindow, WIN, wtext } from '../ui';
+import { atmosphere, dim, isPortrait, onResize, uiButton, uiPanel, uiScale, uiWindow, WIN, wtext } from '../ui';
 
 interface TreeData {
   /** De onde veio: 'hud' volta ao jogo; 'status' volta para a janela de Status */
@@ -14,6 +14,8 @@ interface TreeData {
   ox?: number;
   oy?: number;
   armed?: boolean;
+  /** Aberto na área do personagem (fora da partida): grava no save e volta para a home */
+  offline?: boolean;
 }
 
 const KIND_R: Record<PNode['kind'], number> = { origem: 26, pequeno: 8, notavel: 14, chave: 18 };
@@ -29,7 +31,11 @@ const lighten = (c: number, k: number) => {
 
 /** Fecha a tela da árvore e volta para onde estava */
 function closeTo(scene: Phaser.Scene, d: TreeData) {
-  const g = scene.scene.get('Game') as GameScene;
+  if (d.offline) {
+    scene.scene.start('Menu');
+    return;
+  }
+  const g = progressFor(scene);
   scene.scene.stop();
   if (d.reason === 'status') scene.scene.launch('Status', { reason: d.statusReason ?? 'pause' });
   else g.afterScreens();
@@ -54,14 +60,15 @@ export class PassivesScene extends Phaser.Scene {
   }
 
   create() {
-    const g = this.scene.get('Game') as GameScene;
+    const g = progressFor(this, this.d.offline);
     const { width, height } = this.scale;
     const s = uiScale(this);
     const portrait = isPortrait(this);
+    if (this.d.offline) atmosphere(this);
     dim(this, 0.7);
     const w = width - 16;
     const h = height - 16;
-    const win = uiWindow(this, 8, 8, w, h, `Árvore de Passivas   •   Pontos: ${g.passivePoints}`, s);
+    const win = uiWindow(this, 8, 8, w, h, `Árvore de Progressão   •   Pontos: ${g.passivePoints}`, s);
     const c = win.c;
     const pad = 10;
     const infoH = (portrait ? 150 : 110) * s;
@@ -88,10 +95,10 @@ export class PassivesScene extends Phaser.Scene {
 
     // fundo: anéis e raios suaves de cada região
     const bg = this.add.graphics();
-    for (const r of [4, 7.5, 11]) bg.lineStyle(1, 0x2a3150, 0.5).strokeCircle(0, 0, r * 62 * zoom);
+    for (const r of [4, 7.5, 11, 14.5]) bg.lineStyle(1, 0x2a3150, 0.5).strokeCircle(0, 0, r * 62 * zoom);
     for (const reg of REGIONS) {
       const rad = (reg.angle * Math.PI) / 180;
-      bg.fillStyle(reg.color, 0.05).slice(0, 0, 12.5 * 62 * zoom, rad - 0.5, rad + 0.5).fillPath();
+      bg.fillStyle(reg.color, 0.05).slice(0, 0, 15.5 * 62 * zoom, rad - 0.5, rad + 0.5).fillPath();
     }
     graph.add(bg);
 
@@ -178,7 +185,7 @@ export class PassivesScene extends Phaser.Scene {
     // nomes das regiões
     for (const reg of REGIONS) {
       const rad = (reg.angle * Math.PI) / 180;
-      const rr = 13.1 * 62 * zoom;
+      const rr = 15.8 * 62 * zoom;
       graph.add(wtext(this, Math.cos(rad) * rr, Math.sin(rad) * rr, reg.name, Math.max(14, 30 * zoom) * s, '#' + reg.color.toString(16).padStart(6, '0'), true).setOrigin(0.5).setAlpha(0.9));
     }
 
@@ -197,7 +204,7 @@ export class PassivesScene extends Phaser.Scene {
     };
     const keep = () => ({ ox: graph.x - cx, oy: graph.y - cy });
     const zoomBy = (f: number) => {
-      const nz = Phaser.Math.Clamp(zoom * f, 0.18, 1.6);
+      const nz = Phaser.Math.Clamp(zoom * f, 0.14, 1.6);
       const r = nz / zoom;
       const kk = keep();
       this.redraw({ zoom: nz, ox: kk.ox * r, oy: kk.oy * r });
@@ -228,7 +235,7 @@ export class PassivesScene extends Phaser.Scene {
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       const t = touches();
       if (pinch0 && t.length === 2) {
-        const f = Phaser.Math.Clamp(Phaser.Math.Distance.Between(t[0].x, t[0].y, t[1].x, t[1].y) / pinch0, 0.18 / zoom, 1.6 / zoom);
+        const f = Phaser.Math.Clamp(Phaser.Math.Distance.Between(t[0].x, t[0].y, t[1].x, t[1].y) / pinch0, 0.14 / zoom, 1.6 / zoom);
         graph.setScale(f);
         graph.setPosition(cx + base.ox * f, cy + base.oy * f);
         return;
@@ -297,7 +304,7 @@ export class PassivesScene extends Phaser.Scene {
     const hasAsc = g.ascNodes().length > 0;
     c.add(uiButton(this, pad + bw / 2, by, bw, btnH, g.gemNew ? `Gemas (${g.gemNew})` : 'Gemas', () => {
       this.scene.stop();
-      this.scene.launch('Gems', { reason: this.d.reason, statusReason: this.d.statusReason });
+      this.scene.launch('Gems', { reason: this.d.reason, statusReason: this.d.statusReason, offline: this.d.offline });
     }, { size: 15 * s, primary: g.gemNew > 0 }).c);
     c.add(uiButton(this, pad + bw * 1.5 + 10, by, bw, btnH, hasAsc ? `Ascensão${g.ascPoints ? ` (${g.ascPoints})` : ''}` : 'Ascensão (Nv 15)', () => {
       this.scene.stop();
@@ -327,10 +334,11 @@ export class AscendScene extends Phaser.Scene {
   }
 
   create() {
-    const g = this.scene.get('Game') as GameScene;
+    const g = progressFor(this, this.d.offline);
     const { width, height } = this.scale;
     const s = uiScale(this);
     const portrait = isPortrait(this);
+    if (this.d.offline) atmosphere(this);
     dim(this, 0.7);
     const nodes = g.ascNodes();
     const cls = CLASSES[g.classId];
@@ -385,7 +393,7 @@ export class AscendScene extends Phaser.Scene {
     }
     const by = h - 10 - btnH / 2;
     const bw = (w - pad * 2 - 10) / 2;
-    c.add(uiButton(this, pad + bw / 2, by, bw, btnH, 'Árvore de Passivas', () => {
+    c.add(uiButton(this, pad + bw / 2, by, bw, btnH, 'Árvore', () => {
       this.scene.stop();
       this.scene.launch('Passives', { ...this.d, sel: undefined, armed: false });
     }, { size: 15 * s }).c);

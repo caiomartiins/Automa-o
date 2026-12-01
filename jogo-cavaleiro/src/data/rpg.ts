@@ -282,6 +282,16 @@ export const MAPS: MapDef[] = [
   },
 ];
 
+/**
+ * CAMPANHA: cada mapa é um ato. Vencer um chefe no ato libera o próximo.
+ * Atos mais avançados têm monstros mais fortes e que dão mais XP.
+ */
+export const ACTS = MAPS.map((m, i) => ({ map: m.id, act: i + 1, roman: ['I', 'II', 'III', 'IV', 'V'][i] ?? String(i + 1), name: m.name, level: [1, 20, 40, 60][i] ?? 60 + i * 10 }));
+/** Força extra dos monstros comuns por ato (0 no Ato I) */
+export const actScale = (act: number) => ({ hp: 1 + act * 0.45, dmg: 1 + act * 0.18, xp: 1 + act * 0.35 });
+/** O ato (índice) está liberado para quem já venceu os anteriores */
+export const actUnlocked = (done: string[], index: number) => index === 0 || done.includes(ACTS[index - 1].map);
+
 // ------------------------------------------------------------------ loja e refino (entre partidas)
 
 export const MAX_REFINE = 10;

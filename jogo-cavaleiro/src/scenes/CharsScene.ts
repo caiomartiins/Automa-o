@@ -130,11 +130,11 @@ export class CharsScene extends Phaser.Scene {
       writeSave(save);
       this.scene.restart({});
     }, { size: 13 * s }).c);
-    c.add(uiButton(this, bx2, by, bw, bh, 'JOGAR', () => {
+    c.add(uiButton(this, bx2, by, bw, bh, active ? 'Escolhido ✓' : 'Escolher', () => {
       const save = loadSave();
       save.activeChar = ch.id;
       writeSave(save);
-      this.go('Game');
+      this.go('Menu');
     }, { size: 15 * s, primary: true }).c);
   }
 }

@@ -38,9 +38,21 @@ export class Projectiles {
   private pool: Phaser.GameObjects.Image[] = [];
   private near: Enemy[] = [];
 
+  /** Gemas de suporte da habilidade que está disparando agora: projéteis a mais e perfuração */
+  extraShots = 0;
+  extraPierce = 0;
+
   constructor(private g: GameScene) {}
 
   fire(texture: string, x: number, y: number, angle: number, opts: ShotOptions) {
+    if (this.extraShots > 0) {
+      // Projéteis Múltiplos: cópias em leque dos dois lados
+      const n = this.extraShots;
+      this.extraShots = 0;
+      for (let k = 1; k <= n; k++) this.fire(texture, x, y, angle + (k % 2 ? 1 : -1) * 0.2 * Math.ceil(k / 2), opts);
+      this.extraShots = n;
+    }
+    if (this.extraPierce) opts = { ...opts, pierce: opts.pierce + this.extraPierce };
     const img = this.pool.pop() ?? this.g.add.image(0, 0, texture);
     img.setTexture(texture).setPosition(x, y).setRotation(angle).setScale(0.5 * (opts.scale ?? 1))
       .setActive(true).setVisible(true).setDepth(FX_DEPTH - 1).setOrigin(0.7, 0.5);

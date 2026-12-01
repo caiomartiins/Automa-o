@@ -76,6 +76,13 @@ export function describeFx(f: PassiveFx): string {
   if (f.poison) out.push(`${pct(f.poison)} de chance de envenenar`);
   if (f.berserk) out.push(`${pct(f.berserk)} de dano com vida abaixo de 50%`);
   if (f.resist) out.push(`${pct(f.resist)} de resistência a estados`);
+  if (f.res) {
+    const r = Object.entries(f.res);
+    const RN: Record<string, string> = { fogo: 'Fogo', agua: 'Água', vento: 'Vento', terra: 'Terra' };
+    if (r.length === 4 && r.every(([, v]) => v === r[0][1])) out.push(`${pct(r[0][1]!)} de todas as resistências`);
+    else for (const [k, v] of r) out.push(`${pct(v!)} de resistência a ${RN[k]}`);
+  }
+  if (f.area) out.push(`${pct(f.area)} de área das habilidades`);
   if (f.counter) out.push(`${pct(f.counter)} de chance de revidar`);
   return out.join(', ');
 }
@@ -91,14 +98,20 @@ interface Theme {
   /** hub, lado A, lado B, cima, meio, baixo, ponta */
   notables: N[];
   keys: [N, N];
+  /** Elemento das resistências da região e os 4 notáveis dos aglomerados externos (resistência ×2, área ×2) */
+  resElem: 'fogo' | 'agua' | 'vento' | 'terra';
+  outer: [N, N, N, N];
 }
 const ALL = (v: number) => ({ for: v, agi: v, vit: v, int: v, des: v, sor: v });
 const ELEM = (v: number) => ({ fogo: v, agua: v, vento: v, terra: v });
 const DMG = (v: number) => ({ melee: v, ranged: v, magic: v });
+const RES = (v: number) => ({ fogo: v, agua: v, vento: v, terra: v });
 
 const THEMES: Theme[] = [
   {
     region: 'kina',
+    resElem: 'fogo',
+    outer: [['Pele de Brasa', { res: { fogo: 0.15 }, hpPct: 0.08 }], ['Couraça Rúnica', { res: RES(0.1) }], ['Golpe Sísmico', { area: 0.2, melee: 0.1 }], ['Muralha', { res: { terra: 0.12 }, dmgTaken: 0.06 }]],
     implicit: { for: 2, vit: 2 },
     smalls: [
       ['Força', { attrs: { for: 3 } }], ['Vitalidade', { attrs: { vit: 3 } }], ['Golpe Pesado', { melee: 0.05 }],
@@ -117,6 +130,8 @@ const THEMES: Theme[] = [
   },
   {
     region: 'mago',
+    resElem: 'agua',
+    outer: [['Manto Gélido', { res: { agua: 0.15 }, elem: { agua: 0.1 } }], ['Proteção Arcana', { res: RES(0.1) }], ['Magia Expansiva', { area: 0.25 }], ['Tempestade Viva', { res: { vento: 0.15 }, elem: { vento: 0.1 } }]],
     implicit: { int: 3, des: 1 },
     smalls: [
       ['Inteligência', { attrs: { int: 3 } }], ['Concentração', { attrs: { des: 3 } }], ['Faísca', { magic: 0.05 }],
@@ -135,6 +150,8 @@ const THEMES: Theme[] = [
   },
   {
     region: 'arqueiro',
+    resElem: 'vento',
+    outer: [['Couro de Fera', { res: { terra: 0.12 }, flee: 6 }], ['Espírito Livre', { res: RES(0.1) }], ['Chuva Ampla', { area: 0.2, ranged: 0.08 }], ['Pés de Vento', { res: { vento: 0.15 }, speedPct: 0.06 }]],
     implicit: { des: 2, agi: 2 },
     smalls: [
       ['Agilidade', { attrs: { agi: 3 } }], ['Destreza', { attrs: { des: 3 } }], ['Tiro Firme', { ranged: 0.05 }],
@@ -153,6 +170,8 @@ const THEMES: Theme[] = [
   },
   {
     region: 'dourado',
+    resElem: 'terra',
+    outer: [['Ascendência Elemental', { res: RES(0.12) }], ['Corpo Fechado', { res: RES(0.08), hpPct: 0.06 }], ['Alcance Místico', { area: 0.2 }], ['Sorte do Andarilho', { attrs: { sor: 8 }, res: RES(0.06) }]],
     implicit: { agi: 2, sor: 2 },
     smalls: [
       ['Agilidade', { attrs: { agi: 2, sor: 2 } }], ['Esquiva', { flee: 3 }], ['Passo Leve', { speedPct: 0.03 }],
@@ -174,7 +193,7 @@ const THEMES: Theme[] = [
 // ------------------------------------------------------------------ molde de cada região
 // coordenadas locais: x = para fora do centro, y = lado (+y = sentido horário). kind: s pequeno, n notável, k chave
 
-const SLOTS: [string, 's' | 'n' | 'k', number, number][] = [
+const SLOTS: [string, 's' | 'n' | 'k' | 'r' | 'a' | 'o', number, number][] = [
   ['t1', 's', 1.5, 0], ['t2', 's', 2.5, 0], ['H', 'n', 3.5, 0],
   ['a1', 's', 2.9, -1.15], ['aN', 'n', 3.4, -1.7], ['b1', 's', 2.9, 1.15], ['bN', 'n', 3.4, 1.7],
   ['u1', 's', 4.4, -1.0], ['u2', 's', 5.2, -1.65], ['uN', 'n', 6.0, -2.3], ['u3', 's', 6.9, -2.75], ['u4', 's', 7.8, -3.1], ['K1', 'k', 8.8, -3.4],
@@ -182,6 +201,11 @@ const SLOTS: [string, 's' | 'n' | 'k', number, number][] = [
   ['l1', 's', 4.4, 1.0], ['l2', 's', 5.2, 1.65], ['lN', 'n', 6.0, 2.3], ['l3', 's', 6.9, 2.75], ['l4', 's', 7.8, 3.1], ['K2', 'k', 8.8, 3.4],
   ['c1', 's', 6.5, -1.15], ['c2', 's', 6.5, 1.15], ['o1', 's', 8.9, -1.5], ['o2', 's', 8.9, 1.5],
   ['q1', 's', 11.5, -0.85], ['q2', 's', 11.5, 0.85],
+  // aglomerados externos: resistências (v, w) e área (z, y)
+  ['v1', 'r', 8.5, -4.3], ['v2', 'r', 9.4, -4.9], ['vN', 'o', 10.4, -5.3],
+  ['w1', 'r', 8.5, 4.3], ['w2', 'r', 9.4, 4.9], ['wN', 'o', 10.4, 5.3],
+  ['z1', 'a', 12.4, -1.4], ['z2', 'a', 13.3, -1.9], ['zN', 'o', 14.3, -2.2],
+  ['y1', 'a', 12.4, 1.4], ['y2', 'a', 13.3, 1.9], ['yN', 'o', 14.3, 2.2],
 ];
 const SLOT_LINKS: [string, string][] = [
   ['t1', 't2'], ['t2', 'H'], ['t1', 'a1'], ['a1', 'aN'], ['t1', 'b1'], ['b1', 'bN'],
@@ -190,7 +214,16 @@ const SLOT_LINKS: [string, string][] = [
   ['H', 'l1'], ['l1', 'l2'], ['l2', 'lN'], ['lN', 'l3'], ['l3', 'l4'], ['l4', 'K2'],
   ['uN', 'c1'], ['c1', 'mN'], ['lN', 'c2'], ['c2', 'mN'], ['m4', 'o1'], ['o1', 'u4'], ['m4', 'o2'], ['o2', 'l4'],
   ['M2', 'q1'], ['M2', 'q2'],
+  ['u4', 'v1'], ['v1', 'v2'], ['v2', 'vN'], ['l4', 'w1'], ['w1', 'w2'], ['w2', 'wN'],
+  ['q1', 'z1'], ['z1', 'z2'], ['z2', 'zN'], ['q2', 'y1'], ['y1', 'y2'], ['y2', 'yN'],
 ];
+const OUTER_ORDER = ['vN', 'wN', 'zN', 'yN'];
+/** Pequenos dos aglomerados externos */
+const RES_SMALL = (e: Theme['resElem']): N[] => [
+  [`Resistência ${({ fogo: 'ao Fogo', agua: 'à Água', vento: 'ao Vento', terra: 'à Terra' })[e]}`, { res: { [e]: 0.06 } }],
+  ['Resistências', { res: RES(0.04) }],
+];
+const AREA_SMALL: N[] = [['Alcance', { area: 0.05 }], ['Amplitude', { area: 0.04, ...DMG(0.02) }]];
 const NOTABLE_ORDER = ['H', 'aN', 'bN', 'uN', 'mN', 'lN', 'M2'];
 
 // ------------------------------------------------------------------ montagem
@@ -217,10 +250,15 @@ for (const th of THEMES) {
   const rad = (reg.angle * Math.PI) / 180;
   const pos = (lx: number, ly: number) => ({ x: (lx * Math.cos(rad) - ly * Math.sin(rad)) * U, y: (lx * Math.sin(rad) + ly * Math.cos(rad)) * U });
   let si = 0;
+  let ri = 0;
+  let ai = 0;
   for (const [key, k, lx, ly] of SLOTS) {
     const { x, y } = pos(lx, ly);
     const id = `${th.region}-${key}`;
-    if (k === 'n') add(id, th.region, 'notavel', th.notables[NOTABLE_ORDER.indexOf(key)], x, y, '', th.implicit);
+    if (k === 'r') add(id, th.region, 'pequeno', RES_SMALL(th.resElem)[ri++ % 2], x, y, '', th.implicit);
+    else if (k === 'a') add(id, th.region, 'pequeno', AREA_SMALL[ai++ % 2], x, y, '', th.implicit);
+    else if (k === 'o') add(id, th.region, 'notavel', th.outer[OUTER_ORDER.indexOf(key)], x, y, '', th.implicit);
+    else if (k === 'n') add(id, th.region, 'notavel', th.notables[NOTABLE_ORDER.indexOf(key)], x, y, '', th.implicit);
     else if (k === 'k') add(id, th.region, 'chave', th.keys[key === 'K1' ? 0 : 1], x, y, 'CHAVE: ', th.implicit);
     else add(id, th.region, 'pequeno', th.smalls[si++ % th.smalls.length], x, y, '', th.implicit);
   }
@@ -258,6 +296,32 @@ for (const [ra, rb, key, smalls, notable, imp] of BRIDGES) {
     const mid = i === Math.ceil(count / 2);
     if (mid) add(id, 'ponte', 'notavel', notable, Math.cos(ang) * r, Math.sin(ang) * r, '', imp);
     else add(id, 'ponte', 'pequeno', smalls[(i - 1) % smalls.length], Math.cos(ang) * r, Math.sin(ang) * r, '', imp);
+    link(prev, id);
+    prev = id;
+  }
+  link(prev, B.id);
+}
+
+
+// pontes externas (resistências): do aglomerado w de uma região ao v da vizinha
+const OUTER_BRIDGES: [RegionId, RegionId, string][] = [['kina', 'mago', 'ext1'], ['mago', 'arqueiro', 'ext2'], ['arqueiro', 'dourado', 'ext3'], ['dourado', 'kina', 'ext4']];
+for (const [ra, rb, key] of OUTER_BRIDGES) {
+  const A = nodes.find((n) => n.id === `${ra}-wN`)!;
+  const B = nodes.find((n) => n.id === `${rb}-vN`)!;
+  let a0 = Math.atan2(A.y, A.x);
+  let a1 = Math.atan2(B.y, B.x);
+  if (a1 < a0) a1 += Math.PI * 2;
+  const r0 = Math.hypot(A.x, A.y);
+  const r1 = Math.hypot(B.x, B.y);
+  const count = Math.max(3, Math.min(7, Math.round((((a1 - a0) * (r0 + r1)) / 2 / U) / 1.0) - 1));
+  let prev = A.id;
+  for (let i = 1; i <= count; i++) {
+    const t = i / (count + 1);
+    const ang = a0 + (a1 - a0) * t;
+    const r = r0 + (r1 - r0) * t + Math.sin(Math.PI * t) * 0.8 * U;
+    const id = `ponte-${key}-${i}`;
+    if (i === Math.ceil(count / 2)) add(id, 'ponte', 'notavel', ['Equilíbrio Elemental', { res: RES(0.08), area: 0.05 }], Math.cos(ang) * r, Math.sin(ang) * r);
+    else add(id, 'ponte', 'pequeno', ['Resistências', { res: RES(0.04) }], Math.cos(ang) * r, Math.sin(ang) * r);
     link(prev, id);
     prev = id;
   }
