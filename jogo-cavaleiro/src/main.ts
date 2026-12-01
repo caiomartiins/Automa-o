@@ -6,6 +6,7 @@ import { LevelUpScene } from './scenes/LevelUpScene';
 import { ShopScene } from './scenes/ShopScene';
 import { StatusScene } from './scenes/StatusScene';
 import { SkillTreeScene } from './scenes/SkillTreeScene';
+import { GemsScene } from './scenes/GemsScene';
 import { AtlasScene, CraftScene, RiftEndScene } from './scenes/EndgameScenes';
 import { AscendScene, PassivesScene } from './scenes/TreeScenes';
 import { gameSizeFor } from './ui';
@@ -56,7 +57,7 @@ function startGame(hz: number) {
     },
     // o jogo não usa o motor de física: movimento e colisões são feitos à mão (mais leve)
     input: { activePointers: 2 },
-    scene: [BootScene, MenuScene, GameScene, UIScene, LevelUpScene, StatusScene, SkillTreeScene, GameOverScene, ShopScene, AtlasScene, CraftScene, RiftEndScene, PassivesScene, AscendScene],
+    scene: [BootScene, MenuScene, GameScene, UIScene, LevelUpScene, StatusScene, SkillTreeScene, GameOverScene, ShopScene, AtlasScene, CraftScene, RiftEndScene, PassivesScene, AscendScene, GemsScene],
   });
 
   // Ao girar o celular (ou redimensionar a janela), ajusta o tamanho do jogo ao novo formato

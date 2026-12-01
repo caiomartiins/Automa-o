@@ -214,13 +214,13 @@ export class UIScene extends Phaser.Scene {
 
   /** Abre a janela de Status para distribuir os pontos (o jogo pausa) */
   openPoints() {
-    if (this.scene.isActive('LevelUp') || this.scene.isActive('Status') || this.scene.isActive('SkillTree') || this.scene.isActive('Passives') || this.scene.isActive('Ascend')) return;
+    if (this.scene.isActive('LevelUp') || this.scene.isActive('Status') || this.scene.isActive('SkillTree') || this.scene.isActive('Passives') || this.scene.isActive('Ascend') || this.scene.isActive('Gems')) return;
     if (this.scene.isPaused('Game')) return;
     this.scene.pause('Game');
     this.game_.choosing = true;
     // pontos de Ascensão primeiro (notáveis), senão a árvore de passivas
     const g = this.game_;
-    const target = g.ascNodes().length && g.ascPoints >= 2 ? 'Ascend' : 'Passives';
+    const target = g.gemNew > 0 ? 'Gems' : g.ascNodes().length && g.ascPoints >= 2 ? 'Ascend' : 'Passives';
     this.scene.launch(target, { reason: 'hud' });
     this.scene.bringToTop(target);
     this.pauseBtn.setText('▶');
@@ -319,7 +319,7 @@ export class UIScene extends Phaser.Scene {
     // botão de pontos: aparece enquanto houver pontos de status ou de habilidade
     const pp = g.pendingPoints();
     // "+12 pts" = pontos de status; "✦3" = pontos de habilidade
-    const ptsLabel = pp.attr || pp.skill ? [pp.attr ? `+${pp.attr} pts` : '', pp.skill ? `✦${pp.skill}` : ''].filter(Boolean).join('  ') : '';
+    const ptsLabel = [pp.attr ? `+${pp.attr} pts` : '', pp.skill ? `✦${pp.skill}` : '', pp.gems ? `◆${pp.gems}` : ''].filter(Boolean).join('  ');
     if (ptsLabel !== this.last.points) {
       this.last.points = ptsLabel;
       this.pointsBtn.c.setVisible(!!ptsLabel);

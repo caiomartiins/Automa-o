@@ -85,6 +85,8 @@ export function describeFx(f: PassiveFx): string {
 type N = [string, PassiveFx];
 interface Theme {
   region: Exclude<RegionId, 'ponte'>;
+  /** Atributos que TODO nó da região dá (os atributos agora vêm só da árvore) */
+  implicit: Partial<Record<'for' | 'agi' | 'vit' | 'int' | 'des' | 'sor', number>>;
   smalls: N[];
   /** hub, lado A, lado B, cima, meio, baixo, ponta */
   notables: N[];
@@ -97,6 +99,7 @@ const DMG = (v: number) => ({ melee: v, ranged: v, magic: v });
 const THEMES: Theme[] = [
   {
     region: 'kina',
+    implicit: { for: 2, vit: 2 },
     smalls: [
       ['Força', { attrs: { for: 3 } }], ['Vitalidade', { attrs: { vit: 3 } }], ['Golpe Pesado', { melee: 0.05 }],
       ['Vida', { hpPct: 0.04 }], ['Fôlego', { regen: 0.4 }], ['Couraça', { dmgTaken: 0.02 }], ['Ímpeto', { haste: 0.02, melee: 0.02 }],
@@ -114,6 +117,7 @@ const THEMES: Theme[] = [
   },
   {
     region: 'mago',
+    implicit: { int: 3, des: 1 },
     smalls: [
       ['Inteligência', { attrs: { int: 3 } }], ['Concentração', { attrs: { des: 3 } }], ['Faísca', { magic: 0.05 }],
       ['Canalizar', { haste: 0.03 }], ['Chama', { elem: { fogo: 0.06 } }], ['Geada', { elem: { agua: 0.06 } }], ['Relâmpago', { elem: { vento: 0.06 } }],
@@ -131,6 +135,7 @@ const THEMES: Theme[] = [
   },
   {
     region: 'arqueiro',
+    implicit: { des: 2, agi: 2 },
     smalls: [
       ['Agilidade', { attrs: { agi: 3 } }], ['Destreza', { attrs: { des: 3 } }], ['Tiro Firme', { ranged: 0.05 }],
       ['Reflexos', { flee: 4 }], ['Ponta Afiada', { crit: 0.02 }], ['Corda Tensa', { haste: 0.03 }], ['Pontaria', { hit: 5, ranged: 0.02 }],
@@ -148,6 +153,7 @@ const THEMES: Theme[] = [
   },
   {
     region: 'dourado',
+    implicit: { agi: 2, sor: 2 },
     smalls: [
       ['Agilidade', { attrs: { agi: 2, sor: 2 } }], ['Esquiva', { flee: 3 }], ['Passo Leve', { speedPct: 0.03 }],
       ['Sorte', { attrs: { sor: 3 } }], ['Versátil', DMG(0.03)], ['Adaptação', { attrs: ALL(1) }], ['Resiliência', { hpPct: 0.03 }],
@@ -193,8 +199,16 @@ const U = 62;
 const nodes: PNode[] = [];
 const links: PLink[] = [];
 const link = (a: string, b: string) => links.push({ a, b });
-const add = (id: string, region: RegionId, kind: NodeKind, [name, fx]: N, x: number, y: number, prefix = '') =>
-  nodes.push({ id, name, kind, fx, desc: prefix + describeFx(fx), x, y, region });
+/** Soma os atributos implícitos da região ao efeito do nó */
+const withImplicit = (fx: PassiveFx, imp: Theme['implicit']): PassiveFx => {
+  const attrs = { ...(fx.attrs ?? {}) };
+  for (const [k, v] of Object.entries(imp) as [keyof typeof attrs, number][]) attrs[k] = (attrs[k] ?? 0) + v;
+  return { ...fx, attrs };
+};
+const add = (id: string, region: RegionId, kind: NodeKind, [name, fx]: N, x: number, y: number, prefix = '', imp: Theme['implicit'] = {}) => {
+  const full = withImplicit(fx, imp);
+  nodes.push({ id, name, kind, fx: full, desc: prefix + describeFx(full), x, y, region });
+};
 
 nodes.push({ id: 'origem', name: 'Aprendiz', kind: 'origem', desc: 'Ponto de partida de todos. Siga para qualquer região: Kina, Arqueiro, Mago ou o ramo Híbrido.', fx: {}, x: 0, y: 0, region: 'dourado' });
 
@@ -206,26 +220,26 @@ for (const th of THEMES) {
   for (const [key, k, lx, ly] of SLOTS) {
     const { x, y } = pos(lx, ly);
     const id = `${th.region}-${key}`;
-    if (k === 'n') add(id, th.region, 'notavel', th.notables[NOTABLE_ORDER.indexOf(key)], x, y);
-    else if (k === 'k') add(id, th.region, 'chave', th.keys[key === 'K1' ? 0 : 1], x, y, 'CHAVE: ');
-    else add(id, th.region, 'pequeno', th.smalls[si++ % th.smalls.length], x, y);
+    if (k === 'n') add(id, th.region, 'notavel', th.notables[NOTABLE_ORDER.indexOf(key)], x, y, '', th.implicit);
+    else if (k === 'k') add(id, th.region, 'chave', th.keys[key === 'K1' ? 0 : 1], x, y, 'CHAVE: ', th.implicit);
+    else add(id, th.region, 'pequeno', th.smalls[si++ % th.smalls.length], x, y, '', th.implicit);
   }
   for (const [a, b] of SLOT_LINKS) link(`${th.region}-${a}`, `${th.region}-${b}`);
   link('origem', `${th.region}-t1`);
 }
 
 // pontes híbridas: do lado B (+y) de uma região até o lado A (-y) da vizinha no sentido horário
-const BRIDGES: [RegionId, RegionId, string, N[], N][] = [
+const BRIDGES: [RegionId, RegionId, string, N[], N, Theme['implicit']][] = [
   ['kina', 'mago', 'lamina', [['Lâmina Rúnica', { attrs: { for: 2, int: 2 } }], ['Golpe Arcano', { melee: 0.04, magic: 0.04 }]],
-    ['Lâmina Arcana', { melee: 0.12, magic: 0.12, attrs: { for: 3, int: 3 } }]],
+    ['Lâmina Arcana', { melee: 0.12, magic: 0.12, attrs: { for: 3, int: 3 } }], { for: 2, int: 2 }],
   ['mago', 'arqueiro', 'flecha', [['Flecha Mística', { attrs: { int: 2, des: 2 } }], ['Olhar Arcano', { magic: 0.04, ranged: 0.04 }]],
-    ['Flecha Arcana', { magic: 0.12, ranged: 0.12, attrs: { int: 3, des: 3 } }]],
+    ['Flecha Arcana', { magic: 0.12, ranged: 0.12, attrs: { int: 3, des: 3 } }], { int: 2, des: 2 }],
   ['arqueiro', 'dourado', 'batedor', [['Passos do Batedor', { attrs: { agi: 2, sor: 2 } }], ['Olhos Rápidos', { flee: 4, ranged: 0.03 }]],
-    ['Batedor Evasivo', { flee: 10, ranged: 0.1, speedPct: 0.05 }]],
+    ['Batedor Evasivo', { flee: 10, ranged: 0.1, speedPct: 0.05 }], { agi: 2, sor: 2 }],
   ['dourado', 'kina', 'duelista', [['Guerreiro Ágil', { attrs: { for: 2, agi: 2 } }], ['Esgrima', { melee: 0.04, flee: 3 }]],
-    ['Investida Veloz', { melee: 0.1, speedPct: 0.08, flee: 6 }]],
+    ['Investida Veloz', { melee: 0.1, speedPct: 0.08, flee: 6 }], { for: 2, agi: 2 }],
 ];
-for (const [ra, rb, key, smalls, notable] of BRIDGES) {
+for (const [ra, rb, key, smalls, notable, imp] of BRIDGES) {
   const A = nodes.find((n) => n.id === `${ra}-bN`)!;
   const B = nodes.find((n) => n.id === `${rb}-aN`)!;
   let a0 = Math.atan2(A.y, A.x);
@@ -242,8 +256,8 @@ for (const [ra, rb, key, smalls, notable] of BRIDGES) {
     const r = r0 + (r1 - r0) * t + Math.sin(Math.PI * t) * 1.3 * U;
     const id = `ponte-${key}-${i}`;
     const mid = i === Math.ceil(count / 2);
-    if (mid) add(id, 'ponte', 'notavel', notable, Math.cos(ang) * r, Math.sin(ang) * r);
-    else add(id, 'ponte', 'pequeno', smalls[(i - 1) % smalls.length], Math.cos(ang) * r, Math.sin(ang) * r);
+    if (mid) add(id, 'ponte', 'notavel', notable, Math.cos(ang) * r, Math.sin(ang) * r, '', imp);
+    else add(id, 'ponte', 'pequeno', smalls[(i - 1) % smalls.length], Math.cos(ang) * r, Math.sin(ang) * r, '', imp);
     link(prev, id);
     prev = id;
   }

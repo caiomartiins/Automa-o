@@ -146,8 +146,6 @@ export class LevelUpScene extends Phaser.Scene {
 
     // carta de nível usada; depois: mais cartas, escolha de classe, loja ou volta ao jogo
     if (opt.id.startsWith('tec-')) game.pendingTechnique = false;
-    else if (this.data_.cardKind === 'skill') game.pendingSkillCards = Math.max(0, game.pendingSkillCards - 1);
-    else if (this.data_.cardKind === 'attr') game.pendingCards = Math.max(0, game.pendingCards - 1);
     this.scene.stop();
     game.nextScreen();
   }

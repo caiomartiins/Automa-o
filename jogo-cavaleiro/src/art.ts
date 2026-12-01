@@ -1302,6 +1302,38 @@ function drawItems(scene: Phaser.Scene) {
     c.fillRect(4, 15, 6, 1);
   });
 
+  // gema de habilidade: cristal lapidado ciano com brilho
+  single(scene, 'item-gema', 16, 20, (c) => {
+    groundShadow(c, 8, 18.5, 5.5, 1.4, 0.3);
+    c.save();
+    c.shadowColor = '#5af0ff';
+    c.shadowBlur = 6;
+    paint(c, () => {
+      c.moveTo(8, 1);
+      c.lineTo(14, 7);
+      c.lineTo(8, 17);
+      c.lineTo(2, 7);
+      c.closePath();
+    }, vgrad(c, 1, 17, '#d8fbff', '#1a8ab0'), 1, '#0a3a5a');
+    c.restore();
+    c.fillStyle = 'rgba(255,255,255,0.75)';
+    c.beginPath();
+    c.moveTo(8, 2.5);
+    c.lineTo(11, 7);
+    c.lineTo(8, 8.5);
+    c.lineTo(5, 7);
+    c.closePath();
+    c.fill();
+    c.strokeStyle = 'rgba(10,58,90,0.6)';
+    c.lineWidth = 0.6;
+    c.beginPath();
+    c.moveTo(2, 7);
+    c.lineTo(14, 7);
+    c.moveTo(8, 8.5);
+    c.lineTo(8, 17);
+    c.stroke();
+  });
+
   single(scene, 'item-ovo', 14, 18, (c) => {
     groundShadow(c, 7, 16.5, 5.5, 1.4, 0.3);
     paint(c, ell(c, 7, 9, 5.5, 7), vgrad(c, 2, 16, '#fffaf0', '#e0d0b0'), 1, '#6a5a40');

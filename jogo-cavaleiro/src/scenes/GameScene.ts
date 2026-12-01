@@ -83,6 +83,11 @@ for (const item of EQUIPMENT) {
 /** Experiência para o próximo nível de classe */
 export const jobForLevel = (j: number) => 10 + j * 8;
 export const MAX_JOB = 50;
+/** Nível de classe (somando as classes) em que as gemas chegam ao nível máximo */
+const GEM_FULL_JOB = 40;
+/** Abates para a 1ª gema cair (cresce 20% a cada gema) */
+const GEM_KILLS_BASE = 45;
+const GEM_MAXED_ZENY = 200;
 
 export class GameScene extends Phaser.Scene implements RpgHost {
   player!: Phaser.GameObjects.Sprite;
@@ -110,12 +115,18 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   attrs: Attrs = { for: 1, agi: 1, vit: 1, int: 1, des: 1, sor: 1 };
   /** Pontos de atributo ainda não distribuídos */
   attrPoints = 0;
-  /** Cartas de nível esperando escolha (uma por nível ganho) */
-  pendingCards = 0;
-  /** Cartas de habilidade esperando (uma por nível de classe) */
-  pendingSkillCards = 0;
-  /** Escolha da 1ª técnica do Espadachim esperando */
+  /** Escolha de gema esperando (1ª técnica do Espadachim e gema da Ascensão) */
   pendingTechnique = false;
+  /** Gemas fora dos slots, níveis extras de gemas repetidas, contadores de queda */
+  gemBag: TreeId[] = [];
+  gemBonus: Partial<Record<TreeId, number>> = {};
+  gemsFound = 0;
+  gemsBought = 0;
+  gemMeter = 0;
+  /** Gemas que foram para a bolsa e ainda não foram vistas (aviso no HUD) */
+  gemNew = 0;
+  /** Níveis de classe das classes anteriores (as gemas continuam subindo) */
+  jobCarry = 0;
   /** Bônus de atributo vindos de equipamento e cartas (não custam pontos) */
   bonusAttrs: Attrs = { for: 0, agi: 0, vit: 0, int: 0, des: 0, sor: 0 };
   /** Soma dos efeitos do equipamento usado nesta partida */
@@ -408,11 +419,16 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     this.decorPool = [];
     this.mods = emptyMods();
     this.attrs = { for: 1, agi: 1, vit: 1, int: 1, des: 1, sor: 1 };
-    // sem pontos para distribuir: atributos vêm das cartas ao upar
+    // sem pontos para distribuir: atributos vêm da árvore de progressão
     this.attrPoints = 0;
-    this.pendingCards = 0;
-    this.pendingSkillCards = 0;
     this.passivePoints = 0;
+    this.gemBag = [];
+    this.gemBonus = {};
+    this.gemsFound = 0;
+    this.gemsBought = 0;
+    this.gemMeter = 0;
+    this.gemNew = 0;
+    this.jobCarry = 0;
     this.allocated = new Set(['origem']);
     this.ascPoints = 0;
     this.ascAlloc = new Set();
@@ -1440,6 +1456,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       }
       this.dropPickup('zeny', 25 + Math.floor(Math.random() * 30), x, y + 20);
       if (Math.random() < 0.35) this.dropPickup('carta', 0, x + 24, y, def.id);
+      if (this.usesTree()) this.dropPickup('gema', 0, x - 24, y);
       this.rollRare(def.id, x, y);
       this.gainJob(15);
       this.events.emit('toast', `${def.name} derrotada!`.replace('Carniçal derrotada', 'Carniçal derrotado'), '#9aff8a');
@@ -1465,6 +1482,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       this.dropPickup('zeny', 60 + Math.floor(Math.random() * 60), x - 30, y + 10);
       if (cardOf(def.id)) this.dropPickup('carta', 0, x + 30, y + 10, def.id);
       if (def.id === 'bafome') this.dropPickup('pena', 1, x, y + 36);
+      if (this.usesTree()) for (const dx of [-36, 36]) this.dropPickup('gema', 0, x + dx, y - 20);
       this.rollRare(def.id, x, y);
       this.gainJob(50);
       this.events.emit('announce', `${def.name} foi derrotado!`);
@@ -1478,6 +1496,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       return;
     }
     this.gainJob(def.elite ? 5 : 1);
+    this.gemTick(!!def.elite, x, y);
     this.riftProgress();
     if (this.mods.killHeal && Math.random() < 0.35) this.hp = Math.min(this.stats.maxHp, this.hp + this.mods.killHeal);
     this.dropPickup('xp', def.xp, x, y);
@@ -1551,6 +1570,10 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     }
     p.place(kind, value, x, y, extra);
     // equipamento raro no chão: coluna de luz na cor da raridade
+    if (kind === 'gema') {
+      this.fx.beam(x, y, 0x5af0ff, 2500);
+      p.magnetized = true;
+    }
     if (kind === 'equip') {
       const it = equipById(extra);
       const color = it?.glow ?? (it?.drop ? 0xb07aff : it?.epic ? 0x5ab0ff : it?.legend ? 0xffc84a : 0xffffff);
@@ -1592,6 +1615,12 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       case 'carta': this.collectCard(extra); break;
       case 'ovo': this.equipPet(extra, true); break;
       case 'equip': this.collectEquip(extra); break;
+      case 'gema': {
+        const id = (extra as TreeId) || this.rollGem();
+        if (id) this.gainGem(id);
+        else this.zenyRun += GEM_MAXED_ZENY;
+        break;
+      }
     }
   }
 
@@ -1802,17 +1831,15 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     while (this.jobXp >= jobForLevel(this.jobLevel) && this.jobLevel < MAX_JOB) {
       this.jobXp -= jobForLevel(this.jobLevel);
       this.jobLevel++;
-      if (this.usesTree()) {
-        // cada nível de classe dá uma carta de habilidade
-        this.pendingSkillCards++;
-        jobUp = true;
-      } else if (this.jobLevel % 2 === 0) this.levelUpSkill();
-      else if (this.jobLevel % 5 === 0) this.events.emit('toast', `Nível de classe ${this.jobLevel}! (+${(this.jobLevel - 1) * 2}% de dano)`, '#9fc3ff');
+      jobUp = true;
     }
     if (jobUp) {
-      this.fx.ring(this.player.x, this.player.y, 24, 4, 450, 0xffd27a, 0.5);
-      this.events.emit('toast', `Nível de classe ${this.jobLevel}! Nova habilidade para escolher`, '#ffd27a');
-      this.openLevelScreens();
+      // as gemas encaixadas sobem sozinhas com o nível de classe
+      this.syncGems();
+      if (this.jobLevel % 5 === 0) {
+        this.fx.ring(this.player.x, this.player.y, 24, 4, 450, 0xffd27a, 0.5);
+        this.events.emit('toast', `Nível de classe ${this.jobLevel}! Gemas mais fortes (+${(this.jobLevel - 1) * 2}% de dano)`, '#ffd27a');
+      }
     }
   }
 
@@ -1989,21 +2016,167 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     return refund;
   }
 
+  // ---------------------------------------------------------------- gemas: 4 de ATAQUE + 4 de DEFESA
+
+  /** Nível de classe somado de todas as classes (as gemas sobem com ele) */
+  jobTotal() {
+    return this.jobCarry + this.jobLevel;
+  }
+
+  gemSocketed(id: TreeId) {
+    return this.nodeLevel(id) > 0;
+  }
+
+  gemOwned(id: TreeId) {
+    return this.gemSocketed(id) || this.gemBag.includes(id);
+  }
+
+  /** A gema funciona na classe atual? (a 1ª classe continua valendo; o Aprendiz usa o Golpe de Espada) */
+  canUseGem(id: TreeId) {
+    return this.canUseTab(treeNode(id).cls) || (id === 'espada' && this.classId === 'aprendiz');
+  }
+
+  /** Nível que a gema tem agora: cresce com o nível de classe, +1 por gema repetida */
+  gemTarget(id: TreeId) {
+    const max = nodeMax(treeNode(id));
+    const base = 1 + Math.floor(((this.jobTotal() - 1) * (max - 1)) / GEM_FULL_JOB);
+    return Math.min(max, base + (this.gemBonus[id] ?? 0));
+  }
+
+  /** Sobe as gemas encaixadas até o nível que elas devem ter */
+  syncGems() {
+    for (const n of TREE) {
+      let cur = this.nodeLevel(n.id);
+      if (cur <= 0) continue;
+      const target = this.gemTarget(n.id);
+      while (cur < target) {
+        if (n.passive) this.addPassive(n.id as PassiveId);
+        else this.addSkill(n.id as SkillId);
+        cur++;
+      }
+    }
+  }
+
+  /** Por que a gema não pode ser encaixada agora (ou null se pode) */
+  socketBlock(id: TreeId): string | null {
+    const n = treeNode(id);
+    if (this.gemSocketed(id)) return 'Já encaixada';
+    if (!this.canUseGem(id)) return `Só funciona para ${CLASSES[n.cls].name}`;
+    const c = this.slotCount((x) => this.nodeLevel(x));
+    if (n.passive ? c.passive >= MAX_PASSIVE : c.active >= MAX_ACTIVE) return n.passive ? 'Slots de DEFESA cheios' : 'Slots de ATAQUE cheios';
+    return null;
+  }
+
+  socketGem(id: TreeId) {
+    if (this.socketBlock(id)) return false;
+    this.gemBag = this.gemBag.filter((x) => x !== id);
+    if (treeNode(id).passive) this.addPassive(id as PassiveId);
+    else this.addSkill(id as SkillId);
+    this.syncGems();
+    return true;
+  }
+
+  /** Tira a gema do slot e guarda na bolsa */
+  unsocketGem(id: TreeId) {
+    if (!this.gemSocketed(id)) return false;
+    if (treeNode(id).passive) {
+      const pid = id as PassiveId;
+      for (let i = this.passiveLv[pid] ?? 0; i > 0; i--) this.passiveFx(pid, -1);
+      delete this.passiveLv[pid];
+    } else {
+      this.skills.get(id as SkillId)!.destroy();
+      this.skills.delete(id as SkillId);
+    }
+    if (!this.gemBag.includes(id)) this.gemBag.push(id);
+    return true;
+  }
+
+  /** Troca a gema de um slot pela da bolsa (mesmo tipo) */
+  swapGem(out: TreeId, into: TreeId) {
+    if (!!treeNode(out).passive !== !!treeNode(into).passive || !this.gemSocketed(out) || !this.canUseGem(into)) return false;
+    this.unsocketGem(out);
+    return this.socketGem(into);
+  }
+
+  /** Ganhou uma gema: encaixa se houver slot, repetida sobe 1 nível, senão vai para a bolsa */
+  gainGem(id: TreeId) {
+    this.gemsFound++;
+    const n = treeNode(id);
+    const name = nodeName(n);
+    if (this.gemOwned(id)) {
+      if (this.gemTarget(id) >= nodeMax(n)) {
+        this.zenyRun += GEM_MAXED_ZENY;
+        this.events.emit('toast', `Gema ${name} já está no máximo: +${GEM_MAXED_ZENY} zeny`, '#ffd27a');
+        return;
+      }
+      this.gemBonus[id] = (this.gemBonus[id] ?? 0) + 1;
+      this.syncGems();
+      this.events.emit('toast', `◆ Gema repetida: ${name} sobe para o Nv ${this.gemTarget(id)}!`, '#5af0ff');
+      return;
+    }
+    if (this.socketGem(id)) {
+      this.events.emit('toast', `◆ Nova gema de ${n.passive ? 'DEFESA' : 'ATAQUE'}: ${name}!`, '#5af0ff');
+      return;
+    }
+    this.gemBag.push(id);
+    this.gemNew++;
+    this.events.emit('toast', `◆ ${name} foi para a bolsa: troque na tela de Gemas`, '#5af0ff');
+  }
+
+  /** Sorteia uma gema da sua classe (as que você ainda não tem aparecem mais) */
+  rollGem(): TreeId | null {
+    const pool = TREE.filter((n) => this.canUseTab(n.cls)).map((n) => {
+      const owned = this.gemOwned(n.id);
+      const w = !owned ? 2 : this.gemTarget(n.id) >= nodeMax(n) ? 0 : 0.6;
+      return { v: n.id, w: w * (n.cls === this.classId ? 1.3 : 1) };
+    });
+    return this.pickWeighted(pool, 1)[0] ?? null;
+  }
+
+  /** Gemas que dá para comprar agora (da sua classe; repetidas sobem de nível) */
+  gemShop() {
+    return TREE.filter((n) => this.canUseTab(n.cls) && this.gemTarget(n.id) < nodeMax(n)).map((n) => n.id);
+  }
+
+  gemPrice(id: TreeId) {
+    return Math.round((this.gemOwned(id) ? 700 : 450) * (1 + this.gemsBought * 0.3));
+  }
+
+  /** Compra uma gema com o zeny (o da partida é guardado antes) */
+  buyGem(id: TreeId): string | null {
+    if (!this.gemShop().includes(id)) return 'Indisponível';
+    this.bankZeny();
+    const save = loadSave();
+    const price = this.gemPrice(id);
+    if (save.zeny < price) return `Precisa de ${price} zeny`;
+    save.zeny -= price;
+    writeSave(save);
+    this.gemsBought++;
+    this.gainGem(id);
+    this.gemNew = 0;
+    return null;
+  }
+
+  /** Quantos abates para a próxima gema cair (cresce a cada gema) */
+  gemNeed() {
+    return Math.round(GEM_KILLS_BASE * (1 + this.gemsFound * 0.2));
+  }
+
+  /** Conta o abate; ao encher, cai uma gema */
+  private gemTick(elite: boolean, x: number, y: number) {
+    if (!this.usesTree()) return;
+    this.gemMeter += elite ? 12 : 1;
+    if (elite && Math.random() < 0.2) this.dropPickup('gema', 0, x - 12, y);
+    if (this.gemMeter < this.gemNeed()) return;
+    this.gemMeter = 0;
+    this.dropPickup('gema', 0, x, y);
+  }
+
   /** Lembrança Arcana: ao arremessar livros, chance de lançar uma magia de Mago de graça */
   onBookCast() {
     if (!this.recall || Math.random() >= this.recall) return;
     const known = (['fogo', 'gelo', 'relampago'] as SkillId[]).map((id) => this.skills.get(id)).filter((sk) => !!sk);
     if (known.length) Phaser.Utils.Array.GetRandom(known).trigger();
-  }
-
-  /** A cada 2 níveis de classe, a habilidade de menor nível sobe (a mais nova desempata) */
-  private levelUpSkill() {
-    const list = [...this.skills.values()].filter((sk) => sk.level < SKILLS[sk.id].maxLevel);
-    if (!list.length) return;
-    const minLv = Math.min(...list.map((sk) => sk.level));
-    const pick = list.filter((sk) => sk.level === minLv).pop()!;
-    pick.levelUp();
-    this.events.emit('toast', `${SKILLS[pick.id].name} subiu para o Nv ${pick.level}!`, '#9aff8a');
   }
 
   // ---------------------------------------------------------------- mascote
@@ -2095,7 +2268,6 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       this.level++;
       this.hp += this.stats.maxHp - hpBefore;
       this.xpNext = xpForLevel(this.level);
-      this.pendingCards++;
       gained++;
       this.passivePoints += passivePointsAt(this.level);
       this.ascPoints += ascPointsAt(this.level);
@@ -2125,7 +2297,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
    */
   openLevelScreens() {
     if (this.choosing) return;
-    if (!this.classChoice() && !this.pendingTechnique && !this.pendingCards && !this.pendingSkillCards && !this.pendingShop) return;
+    if (!this.classChoice() && !this.pendingTechnique && !this.pendingShop) return;
     this.choosing = true;
     this.scene.pause();
     this.nextScreen();
@@ -2135,23 +2307,23 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   nextScreen() {
     const choice = this.classChoice();
     if (choice) this.scene.launch('LevelUp', choice);
-    else if (this.pendingTechnique) this.scene.launch('LevelUp', this.techniqueChoice());
-    else if (this.pendingSkillCards > 0) this.scene.launch('LevelUp', this.skillCardChoice());
-    else if (this.pendingCards > 0) this.scene.launch('LevelUp', this.cardChoice());
+    else if (this.pendingTechnique) {
+      const t = this.techniqueChoice();
+      if (t.options.length) this.scene.launch('LevelUp', t);
+      else {
+        this.pendingTechnique = false;
+        this.nextScreen();
+      }
+    }
     else this.afterScreens();
   }
 
-  /** Pontos esperando no HUD: árvore de passivas e Ascensão */
+  /** Pontos esperando no HUD: árvore de passivas, Ascensão e gemas novas na bolsa */
   pendingPoints() {
-    return { attr: this.passivePoints, skill: this.ascNodes().length ? this.ascPoints : 0 };
+    return { attr: this.passivePoints, skill: this.ascNodes().length ? this.ascPoints : 0, gems: this.gemNew };
   }
 
-  // ---------------------------------------------------------------- cartas ao upar
-
-  /** Quanto uma carta de atributo dá (cresce com o nível) */
-  attrCardValue() {
-    return this.level < 15 ? 3 : this.level < 30 ? 4 : 5;
-  }
+  // ---------------------------------------------------------------- atributos
 
   /** Sobe o atributo base (cartas e início da partida), até 99 */
   raiseAttr(a: Attr, n: number) {
@@ -2162,35 +2334,6 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       this.attrEffects(a, k);
     });
     this.commitAttrs();
-  }
-
-  /** Peso de cada atributo nas cartas, pela classe (os principais aparecem mais) */
-  private attrWeights(): Record<Attr, number> {
-    const w: Record<Attr, number> = { for: 1, agi: 1, vit: 1, int: 1, des: 1, sor: 1 };
-    const line = this.line;
-    if (this.classId === 'paladino') Object.assign(w, { vit: 5, for: 2, int: 0.3, des: 0.6 });
-    else if (line === 'espadachim') Object.assign(w, { for: 4, vit: 3, agi: 2, int: 0.3, des: 0.8 });
-    else if (line === 'mago') Object.assign(w, { int: 5, des: 2, vit: 1.2, for: 0.3, agi: 0.6 });
-    else if (line === 'arqueiro') Object.assign(w, { des: 5, agi: 3, sor: 1.5, for: 0.5, int: 0.3 });
-    for (const a of ATTR_IDS) if (this.attrs[a] >= 99) w[a] = 0;
-    return w;
-  }
-
-  /** Habilidades e passivas que podem aparecer nas cartas agora */
-  private skillCards(): { id: TreeId; w: number }[] {
-    if (!this.usesTree()) return [];
-    const lv = (x: TreeId) => this.nodeLevel(x);
-    const slots = this.slotCount(lv);
-    const out: { id: TreeId; w: number }[] = [];
-    for (const n of TREE) {
-      if (!this.canUseTab(n.cls)) continue;
-      const cur = lv(n.id);
-      if (cur >= nodeMax(n)) continue;
-      if (cur === 0 && (n.passive ? slots.passive >= MAX_PASSIVE : slots.active >= MAX_ACTIVE)) continue;
-      // subir o que já tem aparece mais; da 2ª classe também
-      out.push({ id: n.id, w: (cur > 0 ? 2.2 : 1) * (n.cls === this.classId ? 1.3 : 1) });
-    }
-    return out;
   }
 
   /** Sorteio com pesos, sem repetir */
@@ -2207,7 +2350,6 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     return out;
   }
 
-  /** Cartas do nível: até 3 habilidades/passivas + atributos (4 cartas) */
   // ---------------------------------------------------------------- árvore de passivas e Ascensão
 
   /** Pontos da árvore de passivas (nível base) e nós escolhidos */
@@ -2280,81 +2422,14 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     const def = CLASSES[target];
     for (const [k, v] of Object.entries(def.statBonus) as [keyof Stats, number][]) this.stats[k] += v;
     this.classId = target;
+    // gemas da Ascensão antiga não funcionam mais: voltam para a bolsa
+    for (const n of TREE) if (this.gemSocketed(n.id) && !this.canUseGem(n.id)) this.unsocketGem(n.id);
     if (this.hp > this.stats.maxHp) this.hp = this.stats.maxHp;
     this.player.setTexture(def.texture, 'idle0').setScale(heroScale(def.texture));
     this.player.play(`${def.texture}-idle`);
     this.burst(this.player.x, this.player.y, 30);
     this.events.emit('toast', `Ascensão trocada: agora você é ${def.name}!`, '#ffd27a');
     return null;
-  }
-
-  /** Carta de uma habilidade/passiva (nova ou próximo nível) */
-  private skillCard(id: TreeId): Upgrade {
-    const n = treeNode(id);
-    const cur = this.nodeLevel(id);
-    const max = nodeMax(n);
-    const desc = n.passive
-      ? `${cur === 0 ? n.passive.desc + '\n' : ''}Nv ${cur + 1}: ${n.passive.per(cur + 1)}`
-      : SKILLS[id as SkillId].levelDesc[cur];
-    return {
-      id: `hab-${id}`,
-      title: `${cur === 0 ? 'NOVA: ' : 'SUBIR: '}${nodeName(n)}  ${cur === 0 ? (n.passive ? '(passiva)' : '(ativa)') : `Nv ${cur} → ${cur + 1}/${max}`}`,
-      desc, color: nodeColor(n),
-      apply: (g: GameScene) => g.learnCard(id),
-    };
-  }
-
-  /** Cartas de atributo (sobe ao ganhar nível BASE) */
-  private attrCards(n: number): Upgrade[] {
-    const v = this.attrCardValue();
-    return this.pickWeighted(ATTR_IDS.map((a) => ({ v: a, w: this.attrWeights()[a] })), n).map((a) => ({
-      id: `attr-${a}`, title: `+${v} ${ATTRS[a].short}  (${ATTRS[a].name}: ${this.attrs[a]} → ${Math.min(99, this.attrs[a] + v)})`,
-      desc: ATTRS[a].desc, color: ATTRS[a].color,
-      apply: (g: GameScene) => g.raiseAttr(a, v),
-    }));
-  }
-
-  /** Nível BASE: 4 cartas de atributo */
-  cardChoice(): LevelUpData {
-    const more = this.pendingCards > 1 ? `   •   mais ${this.pendingCards - 1} escolha(s)` : '';
-    return {
-      level: this.level, promotion: null, options: this.attrCards(4), cardKind: 'attr',
-      choiceTitle: `NÍVEL ${this.level}!  Escolha um atributo`,
-      choiceSubtitle: `Nível base sobe atributos; nível de classe sobe habilidades${more}`,
-    };
-  }
-
-  /**
-   * Nível de CLASSE (job): 4 cartas de habilidade. Pelo menos 2 sobem habilidades que você
-   * já escolheu (quando houver); o resto são habilidades novas, se ainda houver vaga.
-   */
-  skillCardChoice(): LevelUpData {
-    const all = this.skillCards();
-    const owned = all.filter((c) => this.nodeLevel(c.id) > 0).map((c) => ({ v: c.id, w: c.w }));
-    const fresh = all.filter((c) => this.nodeLevel(c.id) === 0).map((c) => ({ v: c.id, w: c.w }));
-    let picks = this.pickWeighted(owned, 2);
-    picks = picks.concat(this.pickWeighted(fresh, 4 - picks.length));
-    if (picks.length < 4) picks = picks.concat(this.pickWeighted(owned.filter((o) => !picks.includes(o.v)), 4 - picks.length));
-    const slots = this.slotCount((x) => this.nodeLevel(x));
-    const more = this.pendingSkillCards > 1 ? `   •   mais ${this.pendingSkillCards - 1} escolha(s)` : '';
-    // tudo no nível máximo: vira carta de atributo
-    const options = picks.length ? picks.map((id) => this.skillCard(id)) : this.attrCards(4);
-    return {
-      level: this.level, promotion: null, options, cardKind: 'skill',
-      choiceTitle: `NÍVEL DE CLASSE ${this.jobLevel}!  Escolha uma habilidade`,
-      choiceSubtitle: picks.length
-        ? `Ativas ${slots.active}/${MAX_ACTIVE}   Passivas ${slots.passive}/${MAX_PASSIVE}${more}`
-        : `Todas as habilidades estão no máximo: escolha um atributo${more}`,
-    };
-  }
-
-  /** Aprende ou sobe 1 nível de uma habilidade/passiva escolhida na carta (sem requisitos) */
-  learnCard(id: TreeId) {
-    const n = treeNode(id);
-    if (this.nodeLevel(id) >= nodeMax(n)) return;
-    this.paidLv[id] = (this.paidLv[id] ?? 0) + 1;
-    if (n.passive) this.addPassive(id as PassiveId);
-    else this.addSkill(id as SkillId);
   }
 
   /**
@@ -2409,24 +2484,25 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   chooseProfession(id: ClassId) {
     this.line = lineOf(id);
     this.promote(id);
-    // Espadachim: em vez de ganhar o Escudo de graça, escolhe a 1ª técnica (escolha de build)
-    if (id === 'espadachim') this.pendingTechnique = true;
+    // Espadachim (1ª técnica) e toda Ascensão: escolhe uma gema de ATAQUE da classe nova
+    if (id === 'espadachim' || TREE_PARENT[id]) this.pendingTechnique = true;
   }
 
-  /** Escolha da 1ª técnica do Espadachim: as ativas da classe ainda não aprendidas */
+  /** Escolha de gema: as ativas da classe nova que você ainda não tem */
   techniqueChoice(): LevelUpData {
-    const ids = TREE.filter((n) => n.cls === this.classId && !n.passive && this.nodeLevel(n.id) === 0).map((n) => n.id);
+    const ids = TREE.filter((n) => n.cls === this.classId && !n.passive && !this.gemOwned(n.id)).map((n) => n.id);
     const options: Upgrade[] = ids.map((id) => {
       const n = treeNode(id);
       return {
         id: `tec-${id}`, title: nodeName(n), desc: SKILLS[id as SkillId].levelDesc[0], color: nodeColor(n),
-        apply: (g: GameScene) => g.learnCard(id),
+        apply: (g: GameScene) => g.gainGem(id),
       };
     });
+    const first = !TREE_PARENT[this.classId];
     return {
       level: this.level, promotion: null, options,
-      choiceTitle: 'ESCOLHA SUA TÉCNICA',
-      choiceSubtitle: 'O Espadachim começa com uma técnica à sua escolha (as outras aparecem nas cartas)',
+      choiceTitle: first ? 'ESCOLHA SUA 1ª GEMA' : `GEMA DE ${CLASSES[this.classId].name.toUpperCase()}`,
+      choiceSubtitle: 'Gema de ATAQUE de presente; as outras caem dos monstros e chefes ou são compradas (tela de Gemas)',
     };
   }
 
@@ -2441,6 +2517,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   private promote(id: ClassId) {
     const def = CLASSES[id];
     this.classId = id;
+    this.jobCarry += this.jobLevel - 1;
     this.jobLevel = 1;
     this.jobXp = 0;
     for (const [k, v] of Object.entries(def.statBonus) as [keyof Stats, number][]) this.stats[k] += v;
@@ -2455,7 +2532,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     if (TREE_PARENT[id]) {
       // 2ª classe: a árvore nova é liberada; as habilidades vêm dos pontos (sem habilidade grátis)
       // 1 ponto na hora, para já poder aprender algo da árvore nova
-      this.events.emit('toast', `Ascensão: ${def.name}! Habilidades novas nas cartas e +2 pontos de Ascensão (botão do HUD)`, '#ffd27a');
+      this.events.emit('toast', `Ascensão: ${def.name}! Gemas novas e +2 pontos de Ascensão (botão do HUD)`, '#ffd27a');
     } else if (def.grantsSkill) {
       // 1ª classe: o Golpe de Espada do Aprendiz só continua para o Espadachim
       if (lineOf(id) !== 'espadachim' && this.skills.has('espada')) {
@@ -2463,6 +2540,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
         this.skills.delete('espada');
       }
       this.addSkill(def.grantsSkill);
+      this.syncGems();
     }
     this.cameras.main.flash(500, 255, 230, 150);
 

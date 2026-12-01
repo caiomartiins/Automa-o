@@ -105,6 +105,7 @@ export class StatusScene extends Phaser.Scene {
     } else if (!start) {
       // árvore de passivas e Ascensão (pontos esperando aparecem no botão)
       buttons.push({ label: g.passivePoints ? `Árvore (${g.passivePoints})` : 'Árvore', fn: () => this.openScene('Passives'), primary: g.passivePoints > 0 });
+      buttons.push({ label: g.gemNew ? `Gemas (${g.gemNew})` : 'Gemas', fn: () => this.openScene('Gems'), primary: g.gemNew > 0 });
       if (g.ascNodes().length) buttons.push({ label: g.ascPoints ? `Ascensão (${g.ascPoints})` : 'Ascensão', fn: () => this.openScene('Ascend'), primary: g.ascPoints >= 2 });
     }
     buttons.push({ label, fn: () => this.close(), primary: !pending, enabled: !pending });
@@ -199,7 +200,7 @@ export class StatusScene extends Phaser.Scene {
     bar.fillStyle(WIN.header).fillRect(x + 1, y + 1, w - 2, headH - 2);
     c.add(bar);
     c.add(wtext(this, x + 8, y + headH / 2, '▲  Status', 14 * k, WIN.headerText, true).setOrigin(0, 0.5));
-    c.add(wtext(this, x + w - 8, y + headH / 2, 'Atributos sobem nas cartas ao upar', 12 * k, WIN.label, true).setOrigin(1, 0.5));
+    c.add(wtext(this, x + w - 8, y + headH / 2, 'Atributos sobem pela Árvore', 12 * k, WIN.label, true).setOrigin(1, 0.5));
     const top = y + headH;
     c.add(uiPanel(this, x, top, w, h - headH));
 
@@ -218,7 +219,7 @@ export class StatusScene extends Phaser.Scene {
       c.add(wtext(this, vx, ry, String(g.attrs[a]), 19 * k, pend ? WIN.accent : WIN.text, true).setOrigin(1, 0.5));
       const bonus = g.bonusAttrs[a];
       if (bonus) c.add(wtext(this, vx + 4, ry, `+${bonus}`, 13 * k, WIN.good, true).setOrigin(0, 0.5));
-      // barra do atributo (0 a 99): os pontos agora vêm das cartas ao upar
+      // barra do atributo (0 a 99): os pontos agora vêm da árvore de progressão
       const bx = x + attrW * 0.42;
       const bw = attrW - (bx - x) - 14;
       const bar = this.add.graphics();
@@ -283,7 +284,7 @@ export class StatusScene extends Phaser.Scene {
 
   /** Abre a árvore de habilidades (linha do Mago) */
   /** Abre a árvore de passivas ou a Ascensão (o jogo continua pausado) */
-  openScene(key: 'Passives' | 'Ascend') {
+  openScene(key: 'Passives' | 'Ascend' | 'Gems') {
     this.scene.stop();
     this.scene.launch(key, { reason: 'status', statusReason: this.data_.reason });
   }

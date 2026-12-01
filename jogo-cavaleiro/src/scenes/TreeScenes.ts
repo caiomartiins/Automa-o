@@ -293,9 +293,13 @@ export class PassivesScene extends Phaser.Scene {
 
     // ---- botões
     const by = h - 10 - btnH / 2;
-    const bw = (w - pad * 2 - 10) / 2;
+    const bw = (w - pad * 2 - 20) / 3;
     const hasAsc = g.ascNodes().length > 0;
-    c.add(uiButton(this, pad + bw / 2, by, bw, btnH, hasAsc ? `Ascensão${g.ascPoints ? ` (${g.ascPoints})` : ''}` : 'Ascensão (nível 15)', () => {
+    c.add(uiButton(this, pad + bw / 2, by, bw, btnH, g.gemNew ? `Gemas (${g.gemNew})` : 'Gemas', () => {
+      this.scene.stop();
+      this.scene.launch('Gems', { reason: this.d.reason, statusReason: this.d.statusReason });
+    }, { size: 15 * s, primary: g.gemNew > 0 }).c);
+    c.add(uiButton(this, pad + bw * 1.5 + 10, by, bw, btnH, hasAsc ? `Ascensão${g.ascPoints ? ` (${g.ascPoints})` : ''}` : 'Ascensão (Nv 15)', () => {
       this.scene.stop();
       this.scene.launch('Ascend', { ...this.d, sel: undefined });
     }, { size: 15 * s, enabled: hasAsc, primary: hasAsc && g.ascPoints >= ASC_COST }).c);
