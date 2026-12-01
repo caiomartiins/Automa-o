@@ -43,12 +43,12 @@ Todos os heróis usam sprites recortados das imagens enviadas. A fonte em PNG fi
 
 **Toda habilidade exige uma arma.** Magias (Mago, Bruxo, Professor) só com **cajado**; habilidades do Paladino (Escudo Giratório, Aura, Escudo Bumerangue, Cruz) com **espada ou maça**; Provocar com qualquer arma de corpo a corpo; Armadilha e Falcão com **arco** (além das regras de lança, espadão, espada e arco). Nova arma: **Maça de Ferro** (140 z); o Martelo da Aurora é maça.
 
-**Resistências pelos equipamentos.** Elmos, armaduras, botas, escudos e capas da loja têm 6% a 15% de resistência num elemento; lendários e épicos têm 10% a 15% em todas. Novo afixo raro **Todas as resistências** (3% a 13%, em anéis, amuletos e escudos). **Itens com afixos também caem na campanha** (Atos III e IV: monstros, elites, 50% nos mini-chefes e garantido nos chefes) e vão para a **Bancada**, que agora abre pela home. Referência: equipamento épico + recompensas dos atos deixa ~65% a 75% no Ato IV; para as Fendas (−60%) é preciso trocar por itens com afixos e/ou nós de resistência da árvore.
+**Resistências pelos equipamentos.** Elmos, armaduras, botas, escudos e capas da loja têm 6% a 15% de resistência num elemento; lendários e épicos têm 10% a 15% em todas. Novo afixo raro **Todas as resistências** (3% a 13%, em anéis, amuletos e escudos). **Itens com afixos também caem na campanha** (Atos III e IV: monstros, elites, 50% nos mini-chefes e garantido nos chefes) e vão para a **Bancada**, que agora abre pela home. Referência: equipamento épico + recompensas dos atos deixa ~75% ou mais no Ato IV (−20%); para as Fendas (−60%) é preciso trocar por itens com afixos e/ou nós de resistência da árvore.
 
 **Equipamento visível no personagem.** Chapéu/elmo/coroa aparece na cabeça e a capa nas costas, virando com o herói (`src/gearVisual.ts`). Hoje usa o ícone do item; com as sprites do prompt `sprites/PROMPT-EQUIPAMENTO-VISUAL.md` (imagem do item vestido `ov-<id>` ou folha completa com os quadros do herói) o visual fica definitivo.
 
 **Endgame no estilo PoE 2.**
-- **Penalidade de resistência por etapa:** Ato I 0%, Ato II −10%, Ato III −20%, Ato IV −30% e **Fendas −60%** em Fogo, Água, Vento e Terra (o teto continua 75%). Cada ato concluído dá **+5% em todas as resistências** (até +20%), como as recompensas da campanha.
+- **Penalidade de resistência por etapa:** Ato I 0%, Ato II −5%, Ato III −10%, Ato IV −20% e **Fendas −60%** em Fogo, Água, Vento e Terra (o teto continua 75%). Cada ato concluído dá **+5% em todas as resistências** (até +20%), como as recompensas da campanha.
 - **As Fendas abrem ao concluir o Ato IV** (antes: vencer o Lorde Ossário) e dão 3 fragmentos de tier 1.
 - **Nível da área pelo tier:** T1 = 65 ... T16 = 80. A vida e o dano dos monstros das Fendas seguem o nível da área (não o do personagem), mais a força do tier e dos modificadores.
 - **Dano elemental nas Fendas:** monstros sem elemento resistível batem com o elemento do mapa (Campos = Terra, Deserto = Fogo, Caverna = Água, Ruínas = Vento). Novos modificadores de fragmento: **Penetração Elemental** (penetra 15% das suas resistências) e **Fúria Elemental** (+30% de dano elemental).
@@ -61,7 +61,7 @@ Todos os heróis usam sprites recortados das imagens enviadas. A fonte em PNG fi
 
 **Home = área do personagem.** A tela inicial mostra o personagem escolhido: retrato, nível e barra de XP, classes, atributos, resistências, área e gemas, com atalhos para **Árvore**, **Gemas**, **Ascensão**, **Tabela de XP**, **Personagens** (até 3: criar, escolher, apagar) e **Classes** (informação). Árvore, Gemas e Ascensão também funcionam fora da partida e gravam direto no personagem.
 
-**Campanha.** O modo normal é a campanha: cada mapa é um **ato** (I Campos Verdes, II Deserto Escaldante, III Caverna Sombria, IV Ruínas Esquecidas). Vencer um chefe no ato libera o próximo. Atos avançados têm monstros comuns mais fortes (+45% vida e +18% dano por ato) que dão mais XP (+35% por ato).
+**Campanha.** O modo normal é a campanha: cada mapa é um **ato** (I Campos Verdes, II Deserto Escaldante, III Caverna Sombria, IV Ruínas Esquecidas). Vencer um chefe no ato libera o próximo. Atos avançados têm monstros comuns um pouco mais fortes (+15% vida e +6% dano por ato, além do crescimento pelo nível do personagem) que dão mais XP (+35% por ato).
 
 **Tabela de XP** (`src/data/progression.ts`): cada nível pede mais XP que o anterior (nível 1→2: 4 XP; 20→21: 143; 50→51: 1.252; 98→99: 6.893; total até o 99: ~197 mil). Nível máximo 99.
 

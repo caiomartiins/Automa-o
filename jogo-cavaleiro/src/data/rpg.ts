@@ -289,9 +289,9 @@ export const MAPS: MapDef[] = [
  */
 export const ACTS = MAPS.map((m, i) => ({ map: m.id, act: i + 1, roman: ['I', 'II', 'III', 'IV', 'V'][i] ?? String(i + 1), name: m.name, level: [1, 20, 40, 60][i] ?? 60 + i * 10 }));
 /** Força extra dos monstros comuns por ato (0 no Ato I) */
-export const actScale = (act: number) => ({ hp: 1 + act * 0.45, dmg: 1 + act * 0.18, xp: 1 + act * 0.35 });
-/** Penalidade nas resistências elementais por ato (Ato I 0%, II -10%, III -20%, IV -30%) */
-export const actResPenalty = (act: number) => Math.min(0.3, act * 0.1);
+export const actScale = (act: number) => ({ hp: 1 + act * 0.15, dmg: 1 + act * 0.06, xp: 1 + act * 0.35 });
+/** Penalidade nas resistências elementais por ato (Ato I 0%, II -5%, III -10%, IV -20%); as Fendas têm -60% */
+export const actResPenalty = (act: number) => [0, 0.05, 0.1, 0.2][Math.max(0, Math.min(3, act))];
 /** Cada ato concluído dá +5% em todas as resistências (recompensa da campanha, até +20%) */
 export const ACT_RES_BONUS = 0.05;
 /** O ato (índice) está liberado para quem já venceu os anteriores */
