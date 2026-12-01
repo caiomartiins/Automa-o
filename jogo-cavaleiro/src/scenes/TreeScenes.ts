@@ -95,10 +95,10 @@ export class PassivesScene extends Phaser.Scene {
 
     // fundo: anéis e raios suaves de cada região
     const bg = this.add.graphics();
-    for (const r of [4, 7.5, 11, 14.5]) bg.lineStyle(1, 0x2a3150, 0.5).strokeCircle(0, 0, r * 62 * zoom);
+    for (const r of [4, 7.5, 11, 14.5, 18, 21.5]) bg.lineStyle(1, 0x2a3150, 0.5).strokeCircle(0, 0, r * 62 * zoom);
     for (const reg of REGIONS) {
       const rad = (reg.angle * Math.PI) / 180;
-      bg.fillStyle(reg.color, 0.05).slice(0, 0, 15.5 * 62 * zoom, rad - 0.5, rad + 0.5).fillPath();
+      bg.fillStyle(reg.color, 0.05).slice(0, 0, 22.5 * 62 * zoom, rad - 0.5, rad + 0.5).fillPath();
     }
     graph.add(bg);
 
@@ -185,7 +185,7 @@ export class PassivesScene extends Phaser.Scene {
     // nomes das regiões
     for (const reg of REGIONS) {
       const rad = (reg.angle * Math.PI) / 180;
-      const rr = 15.8 * 62 * zoom;
+      const rr = 23 * 62 * zoom;
       graph.add(wtext(this, Math.cos(rad) * rr, Math.sin(rad) * rr, reg.name, Math.max(14, 30 * zoom) * s, '#' + reg.color.toString(16).padStart(6, '0'), true).setOrigin(0.5).setAlpha(0.9));
     }
 
@@ -204,7 +204,7 @@ export class PassivesScene extends Phaser.Scene {
     };
     const keep = () => ({ ox: graph.x - cx, oy: graph.y - cy });
     const zoomBy = (f: number) => {
-      const nz = Phaser.Math.Clamp(zoom * f, 0.14, 1.6);
+      const nz = Phaser.Math.Clamp(zoom * f, 0.1, 1.6);
       const r = nz / zoom;
       const kk = keep();
       this.redraw({ zoom: nz, ox: kk.ox * r, oy: kk.oy * r });
@@ -235,7 +235,7 @@ export class PassivesScene extends Phaser.Scene {
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       const t = touches();
       if (pinch0 && t.length === 2) {
-        const f = Phaser.Math.Clamp(Phaser.Math.Distance.Between(t[0].x, t[0].y, t[1].x, t[1].y) / pinch0, 0.14 / zoom, 1.6 / zoom);
+        const f = Phaser.Math.Clamp(Phaser.Math.Distance.Between(t[0].x, t[0].y, t[1].x, t[1].y) / pinch0, 0.1 / zoom, 1.6 / zoom);
         graph.setScale(f);
         graph.setPosition(cx + base.ox * f, cy + base.oy * f);
         return;

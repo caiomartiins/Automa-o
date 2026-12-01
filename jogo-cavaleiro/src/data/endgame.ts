@@ -64,7 +64,7 @@ export const SIGILS_NEEDED = 4;
 
 // ------------------------------------------------------------------ modificadores das fendas
 
-export type ModId = 'veloz' | 'robustos' | 'brutais' | 'horda' | 'semregen' | 'furia' | 'maldito' | 'elites' | 'fragil' | 'tempestade';
+export type ModId = 'veloz' | 'robustos' | 'brutais' | 'horda' | 'semregen' | 'furia' | 'maldito' | 'elites' | 'fragil' | 'tempestade' | 'penetracao' | 'elemental';
 
 export interface RiftMod {
   id: ModId;
@@ -85,7 +85,16 @@ export const RIFT_MODS: Record<ModId, RiftMod> = {
   elites: { id: 'elites', name: 'Escolta de Elite', desc: 'Um Cavaleiro Negro a cada 30 s', reward: 0.2 },
   fragil: { id: 'fragil', name: 'Corpo Frágil', desc: 'Você tem 25% menos vida máxima', reward: 0.2 },
   tempestade: { id: 'tempestade', name: 'Tempestade do Vazio', desc: 'Raios caem em volta de você (fuja das marcas)', reward: 0.2 },
+  penetracao: { id: 'penetracao', name: 'Penetração Elemental', desc: 'O dano dos monstros penetra 15% das suas resistências', reward: 0.2 },
+  elemental: { id: 'elemental', name: 'Fúria Elemental', desc: 'Monstros causam +30% de dano elemental', reward: 0.2 },
 };
+
+/** Nível da área de cada tier de fenda (T1 = 65 ... T16 = 80), como os mapas do endgame */
+export const riftAreaLevel = (tier: number) => 64 + Math.max(1, Math.min(16, tier));
+/** Penalidade de resistência nas Fendas (endgame) */
+export const RIFT_RES_PENALTY = 0.6;
+/** Elemento do dano dos monstros em cada mapa das Fendas */
+export const RIFT_ELEM: Record<string, 'fogo' | 'agua' | 'vento' | 'terra'> = { campo: 'terra', deserto: 'fogo', caverna: 'agua', ruinas: 'vento' };
 export const MOD_IDS = Object.keys(RIFT_MODS) as ModId[];
 
 export interface Fragment {

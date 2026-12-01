@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
-import { loadSave, writeSave } from '../save';
+import { activeChar, loadSave, writeSave } from '../save';
 import { ITEM_SLOT_NAME, slotsFor, type Slot } from '../data/equipment';
 import {
   DOMINION, DOMINION_IDS, ORBS, ORB_IDS, REALMS, RIFT_MODS, RIFT_NODES, SIGILS_NEEDED,
   affixItemName, affixText, applyOrb, baseOf, fragmentReward, nodeById, nodeOpen,
   type AffixItem, type Fragment, type OrbId, type RiftNode, type RiftRewards,
 } from '../data/endgame';
+import { CharModel } from '../progress';
 import { atmosphere, dim, glowTitle, isPortrait, onResize, uiButton, uiPanel, uiScale, uiWindow, WIN, wtext } from '../ui';
 
 const BOSS_NAME: Record<string, string> = {
@@ -160,7 +161,37 @@ export class AtlasScene extends Phaser.Scene {
     }
     const canGo = !!chosen || free;
     const label = chosen ? `Abrir Fenda T${tier}` : free ? 'Abrir Fenda (sem fragmento)' : 'Escolha um fragmento';
-    c.add(uiButton(this, x + w / 2, y + h - 10 - 20 * s, Math.min(w - 20, 360 * s), 40 * s, label, () => this.start(node, chosen), { size: 15 * s, primary: canGo, enabled: canGo }).c);
+    c.add(uiButton(this, x + w / 2, y + h - 10 - 20 * s, Math.min(w - 20, 360 * s), 40 * s, label, () => this.ready(node, chosen), { size: 15 * s, primary: canGo, enabled: canGo }).c);
+  }
+
+  /**
+   * "Pronto para as Fendas?": confere os requisitos recomendados (campanha, nível, Ascensão,
+   * resistências com -60%, vida e gemas). Tudo ✓ entra direto; senão avisa (dá para entrar mesmo assim).
+   */
+  private ready(node: RiftNode, chosen: Fragment | null) {
+    const list = new CharModel(activeChar(loadSave())).endgameChecklist();
+    if (list.every((r) => r.ok)) {
+      this.start(node, chosen);
+      return;
+    }
+    const { width, height } = this.scale;
+    const s = uiScale(this);
+    const layer = this.add.container(0, 0).setDepth(1000);
+    layer.add(this.add.rectangle(0, 0, width, height, 0x000000, 0.7).setOrigin(0).setInteractive());
+    const w = Math.min(width - 24, 620 * s);
+    const rowH = 34 * s;
+    const h = 60 * s + list.length * rowH + 70 * s;
+    const win = uiWindow(this, (width - w) / 2, (height - h) / 2, w, h, 'Pronto para as Fendas?', s);
+    layer.add(win.c);
+    list.forEach((r, i) => {
+      const y = win.top + 10 + i * rowH;
+      win.c.add(wtext(this, 14, y + rowH / 2, r.ok ? '✓' : '✖', 16 * s, r.ok ? WIN.good : '#ff6a5a', true).setOrigin(0, 0.5));
+      win.c.add(wtext(this, 14 + 24 * s, y + rowH / 2, r.label, 11.5 * s, r.ok ? WIN.text : '#ffb08a', !r.ok).setOrigin(0, 0.5).setWordWrapWidth(w - 40 - 24 * s));
+    });
+    win.c.add(wtext(this, w / 2, h - 58 * s, 'Nas Fendas as resistências caem 60% e os monstros são do nível da área (T1 = 65 ... T16 = 80).', 10.5 * s, WIN.muted).setOrigin(0.5, 1).setWordWrapWidth(w - 24));
+    const bw = (w - 36) / 2;
+    win.c.add(uiButton(this, 12 + bw / 2, h - 12 - 18 * s, bw, 36 * s, 'Voltar e preparar', () => layer.destroy(), { size: 13 * s }).c);
+    win.c.add(uiButton(this, w - 12 - bw / 2, h - 12 - 18 * s, bw, 36 * s, 'Entrar mesmo assim', () => this.start(node, chosen), { size: 13 * s, primary: true }).c);
   }
 
   /** Abre a fenda: gasta o fragmento e começa a partida */

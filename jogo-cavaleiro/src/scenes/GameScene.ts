@@ -21,13 +21,13 @@ import { SpatialGrid } from '../spatialGrid';
 import { Fx, FX_DEPTH } from '../fx';
 import { Projectiles } from '../projectiles';
 import {
-  ATTRS, ATTR_FX, ATTR_IDS, DROPS, attrCost, matkRange, statusAtk, MAPS, ACTS, actScale, actUnlocked, PETS, REFINE_DMG, STATUS, cardOf, elementMult, emptyMods,
+  ATTRS, ATTR_FX, ATTR_IDS, DROPS, attrCost, matkRange, statusAtk, MAPS, ACTS, ACT_RES_BONUS, actResPenalty, actScale, actUnlocked, PETS, REFINE_DMG, STATUS, cardOf, elementMult, emptyMods,
   type Attr, type Attrs, type Element as Elem, type MapDef, type Mods, type PetDef, type RpgHost, type StatusId,
 } from '../data/rpg';
 import { activeChar, loadSave, writeSave, type CharSave } from '../save';
 import { ASCENDANCY, ASC_COST, ascPointsAt, ascSwapCost, neighbors, passivePointsAt, pnode } from '../data/passivetree';
 import { PASSIVE_NODES } from '../data/passivetree';
-import { RIFT_MODS, grantRewards, rollFragment, rollRewards, type Fragment, type ModId, type RiftNode } from '../data/endgame';
+import { RIFT_ELEM, RIFT_MODS, RIFT_RES_PENALTY, grantRewards, riftAreaLevel, rollFragment, rollRewards, type Fragment, type ModId, type RiftNode } from '../data/endgame';
 import type { ItemKind } from '../data/rpg';
 
 import { MAX_LEVEL, gemLevelFromXp, gemXpReq, xpForLevel } from '../data/progression';
@@ -157,6 +157,8 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   bonusAttrs: Attrs = { for: 0, agi: 0, vit: 0, int: 0, des: 0, sor: 0 };
   /** Soma dos efeitos do equipamento usado nesta partida */
   equipTotals: Required<Omit<EquipStats, 'attrs'>> = { atk: 0, matk: 0, def: 0, hp: 0, speed: 0, crit: 0, flee: 0, aspd: 0, regen: 0, magnet: 0, resFogo: 0, resAgua: 0, resVento: 0, resTerra: 0 };
+  /** Penalidade nas resistências pela etapa (atos da campanha; Fendas -60%) */
+  resPenalty = 0;
   /** Resistências elementais somadas (o efeito vai até RES_CAP) */
   playerRes: Record<ResElem, number> = { fogo: 0, agua: 0, vento: 0, terra: 0 };
   /** Cartas coletadas (id do monstro), na ordem */
@@ -495,6 +497,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     // campanha: ato ainda trancado para este personagem volta para o Ato I
     if (!this.rift && !actUnlocked(activeChar(save).acts, MAPS.indexOf(this.map))) this.map = MAPS[0];
     this.act = this.rift ? 0 : Math.max(0, MAPS.indexOf(this.map));
+    this.resPenalty = this.rift ? RIFT_RES_PENALTY : actResPenalty(this.act);
     this.bonusAttrs = { for: 0, agi: 0, vit: 0, int: 0, des: 0, sor: 0 };
     this.applyEquipment(save.equip, save.refine);
     this.hp = this.stats.maxHp;
@@ -772,7 +775,8 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       return;
     }
     // monstro provocado bate 10% mais forte
-    const hit = this.hurtPlayer(e.damage * (e.tauntUntil > this.elapsed ? 1.1 : 1), false, e.hit, e.def.element);
+    const el = this.rift && !(e.def.element in this.playerRes) ? RIFT_ELEM[this.map.id] : e.def.element;
+    const hit = this.hurtPlayer(e.damage * (e.tauntUntil > this.elapsed ? 1.1 : 1), false, e.hit, el);
     // cogumelos podem envenenar
     if (hit && e.def.id === 'cogumelo' && Math.random() < 0.2) this.afflictPlayer('veneno', 3000);
   }
@@ -792,14 +796,18 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   /** Dano no jogador (contato, ataques do chefe). `heavy` ignora parte da armadura. */
   /** Resistência efetiva a um elemento (até 75%) */
   resistance(e: string) {
-    return e in this.playerRes ? Math.max(-0.5, Math.min(RES_CAP, this.playerRes[e as ResElem])) : 0;
+    return e in this.playerRes ? Math.max(-0.75, Math.min(RES_CAP, this.playerRes[e as ResElem] - this.resPenalty)) : 0;
   }
 
   hurtPlayer(amount: number, heavy = false, monsterHit = 20, elem?: string): boolean {
     if (this.over || this.elapsed < this.invulnUntil) return false;
     // golpes de chefe sem elemento informado usam o elemento do chefe atual
     const el = elem ?? (heavy && this.boss ? BOSS_ELEM[this.boss.def.id] : undefined);
-    if (el) amount *= 1 - this.resistance(el);
+    if (el) {
+      // Fendas: penetração reduz a resistência; Fúria Elemental aumenta o dano elemental
+      const pen = this.rift && this.riftHas('penetracao') ? 0.15 : 0;
+      amount *= (1 - Math.min(RES_CAP, this.resistance(el) - pen)) * (this.rift && this.riftHas('elemental') ? 1.3 : 1);
+    }
     // ataques de chefe (avisados) só podem ser evitados pela esquiva perfeita; golpes comuns usam Flee
     const dodge = heavy ? this.perfectDodge() : this.evadeChance(monsterHit) + this.perfectDodge();
     if (Math.random() < dodge) {
@@ -1193,14 +1201,14 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   /** Quanto do dano atravessa a Barreira Ossária (3% sem itens ... 100% com equipamento completo) */
   lichBarrier = 1;
 
-  /** 1ª vitória contra o Lorde Ossário: libera as Fendas e dá os primeiros fragmentos */
+  /** Campanha concluída (Ato IV): libera as Fendas e dá os primeiros fragmentos */
   private unlockRifts() {
     const save = loadSave();
     if (save.endgame.unlocked) return;
     save.endgame.unlocked = true;
     for (let i = 0; i < 3; i++) save.endgame.fragments.push(rollFragment(1));
     writeSave(save);
-    this.time.delayedCall(3000, () => this.events.emit('announce', 'AS FENDAS SE ABRIRAM!\nNovo modo no menu: Fendas (3 fragmentos de tier 1)'));
+    this.time.delayedCall(3000, () => this.events.emit('announce', 'AS FENDAS SE ABRIRAM!\nEndgame no menu: Fendas (3 fragmentos de tier 1). Resistências -60% lá dentro!'));
   }
 
   /** Quantas vezes esse chefe já apareceu (cada volta fica mais forte) */
@@ -1330,7 +1338,9 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     // chefes e mini-chefes crescem na metade do ritmo (já têm muita vida e ataques próprios)
     const ts = def.boss || def.miniboss ? t / 2 : t;
     const boss = def.boss || def.miniboss;
-    const lv = boss ? { hp: 1, dmg: 1, speed: 0 } : levelScale(this.level);
+    // Fendas: o nível da área vem do tier (T1 = 65 ... T16 = 80), não do nível do personagem
+    const areaLv = this.rift ? riftAreaLevel(this.rift.node.tier) : this.level;
+    const lv = boss ? { hp: 1, dmg: 1, speed: 0 } : levelScale(areaLv);
     // na luta contra um chefe, os monstros comuns que aparecem são mais fortes
     const fortify = !boss && this.bossFight;
     e.spawn(def, x, y, hpScale(ts) * lv.hp * (fortify ? 2 : 1), dmgScale(ts) * lv.dmg * (fortify ? 1.5 : 1), def.boss ? 1 : speedScale(t) + lv.speed);
@@ -1349,7 +1359,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     }
     // nível do monstro: define o acerto (HIT) e a esquiva (Flee)
     // (antes subia +2 por minuto e +2 por nível do jogador: no fim da partida os físicos erravam quase tudo)
-    const mlv = (def.lv ?? 1) + Math.floor(t / 60) + Math.floor(Math.max(0, this.level - 7) * 0.6);
+    const mlv = (def.lv ?? 1) + Math.floor(t / 60) + Math.floor(Math.max(0, areaLv - 7) * 0.6);
     e.mlv = mlv;
     // esquiva: ágeis esquivam mais; chefes são grandes e esquivam menos
     e.flee = Math.round(mlv * (def.agile ? 1.2 : 0.6) * (boss ? 0.7 : 1));
@@ -1581,8 +1591,6 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       this.bossesKilled++;
       this.events.emit('announce', `${def.name} foi derrotado!`);
       if (!this.rift) this.completeAct();
-      // Lorde Ossário derrotado pela 1ª vez: as Fendas (endgame) se abrem
-      if (def.id === 'lich' && !this.rift) this.unlockRifts();
       this.hitStop(180);
       this.haptic([60, 40, 90]);
       // vitória: as gemas do mapa todo vêm até o jogador e os monstros perto recuam
@@ -2211,6 +2219,8 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     this.ascPoints = c.ascPoints;
     this.ascSwaps = c.ascSwaps;
     this.pendingTechnique = c.pendingTechnique;
+    // recompensa da campanha: +5% em todas as resistências por ato concluído
+    for (const e of Object.keys(this.playerRes) as ResElem[]) this.playerRes[e] += c.acts.length * ACT_RES_BONUS;
     // chefes, mini-chefes e loja contam a partir do nível em que a partida começou
     this.startLevel = c.level;
     this.hp = this.stats.maxHp;
@@ -2220,8 +2230,13 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   private completeAct() {
     if (!this.char || this.char.acts.includes(this.map.id)) return;
     this.char.acts.push(this.map.id);
+    for (const e of Object.keys(this.playerRes) as ResElem[]) this.playerRes[e] += ACT_RES_BONUS;
     const next = ACTS[this.act + 1];
-    this.time.delayedCall(2200, () => this.events.emit('announce', next ? `ATO ${ACTS[this.act].roman} CONCLUÍDO! Ato ${next.roman} liberado: ${next.name}` : 'CAMPANHA CONCLUÍDA!'));
+    this.time.delayedCall(2200, () => this.events.emit('announce', next
+      ? `ATO ${ACTS[this.act].roman} CONCLUÍDO! +5% em todas as resistências\nAto ${next.roman} liberado: ${next.name}`
+      : 'CAMPANHA CONCLUÍDA! +5% em todas as resistências'));
+    // fim da campanha (Ato IV): o endgame se abre
+    if (!next) this.unlockRifts();
     this.saveChar();
   }
 

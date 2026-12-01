@@ -58,7 +58,7 @@ export function buildCharPanel(
   y += headH + gap;
 
   // atributos, resistências e área
-  const statH = (portrait ? 92 : 98) * s;
+  const statH = (portrait ? 104 : 104) * s;
   c.add(uiPanel(scene, pad, y, leftW, statH));
   const colW = (leftW - 20) / 3;
   ATTR_IDS.forEach((a, i) => {
@@ -68,8 +68,9 @@ export function buildCharPanel(
     c.add(wtext(scene, x + 10, ay, `${ATTRS[a].short} ${sum.attrs[a]}`, 13 * s, WIN.text, true));
   });
   const rv = (v: number) => `${Math.round(Math.min(RES_CAP, v) * 100)}%`;
-  c.add(wtext(scene, pad + 10, y + 12 + 44 * s, `Resistências: Fogo ${rv(sum.res.fogo)} • Água ${rv(sum.res.agua)} • Vento ${rv(sum.res.vento)} • Terra ${rv(sum.res.terra)}  (máx. 75%)`, 10.5 * s, '#ffb08a').setWordWrapWidth(leftW - 20));
-  c.add(wtext(scene, pad + 10, y + statH - 8, `Área das habilidades +${Math.round(sum.area * 100)}%  •  Árvore: ${ch.allocated.length - 1} nós${ch.passivePoints ? `  (+${ch.passivePoints} pontos)` : ''}`, 10.5 * s, WIN.label).setOrigin(0, 1).setWordWrapWidth(leftW - 20));
+  const fv = (v: number) => `${Math.round(Math.min(RES_CAP, v - 0.6) * 100)}%`;
+  c.add(wtext(scene, pad + 10, y + 10 + 44 * s, `Resist. F/Á/V/T: ${rv(sum.res.fogo)} / ${rv(sum.res.agua)} / ${rv(sum.res.vento)} / ${rv(sum.res.terra)}  •  nas Fendas (−60%): ${fv(sum.res.fogo)} / ${fv(sum.res.agua)} / ${fv(sum.res.vento)} / ${fv(sum.res.terra)}`, 10.5 * s, '#ffb08a').setWordWrapWidth(leftW - 20));
+  c.add(wtext(scene, pad + 10, y + statH - 8, `Vida ~${sum.hp}  •  Área +${Math.round(sum.area * 100)}%  •  Árvore: ${ch.allocated.length - 1} nós${ch.passivePoints ? `  (+${ch.passivePoints} pontos)` : ''}`, 10.5 * s, WIN.label).setOrigin(0, 1).setWordWrapWidth(leftW - 20));
   y += statH + gap;
   const leftEnd = y;
 

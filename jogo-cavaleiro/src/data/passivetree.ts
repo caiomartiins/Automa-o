@@ -83,6 +83,14 @@ export function describeFx(f: PassiveFx): string {
     else for (const [k, v] of r) out.push(`${pct(v!)} de resistência a ${RN[k]}`);
   }
   if (f.area) out.push(`${pct(f.area)} de área das habilidades`);
+  if (f.race) {
+    const RACE: Record<string, string> = { bruto: 'Bruto', inseto: 'Inseto', planta: 'Planta', mortovivo: 'Morto-vivo', demonio: 'Demônio', amorfo: 'Amorfo' };
+    const r = Object.entries(f.race);
+    out.push(`${pct(r[0][1]!)} de dano contra ${r.map(([k]) => RACE[k] ?? k).join(', ')}`);
+  }
+  if (f.spear) out.push(`${pct(f.spear)} de dano das habilidades de lança`);
+  if (f.sword) out.push(`${pct(f.sword)} de dano dos golpes de espada`);
+  if (f.twoHand) out.push(`${pct(f.twoHand)} de dano dos golpes de espadão`);
   if (f.counter) out.push(`${pct(f.counter)} de chance de revidar`);
   return out.join(', ');
 }
@@ -101,6 +109,10 @@ interface Theme {
   /** Elemento das resistências da região e os 4 notáveis dos aglomerados externos (resistência ×2, área ×2) */
   resElem: 'fogo' | 'agua' | 'vento' | 'terra';
   outer: [N, N, N, N];
+  /** Aglomerados em anel (pequeno repetido + notável no centro), na ordem A..F */
+  clusters: [N, N][];
+  /** Chaves dos aglomerados distantes */
+  keys2: [N, N];
 }
 const ALL = (v: number) => ({ for: v, agi: v, vit: v, int: v, des: v, sor: v });
 const ELEM = (v: number) => ({ fogo: v, agua: v, vento: v, terra: v });
@@ -110,6 +122,15 @@ const RES = (v: number) => ({ fogo: v, agua: v, vento: v, terra: v });
 const THEMES: Theme[] = [
   {
     region: 'kina',
+    clusters: [
+      [['Lâmina', { melee: 0.04 }], ['Golpe Esmagador', { melee: 0.15, critDmg: 0.15 }]],
+      [['Vigor', { hpPct: 0.03 }], ['Sangue de Titã', { hpPct: 0.12, regen: 1.5 }]],
+      [['Fúria', { haste: 0.03 }], ['Frenesi', { haste: 0.1, melee: 0.08 }]],
+      [['Bastião', { dmgTaken: 0.02 }], ['Fortaleza', { dmgTaken: 0.08, res: RES(0.06) }]],
+      [['Chamas', { elem: { fogo: 0.05 } }], ['Lâmina Ígnea', { elem: { fogo: 0.18 }, res: { fogo: 0.1 } }]],
+      [['Ponta de Lança', { spear: 0.05 }], ['Mestre da Lança', { spear: 0.18, hit: 10 }]],
+    ],
+    keys2: [['Sede de Batalha', { berserk: 0.5, hpPct: -0.1 }], ['Pele de Pedra', { dmgTaken: 0.25, speedPct: -0.15, haste: -0.1 }]],
     resElem: 'fogo',
     outer: [['Pele de Brasa', { res: { fogo: 0.15 }, hpPct: 0.08 }], ['Couraça Rúnica', { res: RES(0.1) }], ['Golpe Sísmico', { area: 0.2, melee: 0.1 }], ['Muralha', { res: { terra: 0.12 }, dmgTaken: 0.06 }]],
     implicit: { for: 2, vit: 2 },
@@ -130,6 +151,15 @@ const THEMES: Theme[] = [
   },
   {
     region: 'mago',
+    clusters: [
+      [['Brasa', { elem: { fogo: 0.05 } }], ['Inferno Interior', { elem: { fogo: 0.2 }, area: 0.05 }]],
+      [['Gelo', { elem: { agua: 0.05 } }], ['Coração Glacial', { elem: { agua: 0.2 }, res: { agua: 0.1 } }]],
+      [['Faísca', { elem: { vento: 0.05 } }], ['Sobrecarga', { elem: { vento: 0.2 }, crit: 0.03 }]],
+      [['Arcano', { magic: 0.04 }], ['Erudito', { magic: 0.15, attrs: { int: 8 } }]],
+      [['Expansão', { area: 0.04 }], ['Onda Arcana', { area: 0.2, magic: 0.06 }]],
+      [['Mana', { regen: 0.3 }], ['Fonte Eterna', { regen: 2, dmgTaken: 0.05 }]],
+    ],
+    keys2: [['Conjurador Imóvel', { magic: 0.35, speedPct: -0.2 }], ['Prisma Elemental', { elem: ELEM(0.3), critDmg: -0.2 }]],
     resElem: 'agua',
     outer: [['Manto Gélido', { res: { agua: 0.15 }, elem: { agua: 0.1 } }], ['Proteção Arcana', { res: RES(0.1) }], ['Magia Expansiva', { area: 0.25 }], ['Tempestade Viva', { res: { vento: 0.15 }, elem: { vento: 0.1 } }]],
     implicit: { int: 3, des: 1 },
@@ -150,6 +180,15 @@ const THEMES: Theme[] = [
   },
   {
     region: 'arqueiro',
+    clusters: [
+      [['Precisão', { hit: 4, ranged: 0.02 }], ['Olho Certeiro', { hit: 15, critDmg: 0.2 }]],
+      [['Esquiva', { flee: 3 }], ['Dança das Lâminas', { flee: 12, speedPct: 0.06 }]],
+      [['Disparo', { ranged: 0.04 }], ['Saraivada', { ranged: 0.15, haste: 0.05 }]],
+      [['Veneno', { poison: 0.03 }], ['Toxinas', { poison: 0.12, ranged: 0.08 }]],
+      [['Crítico', { crit: 0.015 }], ['Golpe Mortal', { crit: 0.05, critDmg: 0.2 }]],
+      [['Caçada', { race: { bruto: 0.05, inseto: 0.05 } }], ['Predador', { race: { bruto: 0.15, inseto: 0.15, planta: 0.15 } }]],
+    ],
+    keys2: [['Mãos Firmes', { hit: 100, crit: -0.3, ranged: 0.2 }], ['Vento Veloz', { speedPct: 0.25, hpPct: -0.15 }]],
     resElem: 'vento',
     outer: [['Couro de Fera', { res: { terra: 0.12 }, flee: 6 }], ['Espírito Livre', { res: RES(0.1) }], ['Chuva Ampla', { area: 0.2, ranged: 0.08 }], ['Pés de Vento', { res: { vento: 0.15 }, speedPct: 0.06 }]],
     implicit: { des: 2, agi: 2 },
@@ -170,6 +209,15 @@ const THEMES: Theme[] = [
   },
   {
     region: 'dourado',
+    clusters: [
+      [['Equilíbrio', DMG(0.03)], ['Versátil', { ...DMG(0.1), attrs: ALL(2) }]],
+      [['Resistência', { res: RES(0.03) }], ['Escudo Prismático', { res: RES(0.12) }]],
+      [['Sorte', { attrs: { sor: 3 } }], ['Fortuna', { attrs: { sor: 10 }, crit: 0.03 }]],
+      [['Passos', { speedPct: 0.03 }], ['Andarilho', { speedPct: 0.1, flee: 6 }]],
+      [['Vida', { hpPct: 0.03 }], ['Persistência', { hpPct: 0.1, regen: 1 }]],
+      [['Alcance', { area: 0.04 }], ['Expansão', { area: 0.18, ...DMG(0.04) }]],
+    ],
+    keys2: [['Avatar Elemental', { res: RES(0.2), ...DMG(-0.1) }], ['Glória Efêmera', { ...DMG(0.3), hpPct: -0.2 }]],
     resElem: 'terra',
     outer: [['Ascendência Elemental', { res: RES(0.12) }], ['Corpo Fechado', { res: RES(0.08), hpPct: 0.06 }], ['Alcance Místico', { area: 0.2 }], ['Sorte do Andarilho', { attrs: { sor: 8 }, res: RES(0.06) }]],
     implicit: { agi: 2, sor: 2 },
@@ -228,6 +276,20 @@ const NOTABLE_ORDER = ['H', 'aN', 'bN', 'uN', 'mN', 'lN', 'M2'];
 
 // ------------------------------------------------------------------ montagem
 
+/** Aglomerados em anel de cada região (centro em coordenadas locais e de onde saem) */
+const CLUSTERS: { key: string; c: [number, number]; from: string }[] = [
+  { key: 'A', c: [12.6, -8.2], from: 'vN' },
+  { key: 'B', c: [12.6, 8.2], from: 'wN' },
+  { key: 'C', c: [17.8, -3.2], from: 'zN' },
+  { key: 'D', c: [17.8, 3.2], from: 'yN' },
+  { key: 'E', c: [15.8, -11.2], from: 'clA' },
+  { key: 'F', c: [15.8, 11.2], from: 'clB' },
+];
+const KEYS2: { p: [number, number]; from: string }[] = [{ p: [20.8, -4.2], from: 'clC' }, { p: [20.8, 4.2], from: 'clD' }];
+const CL_R = 1.25;
+/** Ids dos 6 pequenos de cada aglomerado (para ligar aglomerados e pontes) */
+const RING_IDS: Record<string, string[]> = {};
+
 const U = 62;
 const nodes: PNode[] = [];
 const links: PLink[] = [];
@@ -264,6 +326,55 @@ for (const th of THEMES) {
   }
   for (const [a, b] of SLOT_LINKS) link(`${th.region}-${a}`, `${th.region}-${b}`);
   link('origem', `${th.region}-t1`);
+
+  // ---- aglomerados em anel (estilo ARPG): entrada, 6 pequenos em volta e o notável no centro
+  const local: Record<string, [number, number]> = {};
+  for (const [key, , lx, ly] of SLOTS) local[`${th.region}-${key}`] = [lx, ly];
+  const putLocal = (id: string, kind: NodeKind, item: N, p: [number, number], prefix = '') => {
+    const { x, y } = pos(p[0], p[1]);
+    add(id, th.region, kind, item, x, y, prefix, th.implicit);
+    local[id] = p;
+  };
+  const near = (ids: string[], p: [number, number]) => ids.reduce((b, id) => (Math.hypot(local[id][0] - p[0], local[id][1] - p[1]) < Math.hypot(local[b][0] - p[0], local[b][1] - p[1]) ? id : b));
+  /** Liga `from` a `toId` (na posição `to`) com pequenos no meio, um a cada ~1 unidade */
+  const connect = (from: string, toId: string, item: N) => {
+    const a = local[from];
+    const b = local[toId];
+    const n = Math.max(0, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.0) - 1);
+    let prev = from;
+    for (let i = 1; i <= n; i++) {
+      const id = `${toId}-e${i}`;
+      putLocal(id, 'pequeno', item, [a[0] + ((b[0] - a[0]) * i) / (n + 1), a[1] + ((b[1] - a[1]) * i) / (n + 1)]);
+      link(prev, id);
+      prev = id;
+    }
+    link(prev, toId);
+  };
+  CLUSTERS.forEach((cl, ci) => {
+    const [small, notable] = th.clusters[ci];
+    const cid = `${th.region}-cl${cl.key}`;
+    const src = cl.from.startsWith('cl') ? near(RING_IDS[`${th.region}-${cl.from}`], cl.c) : `${th.region}-${cl.from}`;
+    const S = local[src];
+    const a0 = Math.atan2(S[1] - cl.c[1], S[0] - cl.c[0]);
+    const ring: string[] = [];
+    for (let k = 0; k < 6; k++) {
+      const t = a0 + (k * Math.PI) / 3;
+      const id = `${cid}-r${k}`;
+      putLocal(id, 'pequeno', small, [cl.c[0] + Math.cos(t) * CL_R, cl.c[1] + Math.sin(t) * CL_R]);
+      ring.push(id);
+    }
+    for (let k = 0; k < 6; k++) link(ring[k], ring[(k + 1) % 6]);
+    putLocal(cid, 'notavel', notable, cl.c);
+    link(ring[3], cid);
+    RING_IDS[cid] = ring;
+    connect(src, ring[0], small);
+  });
+  // chaves distantes, depois dos aglomerados C e D
+  KEYS2.forEach((k, i) => {
+    const id = `${th.region}-K${i + 3}`;
+    putLocal(id, 'chave', th.keys2[i], k.p, 'CHAVE: ');
+    connect(near(RING_IDS[`${th.region}-${k.from}`], k.p), id, th.clusters[i === 0 ? 2 : 3][0]);
+  });
 }
 
 // pontes híbridas: do lado B (+y) de uma região até o lado A (-y) da vizinha no sentido horário
@@ -304,6 +415,9 @@ for (const [ra, rb, key, smalls, notable, imp] of BRIDGES) {
 
 
 // pontes externas (resistências): do aglomerado w de uma região ao v da vizinha
+function pnodeRaw(id: string) {
+  return nodes.find((n) => n.id === id)!;
+}
 const OUTER_BRIDGES: [RegionId, RegionId, string][] = [['kina', 'mago', 'ext1'], ['mago', 'arqueiro', 'ext2'], ['arqueiro', 'dourado', 'ext3'], ['dourado', 'kina', 'ext4']];
 for (const [ra, rb, key] of OUTER_BRIDGES) {
   const A = nodes.find((n) => n.id === `${ra}-wN`)!;
@@ -326,6 +440,31 @@ for (const [ra, rb, key] of OUTER_BRIDGES) {
     prev = id;
   }
   link(prev, B.id);
+}
+
+
+// pontes distantes: do aglomerado F de uma região ao E da vizinha
+for (const [ra, rb, key] of OUTER_BRIDGES) {
+  const ringA = RING_IDS[`${ra}-clF`];
+  const ringB = RING_IDS[`${rb}-clE`];
+  const cB = pnodeRaw(`${rb}-clE`);
+  const cA = pnodeRaw(`${ra}-clF`);
+  const dist = (id: string, c: PNode) => Math.hypot(pnodeRaw(id).x - c.x, pnodeRaw(id).y - c.y);
+  const A = ringA.reduce((b, id) => (dist(id, cB) < dist(b, cB) ? id : b));
+  const B = ringB.reduce((b, id) => (dist(id, cA) < dist(b, cA) ? id : b));
+  const pa = pnodeRaw(A);
+  const pb = pnodeRaw(B);
+  const count = Math.max(1, Math.round(Math.hypot(pb.x - pa.x, pb.y - pa.y) / U) - 1);
+  let prev = A;
+  for (let i = 1; i <= count; i++) {
+    const t = i / (count + 1);
+    const id = `ponte-far${key}-${i}`;
+    const mid = i === Math.ceil(count / 2);
+    add(id, 'ponte', mid ? 'notavel' : 'pequeno', mid ? ['Confluência', { res: RES(0.06), ...DMG(0.06), area: 0.05 }] : ['Elo Distante', { res: RES(0.03), ...DMG(0.02) }], pa.x + (pb.x - pa.x) * t, pa.y + (pb.y - pa.y) * t);
+    link(prev, id);
+    prev = id;
+  }
+  link(prev, B);
 }
 
 const byId = new Map(nodes.map((n) => [n.id, n]));

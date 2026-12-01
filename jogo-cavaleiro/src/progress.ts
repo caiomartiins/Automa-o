@@ -9,6 +9,9 @@ import { SUPPORT_LINKS, SUPPORT_MAX, SUPPORTS, type SupportId } from './data/sup
 import { baseWeapon, equipById, type EquipStats, type WeaponType } from './data/equipment';
 import { weaponOk } from './data/skills';
 import { activeChar, loadSave, writeSave, type CharSave } from './save';
+import { ACTS, ACT_RES_BONUS, ATTR_FX } from './data/rpg';
+import { BASE_STATS } from './data/stats';
+import { RIFT_RES_PENALTY } from './data/endgame';
 import type { Attr } from './data/rpg';
 
 /**
@@ -315,6 +318,11 @@ export class CharModel {
     const attrs: Record<Attr, number> = { for: 5, agi: 5, vit: 5, int: 5, des: 5, sor: 5 };
     const res = { fogo: 0, agua: 0, vento: 0, terra: 0 };
     let area = 0;
+    let hpPct = 0;
+    let flatHp = BASE_STATS.maxHp + (CLASSES.aprendiz.statBonus.maxHp ?? 0);
+    for (const id of this.c.classes) flatHp += CLASSES[id]?.statBonus.maxHp ?? 0;
+    // recompensa da campanha: +5% em todas as resistências por ato concluído
+    for (const e of Object.keys(res) as (keyof typeof res)[]) res[e] += this.c.acts.length * ACT_RES_BONUS;
     const fxs = [
       ...this.c.allocated.filter((id) => id !== 'origem' && pnode(id)).map((id) => pnode(id).fx),
       ...this.ascNodes().filter((n) => this.c.ascAlloc.includes(n.id)).map((n) => n.fx),
@@ -323,6 +331,7 @@ export class CharModel {
       for (const [a, v] of Object.entries(f.attrs ?? {})) attrs[a as Attr] += v ?? 0;
       for (const [e, v] of Object.entries(f.res ?? {})) res[e as keyof typeof res] += v ?? 0;
       area += f.area ?? 0;
+      hpPct += f.hpPct ?? 0;
     }
     const save = loadSave();
     for (const id of Object.values(save.equip)) {
@@ -333,10 +342,34 @@ export class CharModel {
       res.agua += st.resAgua ?? 0;
       res.vento += st.resVento ?? 0;
       res.terra += st.resTerra ?? 0;
+      flatHp += st.hp ?? 0;
     }
-    return { attrs, res, area };
+    // vida estimada (sem cartas e mascote), pela mesma fórmula do jogo
+    const hp = Math.round((flatHp + (this.c.level - 1) * ATTR_FX.hpPerLevel) * (1 + attrs.vit / 100) * (1 + hpPct));
+    return { attrs, res, area, hp };
+  }
+
+  /** Requisitos recomendados para entrar nas Fendas (endgame), com ✓/✖ */
+  endgameChecklist() {
+    const sum = this.summary();
+    const ok = (e: keyof typeof sum.res) => sum.res[e] - RIFT_RES_PENALTY >= 0.75;
+    const fmt = (e: keyof typeof sum.res) => `${Math.round((sum.res[e] - RIFT_RES_PENALTY) * 100)}%`;
+    const atk = this.c.gems.filter((id) => !treeNode(id as TreeId).passive).length;
+    const def = this.c.gems.length - atk;
+    return [
+      { ok: this.c.acts.length >= ACTS.length, label: `Campanha concluída (${this.c.acts.length}/${ACTS.length} atos)` },
+      { ok: this.c.level >= ENDGAME_LEVEL, label: `Nível ${ENDGAME_LEVEL} ou mais (agora ${this.c.level})` },
+      { ok: this.c.classes.length >= 2, label: 'Ascensão escolhida (2ª classe)' },
+      { ok: ok('fogo') && ok('agua') && ok('vento') && ok('terra'), label: `Resistências em 75% nas Fendas (com −60%): Fogo ${fmt('fogo')} • Água ${fmt('agua')} • Vento ${fmt('vento')} • Terra ${fmt('terra')}` },
+      { ok: sum.hp >= ENDGAME_HP, label: `Vida ${ENDGAME_HP} ou mais (estimada: ${sum.hp})` },
+      { ok: atk >= MAX_ACTIVE && def >= MAX_PASSIVE, label: `Gemas completas: ${atk}/${MAX_ACTIVE} de ATAQUE e ${def}/${MAX_PASSIVE} de DEFESA` },
+    ];
   }
 }
+
+/** Referências para o endgame (avisos, não bloqueiam) */
+export const ENDGAME_LEVEL = 60;
+export const ENDGAME_HP = 900;
 
 export type Progress = GameScene | CharModel;
 
