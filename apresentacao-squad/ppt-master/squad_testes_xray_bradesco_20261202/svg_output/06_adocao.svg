@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', sans-serif" data-pptx-page-role="content">
+  <rect id="bg" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="page-rail" data-pptx-bounds="0 0 48 720">
+    <rect x="0" y="0" width="48" height="720" fill="#CC092F"/>
+    <text x="24" y="700" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">06</text>
+  </g>
+
+  <g id="header" data-pptx-bounds="104 64 1112 92" font-weight="bold">
+    <text x="104" y="84" font-size="18" fill="#CC092F">PRODUTO 01 · QUEM USA</text>
+    <text x="104" y="138" font-size="42" fill="#1D1D1F"><tspan fill="#6E0F3D">320 pessoas</tspan> em 28 squads já usam o framework</text>
+  </g>
+
+  <g id="chart-caption" data-pptx-bounds="104 186 672 26">
+    <text x="104" y="204" font-size="18" font-weight="bold" fill="#1D1D1F">Usuários ativos por trimestre</text>
+    <text x="776" y="204" font-size="14" fill="#5C5C63" text-anchor="end">Valores estimados</text>
+  </g>
+
+  <g id="adoption-chart" data-pptx-replace-with="chart" data-pptx-bounds="104 236 672 392" data-pptx-fallback-sha256="e0c0701bc626a6314e2bf8211566192e92fdb18412114db26bf8134bfb326ac6">
+    <metadata type="application/json">{"x": 104, "y": 236, "width": 672, "height": 392, "name": "adoption-chart", "type": "line", "grouping": "standard", "line_style": "lineMarker", "marker_size": 10, "categories": ["T1/25", "T2/25", "T3/25", "T4/25", "T1/26", "T2/26", "T3/26", "T4/26"], "series": [{"name": "Usuários ativos", "values": [25, 60, 110, 170, 220, 265, 300, 320]}], "plot_area": {"x": 120, "y": 260, "width": 640, "height": 320}, "axes": {"category": {"kind": "text", "position": "bottom", "tick_marks": "none", "color": "#5C5C63", "font_size": 18}, "value": {"kind": "value", "visible": false, "minimum": 0, "maximum": 400, "major_unit": 100, "major_gridlines": false, "cross_between": "between"}}, "data_labels": {"show_value": true, "position": "above", "font_size": 18, "bold": true, "color": "#1D1D1F", "number_format": "0"}, "show_legend": false, "style": {"font_family": "Segoe UI", "colors": ["#CC092F"], "text_color": "#1D1D1F", "axis_color": "#5C5C63", "chart_area_fill": "none", "plot_area_fill": "none"}}</metadata>
+    <g id="adoption-chart-chartArea">
+      <line id="adoption-axis-category" x1="120" y1="580" x2="760" y2="580" stroke="#5C5C63" stroke-width="1"/>
+      <!-- chart-plot-area: object=adoption-chart | 120,260,760,580 -->
+      <path id="adoption-series-line" d="M 160 560 L 240 532 L 320 492 L 400 444 L 480 404 L 560 368 L 640 340 L 720 324" fill="none" stroke="#CC092F" stroke-width="3"/>
+      <g id="adoption-series-markers" fill="#CC092F">
+        <circle cx="160" cy="560" r="5"/>
+        <circle cx="240" cy="532" r="5"/>
+        <circle cx="320" cy="492" r="5"/>
+        <circle cx="400" cy="444" r="5"/>
+        <circle cx="480" cy="404" r="5"/>
+        <circle cx="560" cy="368" r="5"/>
+        <circle cx="640" cy="340" r="5"/>
+        <circle cx="720" cy="324" r="5"/>
+      </g>
+    </g>
+    <g id="adoption-data-labels" font-size="18" font-weight="bold" fill="#1D1D1F" text-anchor="middle">
+      <text x="160" y="544">25</text>
+      <text x="240" y="516">60</text>
+      <text x="320" y="476">110</text>
+      <text x="400" y="428">170</text>
+      <text x="480" y="388">220</text>
+      <text x="560" y="352">265</text>
+      <text x="640" y="324">300</text>
+      <text x="720" y="308">320</text>
+    </g>
+    <g id="adoption-category-labels" font-size="18" fill="#5C5C63" text-anchor="middle">
+      <text x="160" y="612">T1/25</text>
+      <text x="240" y="612">T2/25</text>
+      <text x="320" y="612">T3/25</text>
+      <text x="400" y="612">T4/25</text>
+      <text x="480" y="612">T1/26</text>
+      <text x="560" y="612">T2/26</text>
+      <text x="640" y="612">T3/26</text>
+      <text x="720" y="612">T4/26</text>
+    </g>
+  </g>
+
+  <g id="adoption-facts" data-pptx-bounds="808 236 408 432">
+    <g id="fact-squads">
+      <text x="808" y="304" font-size="80" font-weight="bold" fill="#CC092F">28</text>
+      <text x="808" y="342" font-size="24" fill="#1D1D1F">squads usam o framework</text>
+      <line x1="808" y1="374" x2="1216" y2="374" stroke="#E4E4E8" stroke-width="1"/>
+    </g>
+    <g id="fact-execucoes">
+      <text x="808" y="456" font-size="80" font-weight="bold" fill="#CC092F">45 mil</text>
+      <text x="808" y="494" font-size="24" fill="#1D1D1F">testes automatizados por mês</text>
+      <line x1="808" y1="526" x2="1216" y2="526" stroke="#E4E4E8" stroke-width="1"/>
+    </g>
+    <g id="fact-perfis">
+      <text x="808" y="560" font-size="18" font-weight="bold" fill="#5C5C63">PERFIS DOS 320 USUÁRIOS</text>
+      <text x="808" y="594" font-size="24" fill="#1D1D1F"><tspan font-weight="bold">210</tspan> QAs<tspan x="808" dy="32"><tspan font-weight="bold">95</tspan> desenvolvedores</tspan><tspan x="808" dy="32"><tspan font-weight="bold">15</tspan> líderes técnicos</tspan></text>
+    </g>
+  </g>
+
+  <g id="footer" data-pptx-bounds="760 686 456 22">
+    <text x="1216" y="702" font-size="14" fill="#5C5C63" text-anchor="end">Squad de Automação de Testes · Uso interno</text>
+  </g>
+</svg>

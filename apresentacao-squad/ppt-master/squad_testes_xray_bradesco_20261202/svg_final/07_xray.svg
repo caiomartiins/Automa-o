@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', sans-serif" data-pptx-page-role="content">
+  <rect id="bg" x="0" y="0" width="1280" height="720" fill="#FFFFFF" />
+
+  <g id="page-rail" data-pptx-bounds="0 0 48 720">
+    <rect x="0" y="0" width="48" height="720" fill="#6E0F3D" />
+    <text x="24" y="700" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">07</text>
+  </g>
+
+  <g id="header" data-pptx-bounds="104 64 1112 92" font-weight="bold">
+    <text x="104" y="84" font-size="18" fill="#6E0F3D">PRODUTO 02 · XRAY</text>
+    <text x="104" y="138" font-size="42" fill="#1D1D1F">O Xray coloca a gestão de testes <tspan fill="#6E0F3D">dentro do Jira</tspan></text>
+  </g>
+
+  <g id="definition" data-pptx-bounds="104 164 1112 64">
+    <text fill="#1D1D1F" font-size="24" x="104" y="186">Aplicativo de gestão de testes do Jira: planeja, executa e rastreia testes</text><text fill="#1D1D1F" font-size="24" x="104" y="220">manuais e automatizados no mesmo lugar onde estão as histórias.</text></g>
+
+  <g id="xray-chain" data-pptx-bounds="104 256 1112 140">
+    <g id="node-requisito">
+      <rect x="104" y="256" width="230" height="140" fill="#F6F6F8" />
+      <rect x="104" y="256" width="230" height="4" fill="#6E0F3D" />
+      
+  <g transform="translate(120, 274) scale(1.16667)" fill="none" stroke="#6E0F3D" stroke-width="2">
+    <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+    <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" />
+    <path d="M9 9l1 0" />
+    <path d="M9 13l6 0" />
+    <path d="M9 17l6 0" />
+  </g>
+      <text x="120" y="332" font-size="26" font-weight="bold" fill="#1D1D1F">Requisito</text>
+      <text fill="#5C5C63" font-size="18" x="120" y="360">História no Jira que</text><text fill="#5C5C63" font-size="18" x="120" y="382">define o que entregar</text></g>
+    <g id="p07-arrow-1" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="rightArrow" data-pptx-frame="346 314 40 24" fill="#6E0F3D" stroke="none">
+<path d="M 346 320 L 374 320 L 374 314 L 386 326 L 374 338 L 374 332 L 346 332 Z" />
+</g>
+    <g id="node-caso">
+      <rect x="398" y="256" width="230" height="140" fill="#F6F6F8" />
+      <rect x="398" y="256" width="230" height="4" fill="#6E0F3D" />
+      
+  <g transform="translate(414, 274) scale(1.16667)" fill="none" stroke="#6E0F3D" stroke-width="2">
+    <path d="M3.5 5.5l1.5 1.5l2.5 -2.5" />
+    <path d="M3.5 11.5l1.5 1.5l2.5 -2.5" />
+    <path d="M3.5 17.5l1.5 1.5l2.5 -2.5" />
+    <path d="M11 6l9 0" />
+    <path d="M11 12l9 0" />
+    <path d="M11 18l9 0" />
+  </g>
+      <text x="414" y="332" font-size="26" font-weight="bold" fill="#1D1D1F">Caso de teste</text>
+      <text fill="#5C5C63" font-size="18" x="414" y="360">O que e como validar</text><text fill="#5C5C63" font-size="18" x="414" y="382">cada requisito</text></g>
+    <g id="p07-arrow-2" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="rightArrow" data-pptx-frame="640 314 40 24" fill="#6E0F3D" stroke="none">
+<path d="M 640 320 L 668 320 L 668 314 L 680 326 L 668 338 L 668 332 L 640 332 Z" />
+</g>
+    <g id="node-execucao">
+      <rect x="692" y="256" width="230" height="140" fill="#F6F6F8" />
+      <rect x="692" y="256" width="230" height="4" fill="#6E0F3D" />
+      
+  <g transform="translate(708, 274) scale(1.16667)" fill="none" stroke="#6E0F3D" stroke-width="2">
+    <path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2" />
+    <path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2" />
+    <path d="M9 14l2 2l4 -4" />
+  </g>
+      <text x="708" y="332" font-size="26" font-weight="bold" fill="#1D1D1F">Execução</text>
+      <text fill="#5C5C63" font-size="18" x="708" y="360">Resultado manual ou</text><text fill="#5C5C63" font-size="18" x="708" y="382">vindo do framework</text></g>
+    <g id="p07-arrow-3" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="rightArrow" data-pptx-frame="934 314 40 24" fill="#6E0F3D" stroke="none">
+<path d="M 934 320 L 962 320 L 962 314 L 974 326 L 962 338 L 962 332 L 934 332 Z" />
+</g>
+    <g id="node-defeito">
+      <rect x="986" y="256" width="230" height="140" fill="#F6F6F8" />
+      <rect x="986" y="256" width="230" height="4" fill="#6E0F3D" />
+      
+  <g transform="translate(1002, 274) scale(1.16667)" fill="none" stroke="#6E0F3D" stroke-width="2">
+    <path d="M9 9v-1a3 3 0 0 1 6 0v1" />
+    <path d="M8 9h8a6 6 0 0 1 1 3v3a5 5 0 0 1 -10 0v-3a6 6 0 0 1 1 -3" />
+    <path d="M3 13l4 0" />
+    <path d="M17 13l4 0" />
+    <path d="M12 20l0 -6" />
+    <path d="M4 19l3.35 -2" />
+    <path d="M20 19l-3.35 -2" />
+    <path d="M4 7l3.75 2.4" />
+    <path d="M20 7l-3.75 2.4" />
+  </g>
+      <text x="1002" y="332" font-size="26" font-weight="bold" fill="#1D1D1F">Defeito</text>
+      <text fill="#5C5C63" font-size="18" x="1002" y="360">Bug aberto a partir</text><text fill="#5C5C63" font-size="18" x="1002" y="382">da falha encontrada</text></g>
+  </g>
+
+  <g id="traceability" data-pptx-bounds="104 408 1112 68">
+    <g id="p07-traceability" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="leftRightArrow" data-pptx-frame="104 412 1112 20" fill="#6E0F3D" stroke="none">
+<path d="M 104 422 L 114 412 L 114 417 L 1206 417 L 1206 412 L 1216 422 L 1206 432 L 1206 427 L 114 427 L 114 432 Z" />
+</g>
+    <text x="104" y="466" font-size="24" fill="#1D1D1F"><tspan font-weight="bold">Rastreabilidade ponta a ponta:</tspan> do requisito ao defeito, nos dois sentidos.</text>
+  </g>
+
+  <g id="capability-integracao" data-pptx-bounds="104 500 340 116">
+    
+  <g transform="translate(104, 504) scale(1.16667)" fill="none" stroke="#6E0F3D" stroke-width="2">
+    <path d="M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3" />
+    <path d="M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3" />
+    <path d="M14 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+  </g>
+    <text x="144" y="528" font-size="24" font-weight="bold" fill="#1D1D1F">Manual e automatizado</text>
+    <text fill="#5C5C63" font-size="18" x="104" y="562">Resultados do framework entram</text><text fill="#5C5C63" font-size="18" x="104" y="586">pela integração com o pipeline.</text></g>
+
+  <g id="capability-cobertura" data-pptx-bounds="468 500 380 116">
+    
+  <g transform="translate(468, 504) scale(1.16667)" fill="none" stroke="#6E0F3D" stroke-width="2">
+    <path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+    <path d="M7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0" />
+    <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+  </g>
+    <text x="508" y="528" font-size="24" font-weight="bold" fill="#1D1D1F">Cobertura em tempo real</text>
+    <text fill="#5C5C63" font-size="18" x="468" y="562">Cobertura de cada requisito</text><text fill="#5C5C63" font-size="18" x="468" y="586">atualizada a cada execução.</text></g>
+
+  <g id="capability-relatorios" data-pptx-bounds="872 500 344 116">
+    
+  <g transform="translate(872, 504) scale(1.16667)" fill="none" stroke="#6E0F3D" stroke-width="2">
+    <path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6" />
+    <path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10" />
+    <path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14" />
+    <path d="M4 20h14" />
+  </g>
+    <text x="912" y="528" font-size="24" font-weight="bold" fill="#1D1D1F">Relatórios por release</text>
+    <text fill="#5C5C63" font-size="18" x="872" y="562">Visão da qualidade de cada</text><text fill="#5C5C63" font-size="18" x="872" y="586">release em um só lugar.</text></g>
+
+  <g id="footer" data-pptx-bounds="760 686 456 22">
+    <text x="1216" y="702" font-size="14" fill="#5C5C63" text-anchor="end">Squad de Automação de Testes · Uso interno</text>
+  </g>
+</svg>

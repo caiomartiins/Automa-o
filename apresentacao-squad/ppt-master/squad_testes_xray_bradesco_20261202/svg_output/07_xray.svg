@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', sans-serif" data-pptx-page-role="content">
+  <rect id="bg" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="page-rail" data-pptx-bounds="0 0 48 720">
+    <rect x="0" y="0" width="48" height="720" fill="#6E0F3D"/>
+    <text x="24" y="700" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">07</text>
+  </g>
+
+  <g id="header" data-pptx-bounds="104 64 1112 92" font-weight="bold">
+    <text x="104" y="84" font-size="18" fill="#6E0F3D">PRODUTO 02 · XRAY</text>
+    <text x="104" y="138" font-size="42" fill="#1D1D1F">O Xray coloca a gestão de testes <tspan fill="#6E0F3D">dentro do Jira</tspan></text>
+  </g>
+
+  <g id="definition" data-pptx-bounds="104 164 1112 64">
+    <text x="104" y="186" font-size="24" fill="#1D1D1F">Aplicativo de gestão de testes do Jira: planeja, executa e rastreia testes<tspan x="104" dy="34">manuais e automatizados no mesmo lugar onde estão as histórias.</tspan></text>
+  </g>
+
+  <g id="xray-chain" data-pptx-bounds="104 256 1112 140">
+    <g id="node-requisito">
+      <rect x="104" y="256" width="230" height="140" fill="#F6F6F8"/>
+      <rect x="104" y="256" width="230" height="4" fill="#6E0F3D"/>
+      <use data-icon="tabler-outline/file-text" x="120" y="274" width="28" height="28" fill="#6E0F3D" stroke-width="2"/>
+      <text x="120" y="332" font-size="26" font-weight="bold" fill="#1D1D1F">Requisito</text>
+      <text x="120" y="360" font-size="18" fill="#5C5C63">História no Jira que<tspan x="120" dy="22">define o que entregar</tspan></text>
+    </g>
+    <g id="p07-arrow-1" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="rightArrow" data-pptx-frame="346 314 40 24" fill="#6E0F3D" stroke="none">
+<path d="M 346 320 L 374 320 L 374 314 L 386 326 L 374 338 L 374 332 L 346 332 Z"/>
+</g>
+    <g id="node-caso">
+      <rect x="398" y="256" width="230" height="140" fill="#F6F6F8"/>
+      <rect x="398" y="256" width="230" height="4" fill="#6E0F3D"/>
+      <use data-icon="tabler-outline/list-check" x="414" y="274" width="28" height="28" fill="#6E0F3D" stroke-width="2"/>
+      <text x="414" y="332" font-size="26" font-weight="bold" fill="#1D1D1F">Caso de teste</text>
+      <text x="414" y="360" font-size="18" fill="#5C5C63">O que e como validar<tspan x="414" dy="22">cada requisito</tspan></text>
+    </g>
+    <g id="p07-arrow-2" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="rightArrow" data-pptx-frame="640 314 40 24" fill="#6E0F3D" stroke="none">
+<path d="M 640 320 L 668 320 L 668 314 L 680 326 L 668 338 L 668 332 L 640 332 Z"/>
+</g>
+    <g id="node-execucao">
+      <rect x="692" y="256" width="230" height="140" fill="#F6F6F8"/>
+      <rect x="692" y="256" width="230" height="4" fill="#6E0F3D"/>
+      <use data-icon="tabler-outline/clipboard-check" x="708" y="274" width="28" height="28" fill="#6E0F3D" stroke-width="2"/>
+      <text x="708" y="332" font-size="26" font-weight="bold" fill="#1D1D1F">Execução</text>
+      <text x="708" y="360" font-size="18" fill="#5C5C63">Resultado manual ou<tspan x="708" dy="22">vindo do framework</tspan></text>
+    </g>
+    <g id="p07-arrow-3" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="rightArrow" data-pptx-frame="934 314 40 24" fill="#6E0F3D" stroke="none">
+<path d="M 934 320 L 962 320 L 962 314 L 974 326 L 962 338 L 962 332 L 934 332 Z"/>
+</g>
+    <g id="node-defeito">
+      <rect x="986" y="256" width="230" height="140" fill="#F6F6F8"/>
+      <rect x="986" y="256" width="230" height="4" fill="#6E0F3D"/>
+      <use data-icon="tabler-outline/bug" x="1002" y="274" width="28" height="28" fill="#6E0F3D" stroke-width="2"/>
+      <text x="1002" y="332" font-size="26" font-weight="bold" fill="#1D1D1F">Defeito</text>
+      <text x="1002" y="360" font-size="18" fill="#5C5C63">Bug aberto a partir<tspan x="1002" dy="22">da falha encontrada</tspan></text>
+    </g>
+  </g>
+
+  <g id="traceability" data-pptx-bounds="104 408 1112 68">
+    <g id="p07-traceability" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="leftRightArrow" data-pptx-frame="104 412 1112 20" fill="#6E0F3D" stroke="none">
+<path d="M 104 422 L 114 412 L 114 417 L 1206 417 L 1206 412 L 1216 422 L 1206 432 L 1206 427 L 114 427 L 114 432 Z"/>
+</g>
+    <text x="104" y="466" font-size="24" fill="#1D1D1F"><tspan font-weight="bold">Rastreabilidade ponta a ponta:</tspan> do requisito ao defeito, nos dois sentidos.</text>
+  </g>
+
+  <g id="capability-integracao" data-pptx-bounds="104 500 340 116">
+    <use data-icon="tabler-outline/rocket" x="104" y="504" width="28" height="28" fill="#6E0F3D" stroke-width="2"/>
+    <text x="144" y="528" font-size="24" font-weight="bold" fill="#1D1D1F">Manual e automatizado</text>
+    <text x="104" y="562" font-size="18" fill="#5C5C63">Resultados do framework entram<tspan x="104" dy="24">pela integração com o pipeline.</tspan></text>
+  </g>
+
+  <g id="capability-cobertura" data-pptx-bounds="468 500 380 116">
+    <use data-icon="tabler-outline/target" x="468" y="504" width="28" height="28" fill="#6E0F3D" stroke-width="2"/>
+    <text x="508" y="528" font-size="24" font-weight="bold" fill="#1D1D1F">Cobertura em tempo real</text>
+    <text x="468" y="562" font-size="18" fill="#5C5C63">Cobertura de cada requisito<tspan x="468" dy="24">atualizada a cada execução.</tspan></text>
+  </g>
+
+  <g id="capability-relatorios" data-pptx-bounds="872 500 344 116">
+    <use data-icon="tabler-outline/chart-bar" x="872" y="504" width="28" height="28" fill="#6E0F3D" stroke-width="2"/>
+    <text x="912" y="528" font-size="24" font-weight="bold" fill="#1D1D1F">Relatórios por release</text>
+    <text x="872" y="562" font-size="18" fill="#5C5C63">Visão da qualidade de cada<tspan x="872" dy="24">release em um só lugar.</tspan></text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="760 686 456 22">
+    <text x="1216" y="702" font-size="14" fill="#5C5C63" text-anchor="end">Squad de Automação de Testes · Uso interno</text>
+  </g>
+</svg>

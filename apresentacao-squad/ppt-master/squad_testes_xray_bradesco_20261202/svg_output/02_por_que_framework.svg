@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', sans-serif" data-pptx-page-role="content">
+  <rect id="bg" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="page-rail" data-pptx-bounds="0 0 48 720">
+    <rect x="0" y="0" width="48" height="720" fill="#CC092F"/>
+    <text x="24" y="700" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">02</text>
+  </g>
+
+  <g id="header" data-pptx-bounds="104 64 1112 144" font-weight="bold">
+    <text x="104" y="84" font-size="18" fill="#CC092F">PRODUTO 01 · POR QUE O FRAMEWORK EXISTE</text>
+    <text x="104" y="138" font-size="42" fill="#1D1D1F">Testes manuais e scripts isolados<tspan x="104" dy="50" fill="#CC092F">atrasam cada release</tspan></text>
+  </g>
+
+  <g id="column-labels" data-pptx-bounds="104 216 1112 36" font-size="18" font-weight="bold" fill="#5C5C63">
+    <text x="104" y="236">DOR</text>
+    <text x="452" y="236">HOJE</text>
+    <text x="876" y="236" fill="#CC092F">COM O FRAMEWORK</text>
+    <line x1="104" y1="250" x2="1216" y2="250" stroke="#1D1D1F" stroke-width="2"/>
+  </g>
+
+  <g id="pain-regressao" data-pptx-bounds="104 252 1112 84">
+    <rect x="860" y="252" width="356" height="84" fill="#F6F6F8"/>
+    <use data-icon="tabler-outline/clock" x="104" y="280" width="28" height="28" fill="#CC092F" stroke-width="2"/>
+    <text x="144" y="302" font-size="24" font-weight="bold" fill="#1D1D1F">Regressão manual lenta</text>
+    <text x="452" y="300" font-size="18" fill="#5C5C63">Dias de execução manual a cada release.</text>
+    <g id="p02-arrow-1" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="rightArrow" data-pptx-frame="820 285 28 18" fill="#CC092F" stroke="none">
+<path d="M 820 289.5 L 839 289.5 L 839 285 L 848 294 L 839 303 L 839 298.5 L 820 298.5 Z"/>
+</g>
+    <use data-icon="tabler-outline/circle-check" x="876" y="277" width="22" height="22" fill="#0E7A4B" stroke-width="2"/>
+    <text x="908" y="288" font-size="18" fill="#1D1D1F">Suíte automatizada roda no<tspan x="908" dy="24">pipeline em horas.</tspan></text>
+    <line x1="104" y1="336" x2="1216" y2="336" stroke="#E4E4E8" stroke-width="1"/>
+  </g>
+
+  <g id="pain-duplicados" data-pptx-bounds="104 336 1112 84">
+    <rect x="860" y="336" width="356" height="84" fill="#F6F6F8"/>
+    <use data-icon="tabler-outline/copy" x="104" y="364" width="28" height="28" fill="#CC092F" stroke-width="2"/>
+    <text x="144" y="386" font-size="24" font-weight="bold" fill="#1D1D1F">Scripts duplicados</text>
+    <text x="452" y="372" font-size="18" fill="#5C5C63">Cada squad cria e mantém a própria<tspan x="452" dy="24">automação.</tspan></text>
+    <g id="p02-arrow-2" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="rightArrow" data-pptx-frame="820 369 28 18" fill="#CC092F" stroke="none">
+<path d="M 820 373.5 L 839 373.5 L 839 369 L 848 378 L 839 387 L 839 382.5 L 820 382.5 Z"/>
+</g>
+    <use data-icon="tabler-outline/circle-check" x="876" y="361" width="22" height="22" fill="#0E7A4B" stroke-width="2"/>
+    <text x="908" y="372" font-size="18" fill="#1D1D1F">Um framework único, reutilizável<tspan x="908" dy="24">por todas as squads.</tspan></text>
+    <line x1="104" y1="420" x2="1216" y2="420" stroke="#E4E4E8" stroke-width="1"/>
+  </g>
+
+  <g id="pain-manutencao" data-pptx-bounds="104 420 1112 84">
+    <rect x="860" y="420" width="356" height="84" fill="#F6F6F8"/>
+    <use data-icon="tabler-outline/tool" x="104" y="448" width="28" height="28" fill="#CC092F" stroke-width="2"/>
+    <text x="144" y="470" font-size="24" font-weight="bold" fill="#1D1D1F">Manutenção cara</text>
+    <text x="452" y="468" font-size="18" fill="#5C5C63">Testes quebram a cada mudança de tela.</text>
+    <g id="p02-arrow-3" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="rightArrow" data-pptx-frame="820 453 28 18" fill="#CC092F" stroke="none">
+<path d="M 820 457.5 L 839 457.5 L 839 453 L 848 462 L 839 471 L 839 466.5 L 820 466.5 Z"/>
+</g>
+    <use data-icon="tabler-outline/circle-check" x="876" y="445" width="22" height="22" fill="#0E7A4B" stroke-width="2"/>
+    <text x="908" y="456" font-size="18" fill="#1D1D1F">Agente de IA corrige seletores<tspan x="908" dy="24">automaticamente.</tspan></text>
+    <line x1="104" y1="504" x2="1216" y2="504" stroke="#E4E4E8" stroke-width="1"/>
+  </g>
+
+  <g id="pain-diagnostico" data-pptx-bounds="104 504 1112 84">
+    <rect x="860" y="504" width="356" height="84" fill="#F6F6F8"/>
+    <use data-icon="tabler-outline/bug" x="104" y="532" width="28" height="28" fill="#CC092F" stroke-width="2"/>
+    <text x="144" y="541" font-size="24" font-weight="bold" fill="#1D1D1F">Falhas difíceis de<tspan x="144" dy="28">diagnosticar</tspan></text>
+    <text x="452" y="540" font-size="18" fill="#5C5C63">Horas para descobrir por que o teste<tspan x="452" dy="24">falhou.</tspan></text>
+    <g id="p02-arrow-4" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="rightArrow" data-pptx-frame="820 537 28 18" fill="#CC092F" stroke="none">
+<path d="M 820 541.5 L 839 541.5 L 839 537 L 848 546 L 839 555 L 839 550.5 L 820 550.5 Z"/>
+</g>
+    <use data-icon="tabler-outline/circle-check" x="876" y="529" width="22" height="22" fill="#0E7A4B" stroke-width="2"/>
+    <text x="908" y="540" font-size="18" fill="#1D1D1F">Agente classifica a falha e<tspan x="908" dy="24">sugere a causa.</tspan></text>
+    <line x1="104" y1="588" x2="1216" y2="588" stroke="#E4E4E8" stroke-width="1"/>
+  </g>
+
+  <g id="pain-evidencias" data-pptx-bounds="104 588 1112 84">
+    <rect x="860" y="588" width="356" height="84" fill="#F6F6F8"/>
+    <use data-icon="tabler-outline/file-search" x="104" y="616" width="28" height="28" fill="#CC092F" stroke-width="2"/>
+    <text x="144" y="638" font-size="24" font-weight="bold" fill="#1D1D1F">Evidências espalhadas</text>
+    <text x="452" y="636" font-size="18" fill="#5C5C63">Resultados em planilhas e prints soltos.</text>
+    <g id="p02-arrow-5" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="rightArrow" data-pptx-frame="820 621 28 18" fill="#CC092F" stroke="none">
+<path d="M 820 625.5 L 839 625.5 L 839 621 L 848 630 L 839 639 L 839 634.5 L 820 634.5 Z"/>
+</g>
+    <use data-icon="tabler-outline/circle-check" x="876" y="613" width="22" height="22" fill="#0E7A4B" stroke-width="2"/>
+    <text x="908" y="624" font-size="18" fill="#1D1D1F">Execuções publicadas direto<tspan x="908" dy="24">no Xray.</tspan></text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="760 686 456 22">
+    <text x="1216" y="702" font-size="14" fill="#5C5C63" text-anchor="end">Squad de Automação de Testes · Uso interno</text>
+  </g>
+</svg>

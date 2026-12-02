@@ -1,0 +1,618 @@
+{
+  "schema": "ppt-master.svg-quality-report.v1",
+  "stage": "final",
+  "target": "/home/user/Automa-o/apresentacao-squad/ppt-master/squad_testes_xray_bradesco_20261202",
+  "source_fingerprint": {
+    "algorithm": "sha256",
+    "digest": "314186b8247158a792c98210e11f1a19601362ea83b8b3e7dadec1efe3cecdbd",
+    "file_count": 8,
+    "files": [
+      {
+        "file": "01_capa.svg",
+        "sha256": "4c54cbaf181a390eb18aa33bedaf7004a21b52211413336907b30878591f73dd"
+      },
+      {
+        "file": "02_por_que_framework.svg",
+        "sha256": "c0f4654c6935fb0a963077911fedcb5a1c58f60eb309da25531ada0b546c220b"
+      },
+      {
+        "file": "03_beneficios.svg",
+        "sha256": "6c6418966cd10ae0c07a99cae87ab919225f526972c08bffa5a363006f1820e3"
+      },
+      {
+        "file": "04_agentes_ia.svg",
+        "sha256": "5a158e211289861978b873906c01bae0230473aa6ca9ca9bc8f46bcb5c5fc2b1"
+      },
+      {
+        "file": "05_custo_tokens.svg",
+        "sha256": "b359529b2ed9066bb86aeaf5ad2db06782ab7f94dafd61b919c01845731952ff"
+      },
+      {
+        "file": "06_adocao.svg",
+        "sha256": "6fea8acc8fd304acd6a25d690a09f3c98765f15efe1e9e68722e826410116e78"
+      },
+      {
+        "file": "07_xray.svg",
+        "sha256": "025db11aab7b542717bfb78fb3c3c5e95afbf1715e39bf68fcbfafca3b4d6953"
+      },
+      {
+        "file": "08_governanca_xray.svg",
+        "sha256": "f759ec45c274691df96fc5bdc21a3336359af63c18640a3125c0686098dd13cf"
+      }
+    ]
+  },
+  "summary": {
+    "total": 8,
+    "passed": 8,
+    "warnings": 0,
+    "errors": 0
+  },
+  "issue_types": {},
+  "categories": {
+    "blocking": {
+      "count": 0,
+      "issues": []
+    },
+    "introduced": {
+      "count": 0,
+      "issues": []
+    },
+    "inherited": {
+      "count": 0,
+      "issues": []
+    },
+    "source-import": {
+      "count": 0,
+      "summary": {
+        "warning_count": 0,
+        "by_code": {}
+      }
+    }
+  },
+  "drift": {
+    "colors": {},
+    "fonts": {},
+    "sizes": {
+      "220": [
+        "01_capa.svg"
+      ]
+    }
+  },
+  "carrier_receipt": {
+    "scope": "informational-not-a-quota",
+    "pages": 8,
+    "totals": {
+      "text_elements": 193,
+      "image_placements": 0,
+      "icons": 31,
+      "svg_geometry_elements": 69,
+      "preset_shapes": 13,
+      "page_frame_elements": 0,
+      "marker_uses": 0,
+      "inline_emphasis_runs": 18,
+      "gradient_uses": 0,
+      "filter_uses": 0,
+      "text_effects": 0
+    },
+    "pages_with": {
+      "images": 0,
+      "icons": 5,
+      "presets": 3,
+      "charts": 1,
+      "tables": 1,
+      "formulas": 0,
+      "inline_emphasis_runs": 6,
+      "gradient_uses": 0,
+      "filter_uses": 0,
+      "text_effects": 0
+    },
+    "relationship_pages": 8,
+    "geometry_elements": {
+      "circle": 8,
+      "ellipse": 0,
+      "line": 25,
+      "path": 1,
+      "polygon": 0,
+      "polyline": 0,
+      "rect": 35
+    },
+    "preset_names": {
+      "chevron": 3,
+      "homePlate": 1,
+      "leftRightArrow": 1,
+      "rightArrow": 8
+    },
+    "native_objects": {
+      "chart": 1,
+      "formula_block": 0,
+      "formula_inline": 0,
+      "other": 0,
+      "table": 1
+    },
+    "image_page_max_frame_share_range": []
+  },
+  "project_issues": {
+    "template": [],
+    "animation": [],
+    "illustration": [],
+    "communication_trace": [],
+    "pptx_structure": []
+  },
+  "files": [
+    {
+      "file": "01_capa.svg",
+      "path": "/home/user/Automa-o/apresentacao-squad/ppt-master/squad_testes_xray_bradesco_20261202/svg_output/01_capa.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 13,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 2,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 3,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "'Segoe UI', sans-serif"
+        ],
+        "text_elements": 13,
+        "tspan_elements": 3,
+        "sparse_typography_sizes": {
+          "220": 1
+        }
+      },
+      "passed": true,
+      "source_sha256": "4c54cbaf181a390eb18aa33bedaf7004a21b52211413336907b30878591f73dd"
+    },
+    {
+      "file": "02_por_que_framework.svg",
+      "path": "/home/user/Automa-o/apresentacao-squad/ppt-master/squad_testes_xray_bradesco_20261202/svg_output/02_por_que_framework.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 22,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 10,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 7,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 5,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 5,
+            "preset_names": {
+              "rightArrow": 5
+            },
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "'Segoe UI', sans-serif"
+        ],
+        "text_elements": 22,
+        "tspan_elements": 9
+      },
+      "passed": true,
+      "source_sha256": "c0f4654c6935fb0a963077911fedcb5a1c58f60eb309da25531ada0b546c220b"
+    },
+    {
+      "file": "03_beneficios.svg",
+      "path": "/home/user/Automa-o/apresentacao-squad/ppt-master/squad_testes_xray_bradesco_20261202/svg_output/03_beneficios.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 23,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 3,
+          "effects": {
+            "inline_emphasis_runs": 3,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 2,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 5,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "'Segoe UI', sans-serif"
+        ],
+        "text_elements": 23,
+        "tspan_elements": 11
+      },
+      "passed": true,
+      "source_sha256": "6c6418966cd10ae0c07a99cae87ab919225f526972c08bffa5a363006f1820e3"
+    },
+    {
+      "file": "04_agentes_ia.svg",
+      "path": "/home/user/Automa-o/apresentacao-squad/ppt-master/squad_testes_xray_bradesco_20261202/svg_output/04_agentes_ia.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 21,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 5,
+          "effects": {
+            "inline_emphasis_runs": 2,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 4,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 0,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 4,
+            "preset_names": {
+              "chevron": 3,
+              "homePlate": 1
+            },
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "'Segoe UI', sans-serif"
+        ],
+        "text_elements": 21,
+        "tspan_elements": 20
+      },
+      "passed": true,
+      "source_sha256": "5a158e211289861978b873906c01bae0230473aa6ca9ca9bc8f46bcb5c5fc2b1"
+    },
+    {
+      "file": "05_custo_tokens.svg",
+      "path": "/home/user/Automa-o/apresentacao-squad/ppt-master/squad_testes_xray_bradesco_20261202/svg_output/05_custo_tokens.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 39,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 4,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 4,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 7,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 1,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "'Segoe UI', sans-serif"
+        ],
+        "text_elements": 39,
+        "tspan_elements": 5
+      },
+      "passed": true,
+      "source_sha256": "b359529b2ed9066bb86aeaf5ad2db06782ab7f94dafd61b919c01845731952ff"
+    },
+    {
+      "file": "06_adocao.svg",
+      "path": "/home/user/Automa-o/apresentacao-squad/ppt-master/squad_testes_xray_bradesco_20261202/svg_output/06_adocao.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 28,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 4,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 2,
+              "circle": 8,
+              "ellipse": 0,
+              "line": 3,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 1
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 1,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "'Segoe UI', sans-serif"
+        ],
+        "text_elements": 28,
+        "tspan_elements": 6
+      },
+      "passed": true,
+      "source_sha256": "6fea8acc8fd304acd6a25d690a09f3c98765f15efe1e9e68722e826410116e78"
+    },
+    {
+      "file": "07_xray.svg",
+      "path": "/home/user/Automa-o/apresentacao-squad/ppt-master/squad_testes_xray_bradesco_20261202/svg_output/07_xray.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 20,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 7,
+          "effects": {
+            "inline_emphasis_runs": 2,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 10,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 0,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 4,
+            "preset_names": {
+              "leftRightArrow": 1,
+              "rightArrow": 3
+            },
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "'Segoe UI', sans-serif"
+        ],
+        "text_elements": 20,
+        "tspan_elements": 10
+      },
+      "passed": true,
+      "source_sha256": "025db11aab7b542717bfb78fb3c3c5e95afbf1715e39bf68fcbfafca3b4d6953"
+    },
+    {
+      "file": "08_governanca_xray.svg",
+      "path": "/home/user/Automa-o/apresentacao-squad/ppt-master/squad_testes_xray_bradesco_20261202/svg_output/08_governanca_xray.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 27,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 6,
+          "effects": {
+            "inline_emphasis_runs": 3,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 4,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 2,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "'Segoe UI', sans-serif"
+        ],
+        "text_elements": 27,
+        "tspan_elements": 9
+      },
+      "passed": true,
+      "source_sha256": "f759ec45c274691df96fc5bdc21a3336359af63c18640a3125c0686098dd13cf"
+    }
+  ]
+}

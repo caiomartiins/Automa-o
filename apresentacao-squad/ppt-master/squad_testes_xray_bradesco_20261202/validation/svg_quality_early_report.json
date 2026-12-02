@@ -1,0 +1,441 @@
+{
+  "schema": "ppt-master.svg-quality-report.v1",
+  "stage": "early",
+  "target": "/home/user/Automa-o/apresentacao-squad/ppt-master/squad_testes_xray_bradesco_20261202",
+  "source_fingerprint": {
+    "algorithm": "sha256",
+    "digest": "5f62d1c5757f93b7fbf90665be9ca6c162301b8123d9430915a89d933037b8a1",
+    "file_count": 5,
+    "files": [
+      {
+        "file": "01_capa.svg",
+        "sha256": "7734eafefc34396fa35c96d4bf286fe616505aa84baa868b11ad6cc68b3436f8"
+      },
+      {
+        "file": "02_por_que_framework.svg",
+        "sha256": "c0f4654c6935fb0a963077911fedcb5a1c58f60eb309da25531ada0b546c220b"
+      },
+      {
+        "file": "03_beneficios.svg",
+        "sha256": "6c6418966cd10ae0c07a99cae87ab919225f526972c08bffa5a363006f1820e3"
+      },
+      {
+        "file": "04_agentes_ia.svg",
+        "sha256": "4c333239ecb2cd4a2b69876beee46d9432d4ad30322393e40faaf9c27ec60f1a"
+      },
+      {
+        "file": "05_custo_tokens.svg",
+        "sha256": "e542345d70006cc2a770e9eae050824e9c38cc2bd57b22fdf5ef06495dbfbca2"
+      }
+    ]
+  },
+  "summary": {
+    "total": 5,
+    "passed": 3,
+    "warnings": 2,
+    "errors": 0
+  },
+  "issue_types": {},
+  "categories": {
+    "blocking": {
+      "count": 0,
+      "issues": []
+    },
+    "introduced": {
+      "count": 2,
+      "issues": [
+        {
+          "file": "01_capa.svg",
+          "message": "<text> (x=640, y=444; text='Automação com agente…') exceeds <g id=\"products\"> data-pptx-bounds on the horizontal axis: content (640.0, 428.7)-(1227.8, 450.3), container (584.0, 330.0)-(1216.0, 560.0), overflow horizontal 1.9%, vertical 0.0% (error above 5%); expand the root module bounds into available non-overlapping space; otherwise reflow the text; ≈11.1 px per mixed char at 18px incl. headroom; ≈56 chars fit in 632 px"
+        },
+        {
+          "file": "04_agentes_ia.svg",
+          "message": "<text> (x=376, y=422; text='Transforma o caso em…') exceeds <g id=\"agent-scripts\"> data-pptx-bounds on the horizontal axis: content (376.0, 401.6)-(625.1, 498.4), container (376.0, 320.0)-(624.0, 588.0), overflow horizontal 0.5%, vertical 0.0% (error above 5%); expand the root module bounds into available non-overlapping space; otherwise reflow the text; ≈14.7 px per Latin char at 24px incl. headroom; ≈16 chars fit in 248 px"
+        }
+      ]
+    },
+    "inherited": {
+      "count": 0,
+      "issues": []
+    },
+    "source-import": {
+      "count": 0,
+      "summary": {
+        "warning_count": 0,
+        "by_code": {}
+      }
+    }
+  },
+  "drift": {
+    "colors": {},
+    "fonts": {},
+    "sizes": {
+      "220": [
+        "01_capa.svg"
+      ]
+    }
+  },
+  "carrier_receipt": {
+    "scope": "informational-not-a-quota",
+    "pages": 5,
+    "totals": {
+      "text_elements": 118,
+      "image_placements": 0,
+      "icons": 18,
+      "svg_geometry_elements": 39,
+      "preset_shapes": 9,
+      "page_frame_elements": 0,
+      "marker_uses": 0,
+      "inline_emphasis_runs": 9,
+      "gradient_uses": 0,
+      "filter_uses": 0,
+      "text_effects": 0
+    },
+    "pages_with": {
+      "images": 0,
+      "icons": 3,
+      "presets": 2,
+      "charts": 0,
+      "tables": 1,
+      "formulas": 0,
+      "inline_emphasis_runs": 3,
+      "gradient_uses": 0,
+      "filter_uses": 0,
+      "text_effects": 0
+    },
+    "relationship_pages": 8,
+    "geometry_elements": {
+      "circle": 0,
+      "ellipse": 0,
+      "line": 20,
+      "path": 0,
+      "polygon": 0,
+      "polyline": 0,
+      "rect": 19
+    },
+    "preset_names": {
+      "chevron": 3,
+      "homePlate": 1,
+      "rightArrow": 5
+    },
+    "native_objects": {
+      "chart": 0,
+      "formula_block": 0,
+      "formula_inline": 0,
+      "other": 0,
+      "table": 1
+    },
+    "image_page_max_frame_share_range": []
+  },
+  "project_issues": {
+    "template": [],
+    "animation": [],
+    "illustration": [],
+    "communication_trace": [],
+    "pptx_structure": []
+  },
+  "files": [
+    {
+      "file": "01_capa.svg",
+      "path": "/home/user/Automa-o/apresentacao-squad/ppt-master/squad_testes_xray_bradesco_20261202/svg_output/01_capa.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "<text> (x=640, y=444; text='Automação com agente…') exceeds <g id=\"products\"> data-pptx-bounds on the horizontal axis: content (640.0, 428.7)-(1227.8, 450.3), container (584.0, 330.0)-(1216.0, 560.0), overflow horizontal 1.9%, vertical 0.0% (error above 5%); expand the root module bounds into available non-overlapping space; otherwise reflow the text; ≈11.1 px per mixed char at 18px incl. headroom; ≈56 chars fit in 632 px"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 13,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 2,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 3,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "'Segoe UI', sans-serif"
+        ],
+        "text_elements": 13,
+        "tspan_elements": 2,
+        "sparse_typography_sizes": {
+          "220": 1
+        }
+      },
+      "passed": true,
+      "source_sha256": "7734eafefc34396fa35c96d4bf286fe616505aa84baa868b11ad6cc68b3436f8"
+    },
+    {
+      "file": "02_por_que_framework.svg",
+      "path": "/home/user/Automa-o/apresentacao-squad/ppt-master/squad_testes_xray_bradesco_20261202/svg_output/02_por_que_framework.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 22,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 10,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 7,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 5,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 5,
+            "preset_names": {
+              "rightArrow": 5
+            },
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "'Segoe UI', sans-serif"
+        ],
+        "text_elements": 22,
+        "tspan_elements": 9
+      },
+      "passed": true,
+      "source_sha256": "c0f4654c6935fb0a963077911fedcb5a1c58f60eb309da25531ada0b546c220b"
+    },
+    {
+      "file": "03_beneficios.svg",
+      "path": "/home/user/Automa-o/apresentacao-squad/ppt-master/squad_testes_xray_bradesco_20261202/svg_output/03_beneficios.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 23,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 3,
+          "effects": {
+            "inline_emphasis_runs": 3,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 2,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 5,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "'Segoe UI', sans-serif"
+        ],
+        "text_elements": 23,
+        "tspan_elements": 11
+      },
+      "passed": true,
+      "source_sha256": "6c6418966cd10ae0c07a99cae87ab919225f526972c08bffa5a363006f1820e3"
+    },
+    {
+      "file": "04_agentes_ia.svg",
+      "path": "/home/user/Automa-o/apresentacao-squad/ppt-master/squad_testes_xray_bradesco_20261202/svg_output/04_agentes_ia.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "<text> (x=376, y=422; text='Transforma o caso em…') exceeds <g id=\"agent-scripts\"> data-pptx-bounds on the horizontal axis: content (376.0, 401.6)-(625.1, 498.4), container (376.0, 320.0)-(624.0, 588.0), overflow horizontal 0.5%, vertical 0.0% (error above 5%); expand the root module bounds into available non-overlapping space; otherwise reflow the text; ≈14.7 px per Latin char at 24px incl. headroom; ≈16 chars fit in 248 px"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 21,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 5,
+          "effects": {
+            "inline_emphasis_runs": 2,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 4,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 0,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 4,
+            "preset_names": {
+              "chevron": 3,
+              "homePlate": 1
+            },
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "'Segoe UI', sans-serif"
+        ],
+        "text_elements": 21,
+        "tspan_elements": 20
+      },
+      "passed": true,
+      "source_sha256": "4c333239ecb2cd4a2b69876beee46d9432d4ad30322393e40faaf9c27ec60f1a"
+    },
+    {
+      "file": "05_custo_tokens.svg",
+      "path": "/home/user/Automa-o/apresentacao-squad/ppt-master/squad_testes_xray_bradesco_20261202/svg_output/05_custo_tokens.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 39,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 4,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 4,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 7,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 1,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "'Segoe UI', sans-serif"
+        ],
+        "text_elements": 39,
+        "tspan_elements": 5
+      },
+      "passed": true,
+      "source_sha256": "e542345d70006cc2a770e9eae050824e9c38cc2bd57b22fdf5ef06495dbfbca2"
+    }
+  ]
+}

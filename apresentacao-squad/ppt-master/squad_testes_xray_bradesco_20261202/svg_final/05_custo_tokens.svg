@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', sans-serif" data-pptx-page-role="content">
+  <rect id="bg" x="0" y="0" width="1280" height="720" fill="#FFFFFF" />
+
+  <g id="page-rail" data-pptx-bounds="0 0 48 720">
+    <rect x="0" y="0" width="48" height="720" fill="#CC092F" />
+    <text x="24" y="700" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">05</text>
+  </g>
+
+  <g id="header" data-pptx-bounds="104 64 1112 92" font-weight="bold">
+    <text x="104" y="84" font-size="18" fill="#CC092F">PRODUTO 01 · CUSTO E TOKENS DOS AGENTES</text>
+    <text x="104" y="138" font-size="42" fill="#1D1D1F">Agentes de IA custam <tspan fill="#6E0F3D">R$ 0,28 por execução</tspan></text>
+  </g>
+
+  <g id="agents-cost-table" data-pptx-bounds="104 200 700 344" data-pptx-replace-with="table" data-pptx-fallback-sha256="0015ee8a9baa1ed24756a16fc86fad97cd53725971c5adc3dfa70c8f10fed148">
+    <metadata type="application/json">{"schema": "ppt-master.semantic-table.v2", "name": "agents-cost-table", "x": 104, "y": 200, "width": 700, "height": 344, "column_widths": [280, 170, 130, 120], "row_heights": [44, 60, 60, 60, 60, 60], "header_rows": 1, "style": {"font_family": "Segoe UI", "font_size": 24, "header_font_size": 18, "band_row": false, "header_text": "#5C5C63", "body_text": "#1D1D1F", "valign": "middle"}, "defaults": {"cell": {"padding": {"left": 0, "right": 0, "top": 0, "bottom": 0}, "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "solid", "color": "#E4E4E8", "width": 1}}}}, "cell_styles": {"head-l": {"bold": true, "align": "l", "borders": {"bottom": {"style": "solid", "color": "#1D1D1F", "width": 2}}}, "head-r": {"bold": true, "align": "r", "borders": {"bottom": {"style": "solid", "color": "#1D1D1F", "width": 2}}}, "num": {"align": "r"}, "last-l": {"align": "l", "borders": {"bottom": {"style": "solid", "color": "#1D1D1F", "width": 2}}}, "last-num": {"align": "r", "borders": {"bottom": {"style": "solid", "color": "#1D1D1F", "width": 2}}}, "total-l": {"align": "l", "bold": true, "borders": {"bottom": {"style": "none"}}}, "total-num": {"align": "r", "bold": true, "borders": {"bottom": {"style": "none"}}}}, "columns": [{"text": "AGENTE", "cell_style": "head-l"}, {"text": "EXECUÇÕES/MÊS", "cell_style": "head-r"}, {"text": "TOKENS/MÊS", "cell_style": "head-r"}, {"text": "CUSTO/MÊS", "cell_style": "head-r"}], "rows": [[{"text": "Gerador de casos", "align": "l"}, {"text": "6.000", "cell_style": "num"}, {"text": "18 mi", "cell_style": "num"}, {"text": "R$ 1.800", "cell_style": "num"}], [{"text": "Gerador de scripts", "align": "l"}, {"text": "4.500", "cell_style": "num"}, {"text": "27 mi", "cell_style": "num"}, {"text": "R$ 2.700", "cell_style": "num"}], [{"text": "Analisador de falhas", "align": "l"}, {"text": "9.000", "cell_style": "num"}, {"text": "13,5 mi", "cell_style": "num"}, {"text": "R$ 1.350", "cell_style": "num"}], [{"text": "Auto-correção", "cell_style": "last-l"}, {"text": "3.000", "cell_style": "last-num"}, {"text": "4,5 mi", "cell_style": "last-num"}, {"text": "R$ 450", "cell_style": "last-num"}], [{"text": "Total", "cell_style": "total-l"}, {"text": "22.500", "cell_style": "total-num"}, {"text": "63 mi", "cell_style": "total-num"}, {"text": "R$ 6.300", "cell_style": "total-num"}]]}</metadata>
+    <g id="agents-cost-table-header" font-size="18" font-weight="bold" fill="#5C5C63">
+      <text x="104" y="228">AGENTE</text>
+      <text x="554" y="228" text-anchor="end">EXECUÇÕES/MÊS</text>
+      <text x="684" y="228" text-anchor="end">TOKENS/MÊS</text>
+      <text x="804" y="228" text-anchor="end">CUSTO/MÊS</text>
+    </g>
+    <line x1="104" y1="244" x2="804" y2="244" stroke="#1D1D1F" stroke-width="2" />
+    <g id="agents-cost-table-body" font-size="24" fill="#1D1D1F">
+      <text x="104" y="282">Gerador de casos</text>
+      <text x="554" y="282" text-anchor="end">6.000</text>
+      <text x="684" y="282" text-anchor="end">18 mi</text>
+      <text x="804" y="282" text-anchor="end">R$ 1.800</text>
+      <text x="104" y="342">Gerador de scripts</text>
+      <text x="554" y="342" text-anchor="end">4.500</text>
+      <text x="684" y="342" text-anchor="end">27 mi</text>
+      <text x="804" y="342" text-anchor="end">R$ 2.700</text>
+      <text x="104" y="402">Analisador de falhas</text>
+      <text x="554" y="402" text-anchor="end">9.000</text>
+      <text x="684" y="402" text-anchor="end">13,5 mi</text>
+      <text x="804" y="402" text-anchor="end">R$ 1.350</text>
+      <text x="104" y="462">Auto-correção</text>
+      <text x="554" y="462" text-anchor="end">3.000</text>
+      <text x="684" y="462" text-anchor="end">4,5 mi</text>
+      <text x="804" y="462" text-anchor="end">R$ 450</text>
+    </g>
+    <line x1="104" y1="304" x2="804" y2="304" stroke="#E4E4E8" stroke-width="1" />
+    <line x1="104" y1="364" x2="804" y2="364" stroke="#E4E4E8" stroke-width="1" />
+    <line x1="104" y1="424" x2="804" y2="424" stroke="#E4E4E8" stroke-width="1" />
+    <line x1="104" y1="484" x2="804" y2="484" stroke="#1D1D1F" stroke-width="2" />
+    <g id="agents-cost-table-total" font-size="24" font-weight="bold" fill="#1D1D1F">
+      <text x="104" y="522">Total</text>
+      <text x="554" y="522" text-anchor="end">22.500</text>
+      <text x="684" y="522" text-anchor="end">63 mi</text>
+      <text x="804" y="522" text-anchor="end">R$ 6.300</text>
+    </g>
+  </g>
+
+  <g id="cost-hero" data-pptx-bounds="836 200 380 176" fill="#FFFFFF">
+    <rect x="836" y="200" width="380" height="176" fill="#CC092F" />
+    <text x="864" y="236" font-size="18" font-weight="bold">CUSTO TOTAL DOS AGENTES</text>
+    <text x="864" y="310" font-size="80" font-weight="bold"><tspan font-size="30">R$ </tspan>6.300</text>
+    <text font-size="18" x="864" y="342">por mês, somando os</text><text font-size="18" x="864" y="364">quatro agentes</text></g>
+
+  <g id="cost-indicators" data-pptx-bounds="836 392 380 152">
+    <g id="indicator-execucao">
+      <text x="836" y="423" font-size="18" fill="#5C5C63">Custo por execução</text>
+      <text x="1216" y="427" font-size="30" font-weight="bold" fill="#6E0F3D" text-anchor="end">R$ 0,28</text>
+      <line x1="836" y1="440" x2="1216" y2="440" stroke="#E4E4E8" stroke-width="1" />
+    </g>
+    <g id="indicator-tokens">
+      <text x="836" y="471" font-size="18" fill="#5C5C63">Tokens por execução</text>
+      <text x="1216" y="475" font-size="30" font-weight="bold" fill="#1D1D1F" text-anchor="end">2.800</text>
+      <line x1="836" y1="488" x2="1216" y2="488" stroke="#E4E4E8" stroke-width="1" />
+    </g>
+    <g id="indicator-hora">
+      <text x="836" y="519" font-size="18" fill="#5C5C63">Custo por hora poupada</text>
+      <text x="1216" y="523" font-size="30" font-weight="bold" fill="#1D1D1F" text-anchor="end">R$ 2,63</text>
+    </g>
+  </g>
+
+  <g id="takeaway" data-pptx-bounds="104 566 1112 56">
+    <rect x="104" y="572" width="48" height="4" fill="#CC092F" />
+    <text x="104" y="610" font-size="30" font-weight="bold" fill="#1D1D1F"><tspan fill="#CC092F">R$ 6.300 por mês</tspan> para poupar <tspan fill="#CC092F">2.400 horas</tspan> de teste manual.</text>
+  </g>
+
+  <g id="premise" data-pptx-bounds="104 630 1112 24">
+    <text x="104" y="648" font-size="18" fill="#5C5C63">Valores estimados. Premissa: R$ 100 por milhão de tokens (preço médio entre os modelos usados).</text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="760 686 456 22">
+    <text x="1216" y="702" font-size="14" fill="#5C5C63" text-anchor="end">Squad de Automação de Testes · Uso interno</text>
+  </g>
+</svg>

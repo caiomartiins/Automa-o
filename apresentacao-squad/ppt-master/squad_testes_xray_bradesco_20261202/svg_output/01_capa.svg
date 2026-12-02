@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', sans-serif" data-pptx-page-role="cover">
+  <rect id="bg" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="hero-volume" data-pptx-bounds="0 0 520 720" fill="#FFFFFF">
+    <rect x="0" y="0" width="520" height="720" fill="#CC092F"/>
+    <text x="64" y="96" font-size="18" font-weight="bold">SQUAD DE AUTOMAÇÃO DE TESTES</text>
+    <line x1="64" y1="122" x2="160" y2="122" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="52" y="452" font-size="220" font-weight="bold">45</text>
+    <text x="64" y="526" font-size="60" font-weight="bold">mil</text>
+    <text x="64" y="570" font-size="18">testes automatizados executados<tspan x="64" dy="24">por mês · valor estimado</tspan></text>
+    <text x="64" y="676" font-size="14">Portfólio da squad · Uso interno</text>
+  </g>
+
+  <g id="title" data-pptx-bounds="584 130 632 156">
+    <text x="584" y="190" font-size="60" font-weight="bold" fill="#1D1D1F">Testar mais rápido,<tspan x="584" dy="72" fill="#CC092F">com governança</tspan></text>
+  </g>
+
+  <g id="products" data-pptx-bounds="584 330 632 256">
+    <text x="584" y="350" font-size="18" font-weight="bold" fill="#CC092F">OS DOIS PRODUTOS DA SQUAD</text>
+    <g id="product-1">
+      <line x1="584" y1="372" x2="1216" y2="372" stroke="#E4E4E8" stroke-width="1"/>
+      <text x="584" y="414" font-size="26" font-weight="bold" fill="#CC092F">01</text>
+      <text x="640" y="414" font-size="26" font-weight="bold" fill="#1D1D1F">Framework de Automação de Testes</text>
+      <text x="640" y="444" font-size="18" fill="#5C5C63">Automação com agentes de IA, usada por<tspan x="640" dy="24">320 pessoas em 28 squads.</tspan></text>
+    </g>
+    <g id="product-2">
+      <line x1="584" y1="500" x2="1216" y2="500" stroke="#E4E4E8" stroke-width="1"/>
+      <text x="584" y="542" font-size="26" font-weight="bold" fill="#6E0F3D">02</text>
+      <text x="640" y="542" font-size="26" font-weight="bold" fill="#1D1D1F">Governança do Xray</text>
+      <text x="640" y="572" font-size="18" fill="#5C5C63">Gestão de testes padronizada e rastreável dentro do Jira.</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', sans-serif" data-pptx-page-role="content">
+  <rect id="bg" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="page-rail" data-pptx-bounds="0 0 48 720">
+    <rect x="0" y="0" width="48" height="720" fill="#CC092F"/>
+    <text x="24" y="700" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">03</text>
+  </g>
+
+  <g id="header" data-pptx-bounds="104 64 1112 92" font-weight="bold">
+    <text x="104" y="84" font-size="18" fill="#CC092F">PRODUTO 01 · BENEFÍCIOS DO FRAMEWORK</text>
+    <text x="104" y="138" font-size="42" fill="#1D1D1F">Regressão completa cai de 3 dias para <tspan fill="#6E0F3D">4 horas</tspan></text>
+  </g>
+
+  <g id="kpi-band" data-pptx-bounds="104 180 1112 254">
+    <text x="1216" y="200" font-size="14" fill="#5C5C63" text-anchor="end">Valores estimados</text>
+    <line x1="104" y1="216" x2="1216" y2="216" stroke="#1D1D1F" stroke-width="2"/>
+    <line x1="334" y1="240" x2="334" y2="408" stroke="#E4E4E8" stroke-width="1"/>
+    <line x1="584" y1="240" x2="584" y2="408" stroke="#E4E4E8" stroke-width="1"/>
+    <line x1="854" y1="240" x2="854" y2="408" stroke="#E4E4E8" stroke-width="1"/>
+    <line x1="104" y1="430" x2="1216" y2="430" stroke="#E4E4E8" stroke-width="1"/>
+    <g id="kpi-regressao">
+      <text x="104" y="318" font-size="80" font-weight="bold" fill="#6E0F3D">4<tspan font-size="30"> h</tspan></text>
+      <text x="104" y="362" font-size="18" font-weight="bold" fill="#1D1D1F">Regressão completa</text>
+      <text x="104" y="390" font-size="18" fill="#5C5C63">Antes: 3 dias de execução<tspan x="104" dy="24">manual.</tspan></text>
+    </g>
+    <g id="kpi-cobertura">
+      <text x="358" y="318" font-size="80" font-weight="bold" fill="#CC092F">68%</text>
+      <text x="358" y="362" font-size="18" font-weight="bold" fill="#1D1D1F">Cobertura automatizada</text>
+      <text x="358" y="390" font-size="18" fill="#5C5C63">Antes: 25% dos casos<tspan x="358" dy="24">de regressão.</tspan></text>
+    </g>
+    <g id="kpi-defeitos">
+      <text x="608" y="318" font-size="80" font-weight="bold" fill="#CC092F">−40%</text>
+      <text x="608" y="362" font-size="18" font-weight="bold" fill="#1D1D1F">Defeitos em produção</text>
+      <text x="608" y="390" font-size="18" fill="#5C5C63">Comparado ao ano<tspan x="608" dy="24">anterior à adoção.</tspan></text>
+    </g>
+    <g id="kpi-horas">
+      <text x="878" y="318" font-size="80" font-weight="bold" fill="#CC092F">2.400<tspan font-size="30"> h</tspan></text>
+      <text x="878" y="362" font-size="18" font-weight="bold" fill="#1D1D1F">Horas poupadas por mês</text>
+      <text x="878" y="390" font-size="18" fill="#5C5C63">Tempo de teste manual liberado.</text>
+    </g>
+  </g>
+
+  <g id="benefit-padrao" data-pptx-bounds="104 466 340 194">
+    <use data-icon="tabler-outline/checklist" x="104" y="472" width="32" height="32" fill="#CC092F" stroke-width="2"/>
+    <text x="148" y="498" font-size="24" font-weight="bold" fill="#1D1D1F">Padrão único</text>
+    <text x="104" y="546" font-size="24" fill="#1D1D1F">Mesma estrutura e boas<tspan x="104" dy="34">práticas, com componentes</tspan><tspan x="104" dy="34">reaproveitados entre squads.</tspan></text>
+  </g>
+
+  <g id="benefit-cicd" data-pptx-bounds="468 466 380 194">
+    <use data-icon="tabler-outline/rocket" x="468" y="472" width="32" height="32" fill="#CC092F" stroke-width="2"/>
+    <text x="512" y="498" font-size="24" font-weight="bold" fill="#1D1D1F">Integração com CI/CD</text>
+    <text x="468" y="546" font-size="24" fill="#1D1D1F">Testes rodam a cada commit<tspan x="468" dy="34">e barram versões com falha.</tspan></text>
+  </g>
+
+  <g id="benefit-evidencias" data-pptx-bounds="872 466 344 194">
+    <use data-icon="tabler-outline/link" x="872" y="472" width="32" height="32" fill="#CC092F" stroke-width="2"/>
+    <text x="916" y="498" font-size="24" font-weight="bold" fill="#1D1D1F">Evidências no Xray</text>
+    <text x="872" y="546" font-size="24" fill="#1D1D1F">Cada execução publica<tspan x="872" dy="34">resultado e evidência</tspan><tspan x="872" dy="34">direto no Xray.</tspan></text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="760 686 456 22">
+    <text x="1216" y="702" font-size="14" fill="#5C5C63" text-anchor="end">Squad de Automação de Testes · Uso interno</text>
+  </g>
+</svg>

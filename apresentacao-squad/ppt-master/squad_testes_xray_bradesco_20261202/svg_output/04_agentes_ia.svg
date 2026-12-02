@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', sans-serif" data-pptx-page-role="content">
+  <rect id="bg" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="page-rail" data-pptx-bounds="0 0 48 720">
+    <rect x="0" y="0" width="48" height="720" fill="#CC092F"/>
+    <text x="24" y="700" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">04</text>
+  </g>
+
+  <g id="header" data-pptx-bounds="104 64 1112 144" font-weight="bold">
+    <text x="104" y="84" font-size="18" fill="#CC092F">PRODUTO 01 · AGENTES DE IA</text>
+    <text x="104" y="138" font-size="42" fill="#1D1D1F">Quatro agentes de IA cobrem<tspan x="104" dy="50">o <tspan fill="#CC092F">ciclo de vida do teste</tspan></tspan></text>
+  </g>
+
+  <g id="esteira" data-pptx-bounds="104 224 1112 72">
+    <g id="p04-stage-1" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="homePlate" data-pptx-frame="104 230 294 60" fill="#CC092F" stroke="none">
+<path d="M 104 230 L 368 230 L 398 260 L 368 290 L 104 290 Z"/>
+</g>
+    <g id="p04-stage-2" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="chevron" data-pptx-frame="376 230 294 60" fill="#CC092F" stroke="none">
+<path d="M 376 230 L 640 230 L 670 260 L 640 290 L 376 290 L 406 260 Z"/>
+</g>
+    <g id="p04-stage-3" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="chevron" data-pptx-frame="648 230 294 60" fill="#CC092F" stroke="none">
+<path d="M 648 230 L 912 230 L 942 260 L 912 290 L 648 290 L 678 260 Z"/>
+</g>
+    <g id="p04-stage-4" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="chevron" data-pptx-frame="920 230 294 60" fill="#CC092F" stroke="none">
+<path d="M 920 230 L 1184 230 L 1214 260 L 1184 290 L 920 290 L 950 260 Z"/>
+</g>
+    <g id="stage-labels" font-size="18" font-weight="bold" fill="#FFFFFF">
+      <use data-icon="tabler-outline/file-text" x="128" y="248" width="24" height="24" fill="#FFFFFF" stroke-width="2"/>
+      <text x="162" y="267">01 · Especificar</text>
+      <use data-icon="tabler-outline/code" x="420" y="248" width="24" height="24" fill="#FFFFFF" stroke-width="2"/>
+      <text x="454" y="267">02 · Automatizar</text>
+      <use data-icon="tabler-outline/bug" x="692" y="248" width="24" height="24" fill="#FFFFFF" stroke-width="2"/>
+      <text x="726" y="267">03 · Analisar</text>
+      <use data-icon="tabler-outline/wand" x="964" y="248" width="24" height="24" fill="#FFFFFF" stroke-width="2"/>
+      <text x="998" y="267">04 · Manter</text>
+    </g>
+  </g>
+
+  <g id="agent-casos" data-pptx-bounds="104 320 248 268">
+    <text x="104" y="346" font-size="26" font-weight="bold" fill="#1D1D1F">Gerador<tspan x="104" dy="32">de casos</tspan></text>
+    <text x="104" y="422" font-size="24" fill="#1D1D1F">Lê a história no<tspan x="104" dy="34">Jira e propõe os</tspan><tspan x="104" dy="34">casos de teste.</tspan></text>
+    <text x="104" y="556" font-size="18" fill="#5C5C63">Entrega:<tspan x="104" dy="24" font-weight="bold" fill="#1D1D1F">casos no Xray</tspan></text>
+  </g>
+
+  <g id="agent-scripts" data-pptx-bounds="376 320 248 268">
+    <text x="376" y="346" font-size="26" font-weight="bold" fill="#1D1D1F">Gerador<tspan x="376" dy="32">de scripts</tspan></text>
+    <text x="376" y="422" font-size="24" fill="#1D1D1F">Transforma o caso<tspan x="376" dy="34">em código no padrão</tspan><tspan x="376" dy="34">do framework.</tspan></text>
+    <text x="376" y="556" font-size="18" fill="#5C5C63">Entrega:<tspan x="376" dy="24" font-weight="bold" fill="#1D1D1F">script para revisão</tspan></text>
+  </g>
+
+  <g id="agent-falhas" data-pptx-bounds="648 320 248 268">
+    <text x="648" y="346" font-size="26" font-weight="bold" fill="#1D1D1F">Analisador<tspan x="648" dy="32">de falhas</tspan></text>
+    <text x="648" y="422" font-size="24" fill="#1D1D1F">Classifica cada<tspan x="648" dy="34">falha em defeito,</tspan><tspan x="648" dy="34">ambiente ou script</tspan><tspan x="648" dy="34">e sugere a causa.</tspan></text>
+    <text x="648" y="556" font-size="18" fill="#5C5C63">Entrega:<tspan x="648" dy="24" font-weight="bold" fill="#1D1D1F">diagnóstico no Xray</tspan></text>
+  </g>
+
+  <g id="agent-autocorrecao" data-pptx-bounds="920 320 248 268">
+    <text x="920" y="346" font-size="26" font-weight="bold" fill="#1D1D1F">Auto-correção<tspan x="920" dy="32">de seletores</tspan></text>
+    <text x="920" y="422" font-size="24" fill="#1D1D1F">Atualiza seletores<tspan x="920" dy="34">quebrados e abre</tspan><tspan x="920" dy="34">um pull request.</tspan></text>
+    <text x="920" y="556" font-size="18" fill="#5C5C63">Entrega:<tspan x="920" dy="24" font-weight="bold" fill="#1D1D1F">pull request</tspan></text>
+  </g>
+
+  <g id="human-review" data-pptx-bounds="104 608 1112 52">
+    <rect x="104" y="608" width="1112" height="52" fill="#F6F6F8"/>
+    <rect x="104" y="608" width="4" height="52" fill="#CC092F"/>
+    <use data-icon="tabler-outline/shield-check" x="128" y="620" width="28" height="28" fill="#CC092F" stroke-width="2"/>
+    <text x="172" y="642" font-size="24" fill="#1D1D1F">Toda entrega dos agentes passa pela <tspan font-weight="bold">revisão de um QA</tspan> antes de ser usada.</text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="760 686 456 22">
+    <text x="1216" y="702" font-size="14" fill="#5C5C63" text-anchor="end">Squad de Automação de Testes · Uso interno</text>
+  </g>
+</svg>

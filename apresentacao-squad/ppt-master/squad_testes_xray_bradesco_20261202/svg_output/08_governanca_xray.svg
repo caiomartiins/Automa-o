@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', sans-serif" data-pptx-page-role="ending">
+  <rect id="bg" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="page-rail" data-pptx-bounds="0 0 48 720">
+    <rect x="0" y="0" width="48" height="720" fill="#6E0F3D"/>
+    <text x="24" y="700" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">08</text>
+  </g>
+
+  <g id="header" data-pptx-bounds="104 64 1112 92" font-weight="bold">
+    <text x="104" y="84" font-size="18" fill="#6E0F3D">PRODUTO 02 · GOVERNANÇA DO XRAY</text>
+    <text x="104" y="138" font-size="42" fill="#1D1D1F">Nossa governança mantém <tspan fill="#6E0F3D">94% dos casos</tspan> no padrão</text>
+  </g>
+
+  <g id="governance-activities" data-pptx-bounds="104 196 656 318">
+    <g id="activity-padroes">
+      <use data-icon="tabler-outline/list-check" x="104" y="202" width="28" height="28" fill="#6E0F3D" stroke-width="2"/>
+      <text x="144" y="224" font-size="24" font-weight="bold" fill="#1D1D1F">Padrões de cadastro</text>
+      <text x="104" y="256" font-size="18" fill="#5C5C63">Campos, nomenclatura e status<tspan x="104" dy="24">iguais em todas as squads.</tspan></text>
+    </g>
+    <g id="activity-templates">
+      <use data-icon="tabler-outline/template" x="444" y="202" width="28" height="28" fill="#6E0F3D" stroke-width="2"/>
+      <text x="484" y="224" font-size="24" font-weight="bold" fill="#1D1D1F">Templates de casos</text>
+      <text x="444" y="256" font-size="18" fill="#5C5C63">Modelos prontos para casos<tspan x="444" dy="24">manuais e automatizados.</tspan></text>
+    </g>
+    <g id="activity-acessos">
+      <use data-icon="tabler-outline/lock" x="104" y="308" width="28" height="28" fill="#6E0F3D" stroke-width="2"/>
+      <text x="144" y="330" font-size="24" font-weight="bold" fill="#1D1D1F">Projetos e acessos</text>
+      <text x="104" y="362" font-size="18" fill="#5C5C63">Criação de projetos e gestão de<tspan x="104" dy="24">permissões com controle.</tspan></text>
+    </g>
+    <g id="activity-auditoria">
+      <use data-icon="tabler-outline/clipboard-check" x="444" y="308" width="28" height="28" fill="#6E0F3D" stroke-width="2"/>
+      <text x="484" y="330" font-size="24" font-weight="bold" fill="#1D1D1F">Auditoria mensal</text>
+      <text x="444" y="362" font-size="18" fill="#5C5C63">Revisão da qualidade dos casos<tspan x="444" dy="24">e das evidências.</tspan></text>
+    </g>
+    <g id="activity-paineis">
+      <use data-icon="tabler-outline/chart-bar" x="104" y="414" width="28" height="28" fill="#6E0F3D" stroke-width="2"/>
+      <text x="144" y="436" font-size="24" font-weight="bold" fill="#1D1D1F">Painéis de qualidade</text>
+      <text x="104" y="468" font-size="18" fill="#5C5C63">Cobertura e resultados por<tspan x="104" dy="24">squad e por release.</tspan></text>
+    </g>
+    <g id="activity-capacitacao">
+      <use data-icon="tabler-outline/school" x="444" y="414" width="28" height="28" fill="#6E0F3D" stroke-width="2"/>
+      <text x="484" y="436" font-size="24" font-weight="bold" fill="#1D1D1F">Capacitação</text>
+      <text x="444" y="468" font-size="18" fill="#5C5C63">Onboarding de novas squads e<tspan x="444" dy="24">suporte no dia a dia.</tspan></text>
+    </g>
+  </g>
+
+  <g id="governed-hero" data-pptx-bounds="792 196 424 170" fill="#FFFFFF">
+    <rect x="792" y="196" width="424" height="170" fill="#6E0F3D"/>
+    <text x="820" y="232" font-size="18" font-weight="bold">CASOS DE TESTE GOVERNADOS</text>
+    <text x="820" y="310" font-size="80" font-weight="bold">12.400</text>
+    <text x="820" y="344" font-size="18">em 28 squads</text>
+  </g>
+
+  <g id="governance-indicators" data-pptx-bounds="792 382 424 132">
+    <g id="indicator-cobertura">
+      <text x="792" y="410" font-size="18" fill="#5C5C63">Requisitos com cobertura de teste</text>
+      <text x="1216" y="414" font-size="30" font-weight="bold" fill="#1D1D1F" text-anchor="end">86%</text>
+      <line x1="792" y1="426" x2="1216" y2="426" stroke="#E4E4E8" stroke-width="1"/>
+    </g>
+    <g id="indicator-padrao">
+      <text x="792" y="454" font-size="18" fill="#5C5C63">Casos dentro do padrão</text>
+      <text x="1216" y="458" font-size="30" font-weight="bold" fill="#6E0F3D" text-anchor="end">94%</text>
+      <line x1="792" y1="470" x2="1216" y2="470" stroke="#E4E4E8" stroke-width="1"/>
+    </g>
+    <g id="indicator-treinadas">
+      <text x="792" y="498" font-size="18" fill="#5C5C63">Pessoas treinadas em 2026</text>
+      <text x="1216" y="502" font-size="30" font-weight="bold" fill="#1D1D1F" text-anchor="end">150</text>
+    </g>
+  </g>
+
+  <g id="takeaway" data-pptx-bounds="104 560 1112 56">
+    <rect x="104" y="566" width="48" height="4" fill="#6E0F3D"/>
+    <text x="104" y="604" font-size="30" font-weight="bold" fill="#1D1D1F"><tspan fill="#CC092F">Framework</tspan> + <tspan fill="#6E0F3D">governança</tspan>: testes rápidos, rastreáveis e confiáveis.</text>
+  </g>
+
+  <g id="premise" data-pptx-bounds="104 628 600 24">
+    <text x="104" y="646" font-size="18" fill="#5C5C63">Valores estimados.</text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="760 686 456 22">
+    <text x="1216" y="702" font-size="14" fill="#5C5C63" text-anchor="end">Squad de Automação de Testes · Uso interno</text>
+  </g>
+</svg>
