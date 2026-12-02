@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squad · Portfólio de Produtos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Design tokens — paleta Bradesco + sistema "Trust & Authority"
+   (estrutura/estilo/tipografia via ui-ux-pro-max-skill)
+   ============================================================ */
+:root{
+  --red:#CC092F;            /* vermelho Bradesco (primária) */
+  --red-700:#A3001F;
+  --red-900:#6E0F3D;        /* fim do gradiente institucional */
+  --magenta:#B8124F;
+  --on-red:#FFFFFF;
+  --ink:#1D1D1F;            /* texto principal */
+  --ink-2:#4A4A4F;          /* texto secundário (≥ 7:1 no branco) */
+  --ink-3:#6B6B72;          /* legendas (≥ 4.5:1 no branco) */
+  --bg:#FFFFFF;
+  --surface:#F6F6F8;
+  --surface-red:#FDF0F2;
+  --border:#E4E4E8;
+  --ok:#0E7A4B;
+  --font:"Bradesco Sans","IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --grad:linear-gradient(135deg,#CC092F 0%,#B8124F 55%,#6E0F3D 100%);
+  --radius:20px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);color:var(--ink);background:#1a1a1d;overflow:hidden;-webkit-font-smoothing:antialiased}
+svg{display:block}
+.ico{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Palco 16:9 escalável ---------- */
+.viewport{position:fixed;inset:0;display:grid;place-items:center}
+.stage{position:relative;width:1600px;height:900px;transform-origin:center center;background:var(--bg);box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden}
+.slide{position:absolute;inset:0;padding:72px 96px 96px;opacity:0;visibility:hidden;transform:translateX(40px);transition:opacity .45s var(--ease),transform .45s var(--ease),visibility 0s .45s}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.slide.prev{transform:translateX(-40px)}
+
+/* ---------- Elementos comuns ---------- */
+.topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:44px}
+.eyebrow{display:inline-flex;align-items:center;gap:12px;font-size:18px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.eyebrow::before{content:"";width:36px;height:4px;border-radius:2px;background:var(--red)}
+.pageno{font-size:18px;font-weight:500;color:var(--ink-3);font-variant-numeric:tabular-nums}
+h1{font-size:88px;line-height:1.02;font-weight:700;letter-spacing:-.025em}
+h2{font-size:60px;line-height:1.06;font-weight:700;letter-spacing:-.02em;max-width:1200px;text-wrap:balance}
+h2 em{font-style:normal;color:var(--red)}
+.lead{font-size:26px;line-height:1.45;color:var(--ink-2);max-width:1100px;margin-top:18px}
+.foot{position:absolute;left:96px;right:96px;bottom:36px;display:flex;justify-content:space-between;font-size:15px;color:var(--ink-3)}
+.foot b{color:var(--red);font-weight:600}
+.tag{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--surface-red);color:var(--red-700);font-size:15px;font-weight:600}
+
+/* ---------- 1. Capa / Objetivo ---------- */
+.s-cover{background:var(--grad);color:var(--on-red);padding:0}
+.s-cover .wrap{position:absolute;inset:0;padding:72px 96px 110px;display:grid;grid-template-columns:1.45fr 1fr;gap:64px}
+.s-cover .eyebrow,.s-cover .pageno{color:#fff}
+.s-cover .eyebrow::before{background:#fff}
+.s-cover .lead{color:rgba(255,255,255,.9)}
+.s-cover h1{margin-top:8px;font-size:74px}
+.cover-shape{position:absolute;right:-180px;top:-180px;width:760px;height:760px;border-radius:50%;border:2px solid rgba(255,255,255,.14)}
+.cover-shape.b{right:-60px;top:-60px;width:520px;height:520px}
+.mission{margin-top:36px;padding:28px 32px;border-left:4px solid #fff;background:rgba(255,255,255,.1);border-radius:0 16px 16px 0;font-size:25px;line-height:1.45;max-width:780px}
+.mission strong{display:block;font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px;opacity:.85}
+.goals{align-self:end;display:flex;flex-direction:column;gap:18px;position:relative}
+.goal{display:flex;gap:20px;align-items:flex-start;background:#fff;color:var(--ink);border-radius:18px;padding:24px 26px;box-shadow:0 12px 30px rgba(60,0,20,.25)}
+.goal .n{flex:none;width:44px;height:44px;border-radius:12px;background:var(--surface-red);color:var(--red);display:grid;place-items:center;font-weight:700;font-size:20px}
+.goal h3{font-size:22px;font-weight:600;margin-bottom:4px}
+.goal p{font-size:17px;line-height:1.45;color:var(--ink-2)}
+.s-cover .foot{color:rgba(255,255,255,.8)}
+.s-cover .foot b{color:#fff}
+
+/* ---------- 2. Portfólio ---------- */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:48px}
+.card{position:relative;border:1px solid var(--border);border-radius:var(--radius);padding:30px 28px 28px;background:var(--bg);display:flex;flex-direction:column;transition:transform .22s var(--ease),box-shadow .22s var(--ease),border-color .22s}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(204,9,47,.12);border-color:#F2C2CC}
+.card .icon{width:60px;height:60px;border-radius:16px;background:var(--grad);color:#fff;display:grid;place-items:center;margin-bottom:24px}
+.card h3{font-size:26px;font-weight:700;line-height:1.15;margin-bottom:10px}
+.card p{font-size:18px;line-height:1.5;color:var(--ink-2);flex:1}
+.card ul{list-style:none;margin-top:20px;padding-top:18px;border-top:1px solid var(--border);display:grid;gap:8px}
+.card li{font-size:16px;color:var(--ink-2);display:flex;gap:10px;align-items:flex-start}
+.card li::before{content:"";flex:none;width:7px;height:7px;margin-top:8px;border-radius:50%;background:var(--red)}
+.card .status{position:absolute;top:30px;right:26px}
+
+/* ---------- 3. Dores ---------- */
+.pains{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
+.pain{border-radius:var(--radius);background:var(--surface);padding:28px;display:flex;flex-direction:column;gap:16px}
+.pain .q{display:flex;gap:14px;align-items:flex-start}
+.pain .q .ico{flex:none;color:var(--red);width:30px;height:30px}
+.pain h3{font-size:23px;font-weight:700;line-height:1.2}
+.pain .before{font-size:17px;line-height:1.45;color:var(--ink-2)}
+.pain .after{margin-top:auto;display:flex;gap:10px;align-items:flex-start;font-size:17px;line-height:1.4;font-weight:500;color:var(--ink);background:#fff;border-radius:12px;padding:14px 16px;border-left:4px solid var(--red)}
+.pain .after .ico{flex:none;width:22px;height:22px;color:var(--ok);margin-top:1px}
+
+/* ---------- 4. Benefícios ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:52px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.kpi{padding:38px 32px;border-left:1px solid var(--border)}
+.kpi:first-child{border-left:0;padding-left:0}
+.kpi .v{font-size:76px;font-weight:700;letter-spacing:-.03em;color:var(--red);line-height:1;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:36px;font-weight:600}
+.kpi .l{margin-top:14px;font-size:20px;font-weight:600}
+.kpi .d{margin-top:6px;font-size:16px;line-height:1.45;color:var(--ink-3)}
+.benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:48px}
+.benefit h3{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700;margin-bottom:10px}
+.benefit h3 .ico{color:var(--red)}
+.benefit p{font-size:18px;line-height:1.5;color:var(--ink-2)}
+
+/* ---------- 5. Custo ---------- */
+.cost{display:grid;grid-template-columns:1.35fr 1fr;gap:48px;margin-top:40px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:600;text-align:right;padding:0 0 14px;border-bottom:2px solid var(--ink)}
+th:first-child,td:first-child{text-align:left}
+td{font-size:20px;padding:19px 0;border-bottom:1px solid var(--border);text-align:right}
+td:first-child{font-weight:600}
+td span{display:block;font-size:15px;font-weight:400;color:var(--ink-3);margin-top:2px}
+tr.total td{border-bottom:0;font-weight:700;font-size:22px;padding-top:22px}
+tr.total td:last-child{color:var(--red)}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:start}
+.sum{border-radius:18px;padding:24px;background:var(--surface)}
+.sum.hl{grid-column:span 2;background:var(--grad);color:#fff}
+.sum .l{font-size:15px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.sum.hl .l{color:rgba(255,255,255,.85)}
+.sum .v{font-size:44px;font-weight:700;letter-spacing:-.02em;margin-top:8px;font-variant-numeric:tabular-nums}
+.sum.hl .v{font-size:56px}
+.sum .d{font-size:15px;line-height:1.4;color:var(--ink-3);margin-top:4px}
+.sum.hl .d{color:rgba(255,255,255,.9)}
+.note{margin-top:18px;font-size:14px;color:var(--ink-3)}
+
+/* ---------- Navegação ---------- */
+.nav{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;background:rgba(20,20,22,.82);backdrop-filter:blur(10px);border-radius:999px;z-index:10;color:#fff}
+.nav button{appearance:none;border:0;background:transparent;color:#fff;cursor:pointer;height:40px;min-width:40px;border-radius:999px;display:grid;place-items:center;transition:background .2s}
+.nav button:hover{background:rgba(255,255,255,.14)}
+.nav button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.nav button:disabled{opacity:.35;cursor:default;background:transparent}
+.nav .ico{width:20px;height:20px}
+.dots{display:flex;gap:4px;padding:0 6px}
+.dots button{min-width:0;width:auto;padding:0 12px;font:500 13px var(--font);color:rgba(255,255,255,.7)}
+.dots button[aria-current="true"]{background:var(--red);color:#fff}
+.nav{transition:opacity .3s}
+body.idle .nav{opacity:0}
+.progress{position:fixed;left:0;top:0;height:4px;background:var(--red);z-index:11;transition:width .45s var(--ease)}
+
+/* ---------- Mobile: slides empilhados ---------- */
+@media (max-width:860px){
+  body{overflow:auto;background:var(--bg)}
+  .viewport{position:static;display:block}
+  .stage{width:auto;height:auto;transform:none!important;box-shadow:none;overflow:visible}
+  .slide,.slide.prev{position:relative;inset:auto;opacity:1;visibility:visible;transform:none;padding:48px 16px 64px;border-bottom:8px solid var(--surface)}
+  .s-cover .wrap{position:relative;padding:48px 16px;grid-template-columns:1fr;gap:32px}
+  .s-cover{padding:0}
+  .nav,.progress{display:none}
+  .foot{position:static;margin-top:32px;flex-direction:column;gap:4px}
+  .s-cover .foot{position:static;padding:0 16px 32px;margin-top:0}
+  .s-cover h1{font-size:40px}
+  .pageno{white-space:nowrap}
+  h1{font-size:44px} h2{font-size:32px} .lead{font-size:18px}
+  .mission{font-size:18px;padding:20px}
+  .grid4,.pains,.benefits,.cost,.kpis{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi{padding:24px 16px}.kpi:first-child{padding-left:16px}
+  .kpi:nth-child(odd){border-left:0}
+  .kpi .v{font-size:44px}.kpi .v small{font-size:22px}
+  td{font-size:16px} .sum .v{font-size:30px} .sum.hl .v{font-size:38px}
+  .topline{margin-bottom:24px}
+  .cover-shape{display:none}
+}
+
+/* ---------- Impressão / PDF: 1 slide por página ---------- */
+@media print{
+  @page{size:1600px 900px;margin:0}
+  body{background:#fff;overflow:visible}
+  .viewport{position:static;display:block}
+  .stage{transform:none!important;box-shadow:none;width:1600px;height:auto;overflow:visible}
+  .slide,.slide.prev{position:relative;opacity:1;visibility:visible;transform:none;width:1600px;height:900px;page-break-after:always;break-after:page}
+  .nav,.progress{display:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (prefers-reduced-motion:reduce){
+  .slide,.slide.active,.card,.progress{transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- Ícones (traço estilo Lucide) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01M2 13v3M22 13v3"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M6.5 10v4a3 3 0 0 0 3 3H14M17.5 14v-4a3 3 0 0 0-3-3H10"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.9 4.2A10 10 0 0 1 12 4c7 0 10 8 10 8a17 17 0 0 1-2.2 3.4M6.6 6.6A17 17 0 0 0 2 12s3 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M14.1 14.1a3 3 0 0 1-4.2-4.2M2 2l20 20"/></symbol>
+    <symbol id="i-coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.1 10.4A6 6 0 1 1 10.4 18.1M7 6h1v4M16.7 13.9l.7.7-2.8 2.8"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+  </defs>
+</svg>
+
+<div class="progress" id="progress"></div>
+
+<main class="viewport">
+<div class="stage" id="stage">
+
+  <!-- ===================== 1 · OBJETIVO ===================== -->
+  <section class="slide s-cover active" data-title="Objetivo" aria-label="1 de 5: Objetivo da squad">
+    <div class="cover-shape"></div><div class="cover-shape b"></div>
+    <div class="wrap">
+      <div>
+        <div class="topline"><span class="eyebrow">Squad Automação &amp; Eficiência</span></div>
+        <h1>Menos trabalho manual, mais tempo para o cliente.</h1>
+        <p class="lead">Portfólio de produtos, dores que resolvemos, benefícios entregues e o investimento necessário.</p>
+        <div class="mission">
+          <strong>Nosso objetivo</strong>
+          Automatizar processos operacionais de ponta a ponta, reduzindo custo, risco e tempo de atendimento, com segurança e governança.
+        </div>
+      </div>
+      <div class="goals">
+        <div class="goal"><div class="n">1</div><div><h3>Escalar a operação sem escalar o custo</h3><p>Absorver crescimento de volume com a mesma estrutura.</p></div></div>
+        <div class="goal"><div class="n">2</div><div><h3>Reduzir o risco operacional</h3><p>Eliminar erros de digitação e falhas de conferência manual.</p></div></div>
+        <div class="goal"><div class="n">3</div><div><h3>Dar visibilidade em tempo real</h3><p>Cada processo medido, com SLA e alerta antes do problema.</p></div></div>
+      </div>
+    </div>
+    <div class="foot"><span><b>01</b> · Objetivo</span><span>Uso interno</span></div>
+  </section>
+
+  <!-- ===================== 2 · PORTFÓLIO ===================== -->
+  <section class="slide" data-title="Portfólio" aria-label="2 de 5: Portfólio de produtos">
+    <div class="topline"><span class="eyebrow">Portfólio de produtos</span><span class="pageno">02 / 05</span></div>
+    <h2>Quatro produtos que se combinam numa <em>esteira única</em> de automação.</h2>
+    <div class="grid4">
+      <article class="card">
+        <div class="icon"><svg class="ico"><use href="#i-bot"/></svg></div>
+        <h3>Robôs de Processo (RPA)</h3>
+        <p>Executa tarefas repetitivas de back-office 24×7, sem intervenção humana.</p>
+        <ul><li>Cadastro e atualização</li><li>Conciliações</li><li>Integração com legados</li></ul>
+      </article>
+      <article class="card">
+        <div class="icon"><svg class="ico"><use href="#i-doc"/></svg></div>
+        <h3>Documentos Inteligentes</h3>
+        <p>Lê, classifica e valida documentos com OCR e IA, com conferência automática.</p>
+        <ul><li>Extração de dados</li><li>Validação de regras</li><li>Detecção de fraude</li></ul>
+      </article>
+      <article class="card">
+        <div class="icon"><svg class="ico"><use href="#i-flow"/></svg></div>
+        <h3>Orquestrador de Fluxos</h3>
+        <p>Desenha e executa jornadas de aprovação de ponta a ponta entre áreas e sistemas.</p>
+        <ul><li>Alçadas e aprovações</li><li>Filas priorizadas</li><li>Trilha de auditoria</li></ul>
+      </article>
+      <article class="card">
+        <div class="icon"><svg class="ico"><use href="#i-chart"/></svg></div>
+        <h3>Painel de Monitoramento</h3>
+        <p>Acompanha volumes, SLAs e exceções de todos os processos em tempo real.</p>
+        <ul><li>Alertas proativos</li><li>Indicadores de SLA</li><li>Gestão de exceções</li></ul>
+      </article>
+    </div>
+    <div class="foot"><span><b>02</b> · Portfólio</span><span>Uso interno</span></div>
+  </section>
+
+  <!-- ===================== 3 · DORES ===================== -->
+  <section class="slide" data-title="Dores" aria-label="3 de 5: Dores que resolvemos">
+    <div class="topline"><span class="eyebrow">Dores que resolvemos</span><span class="pageno">03 / 05</span></div>
+    <h2>O que trava a operação hoje — e <em>como resolvemos</em>.</h2>
+    <div class="pains">
+      <div class="pain">
+        <div class="q"><svg class="ico"><use href="#i-repeat"/></svg><h3>Retrabalho manual</h3></div>
+        <p class="before">Equipes redigitando dados entre sistemas que não conversam.</p>
+        <div class="after"><svg class="ico"><use href="#i-check"/></svg>Robôs integram os sistemas e eliminam a redigitação.</div>
+      </div>
+      <div class="pain">
+        <div class="q"><svg class="ico"><use href="#i-alert"/></svg><h3>Erros e risco operacional</h3></div>
+        <p class="before">Falhas de digitação e conferência geram perdas e apontamentos de auditoria.</p>
+        <div class="after"><svg class="ico"><use href="#i-check"/></svg>Validação automática de regras com trilha de auditoria.</div>
+      </div>
+      <div class="pain">
+        <div class="q"><svg class="ico"><use href="#i-clock"/></svg><h3>Filas e SLA estourado</h3></div>
+        <p class="before">Picos de demanda criam backlog e atraso na resposta ao cliente.</p>
+        <div class="after"><svg class="ico"><use href="#i-check"/></svg>Execução 24×7 e filas priorizadas por criticidade.</div>
+      </div>
+      <div class="pain">
+        <div class="q"><svg class="ico"><use href="#i-eye-off"/></svg><h3>Falta de visibilidade</h3></div>
+        <p class="before">Gestão descobre o problema só quando o cliente reclama.</p>
+        <div class="after"><svg class="ico"><use href="#i-check"/></svg>Painel em tempo real com alertas antes do SLA vencer.</div>
+      </div>
+      <div class="pain">
+        <div class="q"><svg class="ico"><use href="#i-coins"/></svg><h3>Custo alto por transação</h3></div>
+        <p class="before">Cada novo volume exige mais pessoas e mais horas extras.</p>
+        <div class="after"><svg class="ico"><use href="#i-check"/></svg>Custo marginal próximo de zero por transação automatizada.</div>
+      </div>
+      <div class="pain">
+        <div class="q"><svg class="ico"><use href="#i-user"/></svg><h3>Dependência de pessoas-chave</h3></div>
+        <p class="before">Conhecimento do processo concentrado em poucos especialistas.</p>
+        <div class="after"><svg class="ico"><use href="#i-check"/></svg>Processo documentado e versionado no orquestrador.</div>
+      </div>
+    </div>
+    <div class="foot"><span><b>03</b> · Dores</span><span>Uso interno</span></div>
+  </section>
+
+  <!-- ===================== 4 · BENEFÍCIOS ===================== -->
+  <section class="slide" data-title="Benefícios" aria-label="4 de 5: Benefícios">
+    <div class="topline"><span class="eyebrow">Benefícios</span><span class="pageno">04 / 05</span></div>
+    <h2>Resultados <em>mensuráveis</em> desde o primeiro trimestre.</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="v">−70<small>%</small></div><div class="l">Tempo de processamento</div><div class="d">Do recebimento à conclusão de cada solicitação.</div></div>
+      <div class="kpi"><div class="v">4 mil<small> h</small></div><div class="l">Horas liberadas por mês</div><div class="d">Capacidade redirecionada para atividades de valor.</div></div>
+      <div class="kpi"><div class="v">99,5<small>%</small></div><div class="l">Precisão</div><div class="d">Nas validações automáticas de dados e documentos.</div></div>
+      <div class="kpi"><div class="v">D+0</div><div class="l">SLA de atendimento</div><div class="d">Solicitações concluídas no mesmo dia.</div></div>
+    </div>
+    <div class="benefits">
+      <div class="benefit"><h3><svg class="ico"><use href="#i-zap"/></svg>Agilidade</h3><p>Novos fluxos publicados em semanas, com componentes reaproveitáveis entre áreas.</p></div>
+      <div class="benefit"><h3><svg class="ico"><use href="#i-shield"/></svg>Segurança e conformidade</h3><p>Trilha de auditoria completa, controle de acesso e aderência às políticas internas.</p></div>
+      <div class="benefit"><h3><svg class="ico"><use href="#i-smile"/></svg>Experiência do cliente</h3><p>Respostas mais rápidas e consistentes, com menos idas e vindas.</p></div>
+    </div>
+    <div class="foot"><span><b>04</b> · Benefícios</span><span>Valores de referência — ajustar com os dados reais da squad</span></div>
+  </section>
+
+  <!-- ===================== 5 · CUSTO ===================== -->
+  <section class="slide" data-title="Custo" aria-label="5 de 5: Custo e investimento">
+    <div class="topline"><span class="eyebrow">Custo e retorno</span><span class="pageno">05 / 05</span></div>
+    <h2>Investimento que <em>se paga em 4 meses</em>.</h2>
+    <div class="cost">
+      <div>
+        <table>
+          <thead><tr><th>Produto</th><th>Implantação</th><th>Mensal (run)</th><th>Total ano 1</th></tr></thead>
+          <tbody>
+            <tr><td>Robôs de Processo<span>Licenças + sustentação</span></td><td>R$ 180 mil</td><td>R$ 25 mil</td><td>R$ 480 mil</td></tr>
+            <tr><td>Documentos Inteligentes<span>OCR/IA + infraestrutura</span></td><td>R$ 240 mil</td><td>R$ 32 mil</td><td>R$ 624 mil</td></tr>
+            <tr><td>Orquestrador de Fluxos<span>Plataforma + integrações</span></td><td>R$ 150 mil</td><td>R$ 18 mil</td><td>R$ 366 mil</td></tr>
+            <tr><td>Painel de Monitoramento<span>Observabilidade</span></td><td>R$ 60 mil</td><td>R$ 8 mil</td><td>R$ 156 mil</td></tr>
+            <tr class="total"><td>Total</td><td>R$ 630 mil</td><td>R$ 83 mil</td><td>R$ 1,63 mi</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Valores ilustrativos. Premissa de economia: 4 mil h/mês × R$ 60/h (custo hora carregado).</p>
+      </div>
+      <div class="summary">
+        <div class="sum hl"><div class="l">Economia anual estimada</div><div class="v">R$ 2,88 mi</div><div class="d">R$ 240 mil por mês em capacidade liberada</div></div>
+        <div class="sum"><div class="l">Payback</div><div class="v">4 meses</div><div class="d">Implantação ÷ ganho líquido mensal</div></div>
+        <div class="sum"><div class="l">ROI ano 1</div><div class="v">77%</div><div class="d">(Economia − custo) ÷ custo</div></div>
+        <div class="sum"><div class="l">Ganho líquido / mês</div><div class="v">R$ 157 mil</div><div class="d">Após o custo de run</div></div>
+        <div class="sum"><div class="l">Custo por hora liberada</div><div class="v">R$ 21</div><div class="d">Run mensal ÷ 4 mil h</div></div>
+      </div>
+    </div>
+    <div class="foot"><span><b>05</b> · Custo</span><span>Uso interno</span></div>
+  </section>
+
+</div>
+</main>
+
+<nav class="nav" aria-label="Navegação dos slides">
+  <button id="prev" aria-label="Slide anterior"><svg class="ico"><use href="#i-left"/></svg></button>
+  <div class="dots" id="dots"></div>
+  <button id="next" aria-label="Próximo slide"><svg class="ico"><use href="#i-right"/></svg></button>
+  <button id="full" aria-label="Tela cheia (F)"><svg class="ico"><use href="#i-full"/></svg></button>
+</nav>
+
+<script>
+(function(){
+  const stage = document.getElementById('stage');
+  const slides = [...stage.querySelectorAll('.slide')];
+  const dots = document.getElementById('dots');
+  const bar = document.getElementById('progress');
+  const prevB = document.getElementById('prev'), nextB = document.getElementById('next');
+  let i = 0;
+
+  slides.forEach((s, n) => {
+    const b = document.createElement('button');
+    b.textContent = s.dataset.title;
+    b.setAttribute('aria-label', 'Ir para ' + s.dataset.title);
+    b.onclick = () => go(n);
+    dots.appendChild(b);
+  });
+
+  function go(n){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => {
+      s.classList.toggle('active', k === i);
+      s.classList.toggle('prev', k < i);
+      s.setAttribute('aria-hidden', k === i ? 'false' : 'true');
+    });
+    [...dots.children].forEach((d, k) => d.setAttribute('aria-current', k === i));
+    prevB.disabled = i === 0; nextB.disabled = i === slides.length - 1;
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+
+  function fit(){
+    if (window.matchMedia('(max-width:860px)').matches) { stage.style.transform = ''; return; }
+    const s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+
+  prevB.onclick = () => go(i - 1);
+  nextB.onclick = () => go(i + 1);
+  document.getElementById('full').onclick = toggleFull;
+  function toggleFull(){
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight','PageDown',' '].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    else if (['ArrowLeft','PageUp'].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key.toLowerCase() === 'f') toggleFull();
+    else if (/^[1-9]$/.test(e.key)) go(+e.key - 1);
+  });
+
+  let x0 = null;
+  stage.addEventListener('touchstart', e => x0 = e.touches[0].clientX, {passive:true});
+  stage.addEventListener('touchend', e => {
+    if (x0 === null || window.matchMedia('(max-width:860px)').matches) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1));
+    x0 = null;
+  });
+
+  let t; const wake = () => { document.body.classList.remove('idle'); clearTimeout(t); t = setTimeout(() => document.body.classList.add('idle'), 2500); };
+  ['mousemove','keydown','touchstart'].forEach(ev => document.addEventListener(ev, wake, {passive:true}));
+  wake();
+  window.addEventListener('resize', fit);
+  fit();
+  go((parseInt(location.hash.slice(1), 10) || 1) - 1);
+})();
+</script>
+</body>
+</html>
