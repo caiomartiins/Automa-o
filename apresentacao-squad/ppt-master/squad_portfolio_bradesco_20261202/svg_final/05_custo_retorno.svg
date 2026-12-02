@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', sans-serif" data-pptx-page-role="ending">
+  <rect id="bg" x="0" y="0" width="1280" height="720" fill="#FFFFFF" />
+
+  <g id="page-rail" data-pptx-bounds="0 0 48 720">
+    <rect x="0" y="0" width="48" height="720" fill="#CC092F" />
+    <text x="24" y="700" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">05</text>
+  </g>
+
+  <g id="header" data-pptx-bounds="104 64 1112 144" font-weight="bold">
+    <text x="104" y="84" font-size="18" fill="#CC092F">CUSTO E RETORNO</text>
+    <text fill="#1D1D1F" font-size="42" x="104" y="138">R$ 1,63 mi no ano 1 que</text><text fill="#1D1D1F" font-size="42" x="104" y="188"><tspan>retornam <tspan fill="#CC092F">R$ 2,88 mi por ano</tspan></tspan></text></g>
+
+  <g id="table-unit" data-pptx-bounds="104 210 700 24">
+    <text x="804" y="228" font-size="14" fill="#5C5C63" text-anchor="end">Valores em R$ mil</text>
+  </g>
+
+  <g id="cost-table" data-pptx-bounds="104 236 700 344" data-pptx-replace-with="table" data-pptx-fallback-sha256="76367f74dae97cf7403f652b2639b1498e4b66fb8df35e15dcfa9ac08534bec9">
+    <metadata type="application/json">{"schema": "ppt-master.semantic-table.v2", "name": "cost-table", "x": 104, "y": 236, "width": 700, "height": 344, "column_widths": [320, 140, 110, 130], "row_heights": [44, 60, 60, 60, 60, 60], "header_rows": 1, "style": {"font_family": "Segoe UI", "font_size": 24, "header_font_size": 18, "band_row": false, "header_text": "#5C5C63", "body_text": "#1D1D1F", "valign": "middle"}, "defaults": {"cell": {"padding": {"left": 0, "right": 0, "top": 0, "bottom": 0}, "borders": {"left": {"style": "none"}, "right": {"style": "none"}, "top": {"style": "none"}, "bottom": {"style": "solid", "color": "#E4E4E8", "width": 1}}}}, "cell_styles": {"head-l": {"bold": true, "align": "l", "borders": {"bottom": {"style": "solid", "color": "#1D1D1F", "width": 2}}}, "head-r": {"bold": true, "align": "r", "borders": {"bottom": {"style": "solid", "color": "#1D1D1F", "width": 2}}}, "num": {"align": "r"}, "last-l": {"align": "l", "borders": {"bottom": {"style": "solid", "color": "#1D1D1F", "width": 2}}}, "last-num": {"align": "r", "borders": {"bottom": {"style": "solid", "color": "#1D1D1F", "width": 2}}}, "total-l": {"align": "l", "bold": true, "borders": {"bottom": {"style": "none"}}}, "total-num": {"align": "r", "bold": true, "borders": {"bottom": {"style": "none"}}}}, "columns": [{"text": "PRODUTO", "cell_style": "head-l"}, {"text": "IMPLANTAÇÃO", "cell_style": "head-r"}, {"text": "MENSAL", "cell_style": "head-r"}, {"text": "TOTAL ANO 1", "cell_style": "head-r"}], "rows": [[{"text": "Robôs de Processo", "align": "l"}, {"text": "180", "cell_style": "num"}, {"text": "25", "cell_style": "num"}, {"text": "480", "cell_style": "num"}], [{"text": "Documentos Inteligentes", "align": "l"}, {"text": "240", "cell_style": "num"}, {"text": "32", "cell_style": "num"}, {"text": "624", "cell_style": "num"}], [{"text": "Orquestrador de Fluxos", "align": "l"}, {"text": "150", "cell_style": "num"}, {"text": "18", "cell_style": "num"}, {"text": "366", "cell_style": "num"}], [{"text": "Painel de Monitoramento", "cell_style": "last-l"}, {"text": "60", "cell_style": "last-num"}, {"text": "8", "cell_style": "last-num"}, {"text": "156", "cell_style": "last-num"}], [{"text": "Total", "cell_style": "total-l"}, {"text": "630", "cell_style": "total-num"}, {"text": "83", "cell_style": "total-num"}, {"text": "1.630", "cell_style": "total-num"}]]}</metadata>
+    <g id="cost-table-header" font-size="18" font-weight="bold" fill="#5C5C63">
+      <text x="104" y="264">PRODUTO</text>
+      <text x="564" y="264" text-anchor="end">IMPLANTAÇÃO</text>
+      <text x="674" y="264" text-anchor="end">MENSAL</text>
+      <text x="804" y="264" text-anchor="end">TOTAL ANO 1</text>
+    </g>
+    <line x1="104" y1="280" x2="804" y2="280" stroke="#1D1D1F" stroke-width="2" />
+    <g id="cost-table-body" font-size="24" fill="#1D1D1F">
+      <text x="104" y="318">Robôs de Processo</text>
+      <text x="564" y="318" text-anchor="end">180</text>
+      <text x="674" y="318" text-anchor="end">25</text>
+      <text x="804" y="318" text-anchor="end">480</text>
+      <text x="104" y="378">Documentos Inteligentes</text>
+      <text x="564" y="378" text-anchor="end">240</text>
+      <text x="674" y="378" text-anchor="end">32</text>
+      <text x="804" y="378" text-anchor="end">624</text>
+      <text x="104" y="438">Orquestrador de Fluxos</text>
+      <text x="564" y="438" text-anchor="end">150</text>
+      <text x="674" y="438" text-anchor="end">18</text>
+      <text x="804" y="438" text-anchor="end">366</text>
+      <text x="104" y="498">Painel de Monitoramento</text>
+      <text x="564" y="498" text-anchor="end">60</text>
+      <text x="674" y="498" text-anchor="end">8</text>
+      <text x="804" y="498" text-anchor="end">156</text>
+    </g>
+    <line x1="104" y1="340" x2="804" y2="340" stroke="#E4E4E8" stroke-width="1" />
+    <line x1="104" y1="400" x2="804" y2="400" stroke="#E4E4E8" stroke-width="1" />
+    <line x1="104" y1="460" x2="804" y2="460" stroke="#E4E4E8" stroke-width="1" />
+    <line x1="104" y1="520" x2="804" y2="520" stroke="#1D1D1F" stroke-width="2" />
+    <g id="cost-table-total" font-size="24" font-weight="bold" fill="#1D1D1F">
+      <text x="104" y="558">Total</text>
+      <text x="564" y="558" text-anchor="end">630</text>
+      <text x="674" y="558" text-anchor="end">83</text>
+      <text x="804" y="558" text-anchor="end">1.630</text>
+    </g>
+  </g>
+
+  <g id="economy-hero" data-pptx-bounds="836 236 380 176">
+    <rect x="836" y="236" width="380" height="176" fill="#CC092F" />
+    <text x="864" y="272" font-size="18" font-weight="bold" fill="#FFFFFF">ECONOMIA ANUAL ESTIMADA</text>
+    <text x="864" y="346" font-size="80" font-weight="bold" fill="#FFFFFF"><tspan font-size="30">R$ </tspan>2,88<tspan font-size="30"> mi</tspan></text>
+    <text fill="#FFFFFF" font-size="18" x="864" y="378">R$ 240 mil por mês em</text><text fill="#FFFFFF" font-size="18" x="864" y="400">capacidade liberada</text></g>
+
+  <g id="return-indicators" data-pptx-bounds="836 428 380 152">
+    <g id="indicator-payback">
+      <text x="836" y="463" font-size="18" fill="#5C5C63">Payback</text>
+      <text x="1216" y="467" font-size="30" font-weight="bold" fill="#6E0F3D" text-anchor="end">4 meses</text>
+      <line x1="836" y1="480" x2="1216" y2="480" stroke="#E4E4E8" stroke-width="1" />
+    </g>
+    <g id="indicator-roi">
+      <text x="836" y="511" font-size="18" fill="#5C5C63">ROI no ano 1</text>
+      <text x="1216" y="515" font-size="30" font-weight="bold" fill="#1D1D1F" text-anchor="end">77%</text>
+      <line x1="836" y1="528" x2="1216" y2="528" stroke="#E4E4E8" stroke-width="1" />
+    </g>
+    <g id="indicator-ganho">
+      <text x="836" y="559" font-size="18" fill="#5C5C63">Ganho líquido por mês</text>
+      <text x="1216" y="563" font-size="30" font-weight="bold" fill="#1D1D1F" text-anchor="end">R$ 157 mil</text>
+    </g>
+  </g>
+
+  <g id="takeaway" data-pptx-bounds="104 594 1112 52">
+    <rect x="104" y="598" width="48" height="4" fill="#CC092F" />
+    <text x="104" y="636" font-size="30" font-weight="bold" fill="#1D1D1F">Se paga em <tspan fill="#CC092F">4 meses</tspan> e rende <tspan fill="#CC092F">77% de ROI</tspan> no primeiro ano.</text>
+  </g>
+
+  <g id="premise" data-pptx-bounds="104 648 760 24">
+    <text x="104" y="666" font-size="18" fill="#5C5C63">Valores estimados. Premissa: 4 mil h/mês × R$ 60/h (custo hora carregado).</text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="900 686 316 22">
+    <text x="1216" y="702" font-size="14" fill="#5C5C63" text-anchor="end">Squad Automação &amp; Eficiência · Uso interno</text>
+  </g>
+</svg>

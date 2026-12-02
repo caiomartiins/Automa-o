@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', sans-serif" data-pptx-page-role="content">
+  <rect id="bg" x="0" y="0" width="1280" height="720" fill="#FFFFFF" />
+
+  <g id="page-rail" data-pptx-bounds="0 0 48 720">
+    <rect x="0" y="0" width="48" height="720" fill="#CC092F" />
+    <text x="24" y="700" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">02</text>
+  </g>
+
+  <g id="header" data-pptx-bounds="104 64 1112 144" font-weight="bold">
+    <text x="104" y="84" font-size="18" fill="#CC092F">DORES QUE RESOLVEMOS</text>
+    <text x="104" y="138" font-size="42" fill="#1D1D1F">Seis dores manuais travam a operação —<tspan x="104" dy="50" fill="#CC092F">todas têm solução</tspan></text>
+  </g>
+
+  <g id="column-labels" data-pptx-bounds="104 216 1112 36" font-size="18" font-weight="bold" fill="#5C5C63">
+    <text x="104" y="236">DOR</text>
+    <text x="452" y="236">HOJE</text>
+    <text x="876" y="236" fill="#CC092F">COM A ESTEIRA</text>
+    <line x1="104" y1="250" x2="1216" y2="250" stroke="#1D1D1F" stroke-width="2" />
+  </g>
+
+  <g id="pain-retrabalho" data-pptx-bounds="104 252 1112 70">
+    <rect x="860" y="252" width="356" height="70" fill="#F6F6F8" />
+    <use data-icon="tabler-outline/repeat" x="104" y="273" width="28" height="28" fill="#CC092F" stroke-width="2" />
+    <text x="144" y="296" font-size="24" font-weight="bold" fill="#1D1D1F">Retrabalho manual</text>
+    <text x="452" y="282" font-size="18" fill="#5C5C63">Equipes redigitando dados entre sistemas<tspan x="452" dy="24">que não conversam.</tspan></text>
+    <g id="p02-arrow-1" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="rightArrow" data-pptx-frame="820 278 28 18" fill="#CC092F" stroke="none">
+<path d="M 820 282.5 L 839 282.5 L 839 278 L 848 287 L 839 296 L 839 291.5 L 820 291.5 Z" />
+</g>
+    <use data-icon="tabler-outline/circle-check" x="876" y="271" width="22" height="22" fill="#0E7A4B" stroke-width="2" />
+    <text x="908" y="282" font-size="18" fill="#1D1D1F">Robôs integram os sistemas e<tspan x="908" dy="24">eliminam a redigitação.</tspan></text>
+    <line x1="104" y1="322" x2="1216" y2="322" stroke="#E4E4E8" stroke-width="1" />
+  </g>
+
+  <g id="pain-erros" data-pptx-bounds="104 322 1112 70">
+    <rect x="860" y="322" width="356" height="70" fill="#F6F6F8" />
+    <use data-icon="tabler-outline/alert-triangle" x="104" y="343" width="28" height="28" fill="#CC092F" stroke-width="2" />
+    <text x="144" y="353" font-size="24" font-weight="bold" fill="#1D1D1F">Erros e risco<tspan x="144" dy="28">operacional</tspan></text>
+    <text x="452" y="352" font-size="18" fill="#5C5C63">Falhas de digitação e conferência geram<tspan x="452" dy="24">perdas e apontamentos de auditoria.</tspan></text>
+    <g id="p02-arrow-2" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="rightArrow" data-pptx-frame="820 348 28 18" fill="#CC092F" stroke="none">
+<path d="M 820 352.5 L 839 352.5 L 839 348 L 848 357 L 839 366 L 839 361.5 L 820 361.5 Z" />
+</g>
+    <use data-icon="tabler-outline/circle-check" x="876" y="341" width="22" height="22" fill="#0E7A4B" stroke-width="2" />
+    <text x="908" y="352" font-size="18" fill="#1D1D1F">Validação automática de regras<tspan x="908" dy="24">com trilha de auditoria.</tspan></text>
+    <line x1="104" y1="392" x2="1216" y2="392" stroke="#E4E4E8" stroke-width="1" />
+  </g>
+
+  <g id="pain-filas" data-pptx-bounds="104 392 1112 70">
+    <rect x="860" y="392" width="356" height="70" fill="#F6F6F8" />
+    <use data-icon="tabler-outline/clock" x="104" y="413" width="28" height="28" fill="#CC092F" stroke-width="2" />
+    <text x="144" y="436" font-size="24" font-weight="bold" fill="#1D1D1F">Filas e SLA estourado</text>
+    <text x="452" y="422" font-size="18" fill="#5C5C63">Picos de demanda criam backlog e atraso<tspan x="452" dy="24">na resposta ao cliente.</tspan></text>
+    <g id="p02-arrow-3" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="rightArrow" data-pptx-frame="820 418 28 18" fill="#CC092F" stroke="none">
+<path d="M 820 422.5 L 839 422.5 L 839 418 L 848 427 L 839 436 L 839 431.5 L 820 431.5 Z" />
+</g>
+    <use data-icon="tabler-outline/circle-check" x="876" y="411" width="22" height="22" fill="#0E7A4B" stroke-width="2" />
+    <text x="908" y="422" font-size="18" fill="#1D1D1F">Execução 24×7 e filas priorizadas<tspan x="908" dy="24">por criticidade.</tspan></text>
+    <line x1="104" y1="462" x2="1216" y2="462" stroke="#E4E4E8" stroke-width="1" />
+  </g>
+
+  <g id="pain-visibilidade" data-pptx-bounds="104 462 1112 70">
+    <rect x="860" y="462" width="356" height="70" fill="#F6F6F8" />
+    <use data-icon="tabler-outline/eye-off" x="104" y="483" width="28" height="28" fill="#CC092F" stroke-width="2" />
+    <text x="144" y="506" font-size="24" font-weight="bold" fill="#1D1D1F">Falta de visibilidade</text>
+    <text x="452" y="492" font-size="18" fill="#5C5C63">Gestão descobre o problema só quando<tspan x="452" dy="24">o cliente reclama.</tspan></text>
+    <g id="p02-arrow-4" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="rightArrow" data-pptx-frame="820 488 28 18" fill="#CC092F" stroke="none">
+<path d="M 820 492.5 L 839 492.5 L 839 488 L 848 497 L 839 506 L 839 501.5 L 820 501.5 Z" />
+</g>
+    <use data-icon="tabler-outline/circle-check" x="876" y="481" width="22" height="22" fill="#0E7A4B" stroke-width="2" />
+    <text x="908" y="492" font-size="18" fill="#1D1D1F">Painel em tempo real com alerta<tspan x="908" dy="24">antes do SLA vencer.</tspan></text>
+    <line x1="104" y1="532" x2="1216" y2="532" stroke="#E4E4E8" stroke-width="1" />
+  </g>
+
+  <g id="pain-custo" data-pptx-bounds="104 532 1112 70">
+    <rect x="860" y="532" width="356" height="70" fill="#F6F6F8" />
+    <use data-icon="tabler-outline/coins" x="104" y="553" width="28" height="28" fill="#CC092F" stroke-width="2" />
+    <text x="144" y="563" font-size="24" font-weight="bold" fill="#1D1D1F">Custo alto por<tspan x="144" dy="28">transação</tspan></text>
+    <text x="452" y="562" font-size="18" fill="#5C5C63">Cada novo volume exige mais pessoas e<tspan x="452" dy="24">mais horas extras.</tspan></text>
+    <g id="p02-arrow-5" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="rightArrow" data-pptx-frame="820 558 28 18" fill="#CC092F" stroke="none">
+<path d="M 820 562.5 L 839 562.5 L 839 558 L 848 567 L 839 576 L 839 571.5 L 820 571.5 Z" />
+</g>
+    <use data-icon="tabler-outline/circle-check" x="876" y="551" width="22" height="22" fill="#0E7A4B" stroke-width="2" />
+    <text x="908" y="562" font-size="18" fill="#1D1D1F">Custo marginal próximo de zero<tspan x="908" dy="24">por transação automatizada.</tspan></text>
+    <line x1="104" y1="602" x2="1216" y2="602" stroke="#E4E4E8" stroke-width="1" />
+  </g>
+
+  <g id="pain-dependencia" data-pptx-bounds="104 602 1112 70">
+    <rect x="860" y="602" width="356" height="70" fill="#F6F6F8" />
+    <use data-icon="tabler-outline/user" x="104" y="623" width="28" height="28" fill="#CC092F" stroke-width="2" />
+    <text x="144" y="633" font-size="24" font-weight="bold" fill="#1D1D1F">Dependência de<tspan x="144" dy="28">pessoas-chave</tspan></text>
+    <text x="452" y="632" font-size="18" fill="#5C5C63">Conhecimento do processo concentrado em<tspan x="452" dy="24">poucos especialistas.</tspan></text>
+    <g id="p02-arrow-6" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="rightArrow" data-pptx-frame="820 628 28 18" fill="#CC092F" stroke="none">
+<path d="M 820 632.5 L 839 632.5 L 839 628 L 848 637 L 839 646 L 839 641.5 L 820 641.5 Z" />
+</g>
+    <use data-icon="tabler-outline/circle-check" x="876" y="621" width="22" height="22" fill="#0E7A4B" stroke-width="2" />
+    <text x="908" y="632" font-size="18" fill="#1D1D1F">Processo documentado e<tspan x="908" dy="24">versionado no orquestrador.</tspan></text>
+  </g>
+
+  <g id="footer" data-pptx-bounds="760 686 456 22">
+    <text x="1216" y="702" font-size="14" fill="#5C5C63" text-anchor="end">Squad Automação &amp; Eficiência · Uso interno</text>
+  </g>
+</svg>

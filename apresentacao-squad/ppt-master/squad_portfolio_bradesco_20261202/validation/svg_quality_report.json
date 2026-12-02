@@ -1,0 +1,428 @@
+{
+  "schema": "ppt-master.svg-quality-report.v1",
+  "stage": "final",
+  "target": "/home/user/Automa-o/apresentacao-squad/ppt-master/squad_portfolio_bradesco_20261202",
+  "source_fingerprint": {
+    "algorithm": "sha256",
+    "digest": "84a957a420ca36be56fff56b58f5ff1a81c6a220112fc2802a716f1963be5f57",
+    "file_count": 5,
+    "files": [
+      {
+        "file": "01_capa.svg",
+        "sha256": "7cfc2ee3b23f1d3fcfd7761a91f603fea168de5dbe8dbc896297d509f8a035ef"
+      },
+      {
+        "file": "02_dores.svg",
+        "sha256": "7e6ab2c2b1d051cc5daa02c66af0a32cf5cc55d6b6af1cd3cf7f3f4acc52d559"
+      },
+      {
+        "file": "03_portfolio.svg",
+        "sha256": "1f4dd1d3159310e09259aca08ecdcfbf817d182107b5c6a368baa83f74d7b52d"
+      },
+      {
+        "file": "04_beneficios.svg",
+        "sha256": "71f7ded0344215ad66d564b467ccd3754e421f246e42801fbf7b40d39bb1d35c"
+      },
+      {
+        "file": "05_custo_retorno.svg",
+        "sha256": "dadfda0aa8f68688cc7d6f01360bacd6302b73a4eb2791ee8aace7ec1ec31b6d"
+      }
+    ]
+  },
+  "summary": {
+    "total": 5,
+    "passed": 5,
+    "warnings": 0,
+    "errors": 0
+  },
+  "issue_types": {},
+  "categories": {
+    "blocking": {
+      "count": 0,
+      "issues": []
+    },
+    "introduced": {
+      "count": 0,
+      "issues": []
+    },
+    "inherited": {
+      "count": 0,
+      "issues": []
+    },
+    "source-import": {
+      "count": 0,
+      "summary": {
+        "warning_count": 0,
+        "by_code": {}
+      }
+    }
+  },
+  "drift": {
+    "colors": {},
+    "fonts": {},
+    "sizes": {
+      "240": [
+        "01_capa.svg"
+      ]
+    }
+  },
+  "carrier_receipt": {
+    "scope": "informational-not-a-quota",
+    "pages": 5,
+    "totals": {
+      "text_elements": 133,
+      "image_placements": 0,
+      "icons": 19,
+      "svg_geometry_elements": 56,
+      "preset_shapes": 10,
+      "page_frame_elements": 0,
+      "marker_uses": 0,
+      "inline_emphasis_runs": 9,
+      "gradient_uses": 0,
+      "filter_uses": 0,
+      "text_effects": 0
+    },
+    "pages_with": {
+      "images": 0,
+      "icons": 3,
+      "presets": 2,
+      "charts": 0,
+      "tables": 1,
+      "formulas": 0,
+      "inline_emphasis_runs": 4,
+      "gradient_uses": 0,
+      "filter_uses": 0,
+      "text_effects": 0
+    },
+    "relationship_pages": 5,
+    "geometry_elements": {
+      "circle": 0,
+      "ellipse": 0,
+      "line": 26,
+      "path": 0,
+      "polygon": 0,
+      "polyline": 0,
+      "rect": 30
+    },
+    "preset_names": {
+      "chevron": 3,
+      "homePlate": 1,
+      "rightArrow": 6
+    },
+    "native_objects": {
+      "chart": 0,
+      "formula_block": 0,
+      "formula_inline": 0,
+      "other": 0,
+      "table": 1
+    },
+    "image_page_max_frame_share_range": []
+  },
+  "project_issues": {
+    "template": [],
+    "animation": [],
+    "illustration": [],
+    "communication_trace": [],
+    "pptx_structure": []
+  },
+  "files": [
+    {
+      "file": "01_capa.svg",
+      "path": "/home/user/Automa-o/apresentacao-squad/ppt-master/squad_portfolio_bradesco_20261202/svg_output/01_capa.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 17,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 1,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 2,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 4,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "'Segoe UI', sans-serif"
+        ],
+        "text_elements": 17,
+        "tspan_elements": 4,
+        "sparse_typography_sizes": {
+          "240": 1
+        }
+      },
+      "passed": true,
+      "source_sha256": "7cfc2ee3b23f1d3fcfd7761a91f603fea168de5dbe8dbc896297d509f8a035ef"
+    },
+    {
+      "file": "02_dores.svg",
+      "path": "/home/user/Automa-o/apresentacao-squad/ppt-master/squad_portfolio_bradesco_20261202/svg_output/02_dores.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 25,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 12,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 8,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 6,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 6,
+            "preset_names": {
+              "rightArrow": 6
+            },
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "'Segoe UI', sans-serif"
+        ],
+        "text_elements": 25,
+        "tspan_elements": 16
+      },
+      "passed": true,
+      "source_sha256": "7e6ab2c2b1d051cc5daa02c66af0a32cf5cc55d6b6af1cd3cf7f3f4acc52d559"
+    },
+    {
+      "file": "03_portfolio.svg",
+      "path": "/home/user/Automa-o/apresentacao-squad/ppt-master/squad_portfolio_bradesco_20261202/svg_output/03_portfolio.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 28,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 4,
+          "effects": {
+            "inline_emphasis_runs": 1,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 14,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 4,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 4,
+            "preset_names": {
+              "chevron": 3,
+              "homePlate": 1
+            },
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "'Segoe UI', sans-serif"
+        ],
+        "text_elements": 28,
+        "tspan_elements": 16
+      },
+      "passed": true,
+      "source_sha256": "1f4dd1d3159310e09259aca08ecdcfbf817d182107b5c6a368baa83f74d7b52d"
+    },
+    {
+      "file": "04_beneficios.svg",
+      "path": "/home/user/Automa-o/apresentacao-squad/ppt-master/squad_portfolio_bradesco_20261202/svg_output/04_beneficios.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 23,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 3,
+          "effects": {
+            "inline_emphasis_runs": 2,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 2,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 5,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "'Segoe UI', sans-serif"
+        ],
+        "text_elements": 23,
+        "tspan_elements": 13
+      },
+      "passed": true,
+      "source_sha256": "71f7ded0344215ad66d564b467ccd3754e421f246e42801fbf7b40d39bb1d35c"
+    },
+    {
+      "file": "05_custo_retorno.svg",
+      "path": "/home/user/Automa-o/apresentacao-squad/ppt-master/squad_portfolio_bradesco_20261202/svg_output/05_custo_retorno.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 40,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 5,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 4,
+              "circle": 0,
+              "ellipse": 0,
+              "line": 7,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 1,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "'Segoe UI', sans-serif"
+        ],
+        "text_elements": 40,
+        "tspan_elements": 7
+      },
+      "passed": true,
+      "source_sha256": "dadfda0aa8f68688cc7d6f01360bacd6302b73a4eb2791ee8aace7ec1ec31b6d"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', sans-serif" data-pptx-page-role="content">
+  <rect id="bg" x="0" y="0" width="1280" height="720" fill="#FFFFFF" />
+
+  <g id="page-rail" data-pptx-bounds="0 0 48 720">
+    <rect x="0" y="0" width="48" height="720" fill="#CC092F" />
+    <text x="24" y="700" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">04</text>
+  </g>
+
+  <g id="header" data-pptx-bounds="104 64 1112 92" font-weight="bold">
+    <text x="104" y="84" font-size="18" fill="#CC092F">BENEFÍCIOS</text>
+    <text x="104" y="138" font-size="42" fill="#1D1D1F">Resultados <tspan fill="#CC092F">mensuráveis</tspan> desde o primeiro trimestre</text>
+  </g>
+
+  <g id="kpi-band" data-pptx-bounds="104 180 1112 254">
+    <text x="1216" y="200" font-size="14" fill="#5C5C63" text-anchor="end">Valores estimados</text>
+    <line x1="104" y1="216" x2="1216" y2="216" stroke="#1D1D1F" stroke-width="2" />
+    <line x1="382" y1="240" x2="382" y2="408" stroke="#E4E4E8" stroke-width="1" />
+    <line x1="660" y1="240" x2="660" y2="408" stroke="#E4E4E8" stroke-width="1" />
+    <line x1="938" y1="240" x2="938" y2="408" stroke="#E4E4E8" stroke-width="1" />
+    <line x1="104" y1="430" x2="1216" y2="430" stroke="#E4E4E8" stroke-width="1" />
+    <g id="kpi-tempo">
+      <text x="104" y="318" font-size="80" font-weight="bold" fill="#CC092F">−70%</text>
+      <text x="104" y="362" font-size="18" font-weight="bold" fill="#1D1D1F">Tempo de processamento</text>
+      <text fill="#5C5C63" font-size="18" x="104" y="390">Do recebimento à conclusão</text><text fill="#5C5C63" font-size="18" x="104" y="414">de cada solicitação.</text></g>
+    <g id="kpi-horas">
+      <text x="406" y="318" font-size="80" font-weight="bold" fill="#6E0F3D">4 mil<tspan font-size="30"> h</tspan></text>
+      <text x="406" y="362" font-size="18" font-weight="bold" fill="#1D1D1F">Horas liberadas por mês</text>
+      <text fill="#5C5C63" font-size="18" x="406" y="390">Capacidade redirecionada</text><text fill="#5C5C63" font-size="18" x="406" y="414">para atividades de valor.</text></g>
+    <g id="kpi-precisao">
+      <text x="684" y="318" font-size="80" font-weight="bold" fill="#CC092F">99,5%</text>
+      <text x="684" y="362" font-size="18" font-weight="bold" fill="#1D1D1F">Precisão</text>
+      <text fill="#5C5C63" font-size="18" x="684" y="390">Nas validações automáticas</text><text fill="#5C5C63" font-size="18" x="684" y="414">de dados e documentos.</text></g>
+    <g id="kpi-sla">
+      <text x="962" y="318" font-size="80" font-weight="bold" fill="#CC092F">D+0</text>
+      <text x="962" y="362" font-size="18" font-weight="bold" fill="#1D1D1F">SLA de atendimento</text>
+      <text fill="#5C5C63" font-size="18" x="962" y="390">Solicitações concluídas</text><text fill="#5C5C63" font-size="18" x="962" y="414">no mesmo dia.</text></g>
+  </g>
+
+  <g id="benefit-agilidade" data-pptx-bounds="104 466 340 194">
+    
+  <g transform="translate(104, 472) scale(1.33333)" fill="none" stroke="#CC092F" stroke-width="2">
+    <path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" />
+  </g>
+    <text x="148" y="498" font-size="24" font-weight="bold" fill="#1D1D1F">Agilidade</text>
+    <text fill="#1D1D1F" font-size="24" x="104" y="546">Novos fluxos publicados em</text><text fill="#1D1D1F" font-size="24" x="104" y="580">semanas, com componentes</text><text fill="#1D1D1F" font-size="24" x="104" y="614">reaproveitáveis entre áreas.</text></g>
+
+  <g id="benefit-seguranca" data-pptx-bounds="468 466 380 194">
+    
+  <g transform="translate(468, 472) scale(1.33333)" fill="none" stroke="#CC092F" stroke-width="2">
+    <path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" />
+    <path d="M15 19l2 2l4 -4" />
+  </g>
+    <text x="512" y="498" font-size="24" font-weight="bold" fill="#1D1D1F">Segurança e conformidade</text>
+    <text fill="#1D1D1F" font-size="24" x="468" y="546">Trilha de auditoria</text><text fill="#1D1D1F" font-size="24" x="468" y="580">completa, controle de acesso</text><text fill="#1D1D1F" font-size="24" x="468" y="614">e aderência às políticas</text><text fill="#1D1D1F" font-size="24" x="468" y="648">internas.</text></g>
+
+  <g id="benefit-experiencia" data-pptx-bounds="872 466 344 194">
+    
+  <g transform="translate(872, 472) scale(1.33333)" fill="none" stroke="#CC092F" stroke-width="2">
+    <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+    <path d="M9 10l.01 0" />
+    <path d="M15 10l.01 0" />
+    <path d="M9.5 15a3.5 3.5 0 0 0 5 0" />
+  </g>
+    <text x="916" y="498" font-size="24" font-weight="bold" fill="#1D1D1F">Experiência do cliente</text>
+    <text fill="#1D1D1F" font-size="24" x="872" y="546">Respostas mais rápidas e</text><text fill="#1D1D1F" font-size="24" x="872" y="580">consistentes, com menos</text><text fill="#1D1D1F" font-size="24" x="872" y="614">idas e vindas.</text></g>
+
+  <g id="footer" data-pptx-bounds="760 686 456 22">
+    <text x="1216" y="702" font-size="14" fill="#5C5C63" text-anchor="end">Squad Automação &amp; Eficiência · Uso interno</text>
+  </g>
+</svg>

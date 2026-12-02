@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', sans-serif" data-pptx-page-role="content">
+  <rect id="bg" x="0" y="0" width="1280" height="720" fill="#FFFFFF" />
+
+  <g id="page-rail" data-pptx-bounds="0 0 48 720">
+    <rect x="0" y="0" width="48" height="720" fill="#CC092F" />
+    <text x="24" y="700" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">03</text>
+  </g>
+
+  <g id="header" data-pptx-bounds="104 64 1112 144" font-weight="bold">
+    <text x="104" y="84" font-size="18" fill="#CC092F">PORTFÓLIO DE PRODUTOS</text>
+    <text x="104" y="138" font-size="42" fill="#1D1D1F">Quatro produtos formam uma<tspan x="104" dy="50"><tspan fill="#CC092F">esteira única</tspan> de automação</tspan></text>
+  </g>
+
+  <g id="esteira" data-pptx-bounds="104 224 1112 72">
+    <g id="p03-stage-1" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="homePlate" data-pptx-frame="104 230 294 60" fill="#CC092F" stroke="none">
+<path d="M 104 230 L 368 230 L 398 260 L 368 290 L 104 290 Z" />
+</g>
+    <g id="p03-stage-2" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="chevron" data-pptx-frame="376 230 294 60" fill="#CC092F" stroke="none">
+<path d="M 376 230 L 640 230 L 670 260 L 640 290 L 376 290 L 406 260 Z" />
+</g>
+    <g id="p03-stage-3" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="chevron" data-pptx-frame="648 230 294 60" fill="#CC092F" stroke="none">
+<path d="M 648 230 L 912 230 L 942 260 L 912 290 L 648 290 L 678 260 Z" />
+</g>
+    <g id="p03-stage-4" data-pptx-authoring="preset" data-pptx-object="shape" data-pptx-prst="chevron" data-pptx-frame="920 230 294 60" fill="#CC092F" stroke="none">
+<path d="M 920 230 L 1184 230 L 1214 260 L 1184 290 L 920 290 L 950 260 Z" />
+</g>
+    <g id="stage-labels" font-size="18" font-weight="bold" fill="#FFFFFF">
+      <use data-icon="tabler-outline/robot" x="128" y="248" width="24" height="24" fill="#FFFFFF" stroke-width="2" />
+      <text x="162" y="267">01 · Executa</text>
+      <use data-icon="tabler-outline/file-search" x="420" y="248" width="24" height="24" fill="#FFFFFF" stroke-width="2" />
+      <text x="454" y="267">02 · Lê e valida</text>
+      <use data-icon="tabler-outline/route" x="692" y="248" width="24" height="24" fill="#FFFFFF" stroke-width="2" />
+      <text x="726" y="267">03 · Encadeia</text>
+      <use data-icon="tabler-outline/chart-line" x="964" y="248" width="24" height="24" fill="#FFFFFF" stroke-width="2" />
+      <text x="998" y="267">04 · Monitora</text>
+    </g>
+  </g>
+
+  <g id="product-rpa" data-pptx-bounds="104 320 248 334">
+    <text x="104" y="346" font-size="26" font-weight="bold" fill="#1D1D1F">Robôs de Processo<tspan x="104" dy="32">(RPA)</tspan></text>
+    <text x="104" y="422" font-size="24" fill="#1D1D1F">Tarefas repetitivas<tspan x="104" dy="34">de back-office 24×7,</tspan><tspan x="104" dy="34">sem intervenção</tspan><tspan x="104" dy="34">humana.</tspan></text>
+    <line x1="104" y1="556" x2="352" y2="556" stroke="#E4E4E8" stroke-width="1" />
+    <g id="rpa-capabilities" font-size="18" fill="#5C5C63">
+      <rect x="104" y="578" width="6" height="6" fill="#CC092F" />
+      <text x="120" y="586">Cadastro e atualização</text>
+      <rect x="104" y="606" width="6" height="6" fill="#CC092F" />
+      <text x="120" y="614">Conciliações</text>
+      <rect x="104" y="634" width="6" height="6" fill="#CC092F" />
+      <text x="120" y="642">Integração com legados</text>
+    </g>
+  </g>
+
+  <g id="product-documentos" data-pptx-bounds="376 320 248 334">
+    <text x="376" y="346" font-size="26" font-weight="bold" fill="#1D1D1F">Documentos<tspan x="376" dy="32">Inteligentes</tspan></text>
+    <text x="376" y="422" font-size="24" fill="#1D1D1F">Lê, classifica e<tspan x="376" dy="34">valida documentos</tspan><tspan x="376" dy="34">com OCR e IA.</tspan></text>
+    <line x1="376" y1="556" x2="624" y2="556" stroke="#E4E4E8" stroke-width="1" />
+    <g id="documentos-capabilities" font-size="18" fill="#5C5C63">
+      <rect x="376" y="578" width="6" height="6" fill="#CC092F" />
+      <text x="392" y="586">Extração de dados</text>
+      <rect x="376" y="606" width="6" height="6" fill="#CC092F" />
+      <text x="392" y="614">Validação de regras</text>
+      <rect x="376" y="634" width="6" height="6" fill="#CC092F" />
+      <text x="392" y="642">Detecção de fraude</text>
+    </g>
+  </g>
+
+  <g id="product-orquestrador" data-pptx-bounds="648 320 248 334">
+    <text x="648" y="346" font-size="26" font-weight="bold" fill="#1D1D1F">Orquestrador<tspan x="648" dy="32">de Fluxos</tspan></text>
+    <text x="648" y="422" font-size="24" fill="#1D1D1F">Jornadas de<tspan x="648" dy="34">aprovação ponta a</tspan><tspan x="648" dy="34">ponta entre áreas</tspan><tspan x="648" dy="34">e sistemas.</tspan></text>
+    <line x1="648" y1="556" x2="896" y2="556" stroke="#E4E4E8" stroke-width="1" />
+    <g id="orquestrador-capabilities" font-size="18" fill="#5C5C63">
+      <rect x="648" y="578" width="6" height="6" fill="#CC092F" />
+      <text x="664" y="586">Alçadas e aprovações</text>
+      <rect x="648" y="606" width="6" height="6" fill="#CC092F" />
+      <text x="664" y="614">Filas priorizadas</text>
+      <rect x="648" y="634" width="6" height="6" fill="#CC092F" />
+      <text x="664" y="642">Trilha de auditoria</text>
+    </g>
+  </g>
+
+  <g id="product-painel" data-pptx-bounds="920 320 248 334">
+    <text x="920" y="346" font-size="26" font-weight="bold" fill="#1D1D1F">Painel de<tspan x="920" dy="32">Monitoramento</tspan></text>
+    <text x="920" y="422" font-size="24" fill="#1D1D1F">Volumes, SLAs e<tspan x="920" dy="34">exceções em tempo</tspan><tspan x="920" dy="34">real.</tspan></text>
+    <line x1="920" y1="556" x2="1168" y2="556" stroke="#E4E4E8" stroke-width="1" />
+    <g id="painel-capabilities" font-size="18" fill="#5C5C63">
+      <rect x="920" y="578" width="6" height="6" fill="#CC092F" />
+      <text x="936" y="586">Alertas proativos</text>
+      <rect x="920" y="606" width="6" height="6" fill="#CC092F" />
+      <text x="936" y="614">Indicadores de SLA</text>
+      <rect x="920" y="634" width="6" height="6" fill="#CC092F" />
+      <text x="936" y="642">Gestão de exceções</text>
+    </g>
+  </g>
+
+  <g id="footer" data-pptx-bounds="760 686 456 22">
+    <text x="1216" y="702" font-size="14" fill="#5C5C63" text-anchor="end">Squad Automação &amp; Eficiência · Uso interno</text>
+  </g>
+</svg>

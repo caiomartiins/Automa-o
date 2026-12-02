@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', sans-serif" data-pptx-page-role="cover">
+  <rect id="bg" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="hero-payback" data-pptx-bounds="0 0 520 720">
+    <rect x="0" y="0" width="520" height="720" fill="#CC092F"/>
+    <text x="64" y="96" font-size="18" font-weight="bold" fill="#FFFFFF">SQUAD AUTOMAÇÃO &amp; EFICIÊNCIA</text>
+    <line x1="64" y1="122" x2="160" y2="122" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="52" y="470" font-size="240" font-weight="bold" fill="#FFFFFF">4</text>
+    <text x="64" y="542" font-size="60" font-weight="bold" fill="#FFFFFF">meses</text>
+    <text x="64" y="588" font-size="18" fill="#FFFFFF">Payback estimado do investimento</text>
+    <text x="64" y="676" font-size="14" fill="#FFFFFF">Portfólio de produtos · Uso interno</text>
+  </g>
+
+  <g id="title" data-pptx-bounds="584 92 632 152">
+    <text x="584" y="150" font-size="60" font-weight="bold" fill="#1D1D1F">Automação que se<tspan x="584" dy="72">paga em <tspan fill="#CC092F">4 meses</tspan></tspan></text>
+  </g>
+
+  <g id="objective" data-pptx-bounds="584 264 632 132">
+    <text x="584" y="284" font-size="18" font-weight="bold" fill="#CC092F">NOSSO OBJETIVO</text>
+    <text x="584" y="318" font-size="24" fill="#1D1D1F">Automatizar processos operacionais de ponta a ponta,<tspan x="584" dy="34">reduzindo custo, risco e tempo de atendimento, com</tspan><tspan x="584" dy="34">segurança e governança.</tspan></text>
+  </g>
+
+  <g id="goals" data-pptx-bounds="584 408 632 256">
+    <g id="goal-1">
+      <line x1="584" y1="420" x2="1216" y2="420" stroke="#E4E4E8" stroke-width="1"/>
+      <text x="584" y="454" font-size="26" font-weight="bold" fill="#CC092F">01</text>
+      <text x="640" y="454" font-size="26" font-weight="bold" fill="#1D1D1F">Escalar a operação sem escalar o custo</text>
+      <text x="640" y="480" font-size="18" fill="#5C5C63">Absorver crescimento de volume com a mesma estrutura.</text>
+    </g>
+    <g id="goal-2">
+      <line x1="584" y1="506" x2="1216" y2="506" stroke="#E4E4E8" stroke-width="1"/>
+      <text x="584" y="540" font-size="26" font-weight="bold" fill="#CC092F">02</text>
+      <text x="640" y="540" font-size="26" font-weight="bold" fill="#1D1D1F">Reduzir o risco operacional</text>
+      <text x="640" y="566" font-size="18" fill="#5C5C63">Eliminar erros de digitação e falhas de conferência manual.</text>
+    </g>
+    <g id="goal-3">
+      <line x1="584" y1="592" x2="1216" y2="592" stroke="#E4E4E8" stroke-width="1"/>
+      <text x="584" y="626" font-size="26" font-weight="bold" fill="#CC092F">03</text>
+      <text x="640" y="626" font-size="26" font-weight="bold" fill="#1D1D1F">Dar visibilidade em tempo real</text>
+      <text x="640" y="652" font-size="18" fill="#5C5C63">Cada processo medido, com SLA e alerta antes do problema.</text>
+    </g>
+  </g>
+</svg>

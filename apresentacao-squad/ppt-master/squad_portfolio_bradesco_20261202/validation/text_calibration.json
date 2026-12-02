@@ -1,0 +1,114 @@
+{
+  "roles": {
+    "body": {
+      "family": "\"Segoe UI\", sans-serif",
+      "size": 24.0,
+      "weight": "normal",
+      "cjk_chars_per_100px": 3.9,
+      "latin_chars_per_100px": 8.9,
+      "caps_chars_per_100px": 7.5,
+      "digits_chars_per_100px": 7.3,
+      "citation_chars_per_100px": 8.5,
+      "script_clusters_per_100px": {},
+      "longest_planned_line": {
+        "px": 1595.7,
+        "slide": "P01",
+        "text": "Objetivo: automatizar processos operaci…"
+      }
+    },
+    "title": {
+      "family": "\"Segoe UI\", sans-serif",
+      "size": 42.0,
+      "weight": "bold",
+      "cjk_chars_per_100px": 2.2,
+      "latin_chars_per_100px": 4.8,
+      "caps_chars_per_100px": 4.0,
+      "digits_chars_per_100px": 3.9,
+      "citation_chars_per_100px": 4.5,
+      "script_clusters_per_100px": {},
+      "longest_planned_line": null
+    },
+    "subtitle": {
+      "family": "\"Segoe UI\", sans-serif",
+      "size": 30.0,
+      "weight": "normal",
+      "cjk_chars_per_100px": 3.1,
+      "latin_chars_per_100px": 7.1,
+      "caps_chars_per_100px": 6.0,
+      "digits_chars_per_100px": 5.8,
+      "citation_chars_per_100px": 6.8,
+      "script_clusters_per_100px": {},
+      "longest_planned_line": {
+        "px": 1590.3,
+        "slide": "P03",
+        "text": "RPA, Documentos Inteligentes, Orquestra…"
+      }
+    },
+    "annotation": {
+      "family": "\"Segoe UI\", sans-serif",
+      "size": 18.0,
+      "weight": "normal",
+      "cjk_chars_per_100px": 5.2,
+      "latin_chars_per_100px": 11.8,
+      "caps_chars_per_100px": 10.0,
+      "digits_chars_per_100px": 9.7,
+      "citation_chars_per_100px": 11.3,
+      "script_clusters_per_100px": {},
+      "longest_planned_line": null
+    },
+    "cover_title": {
+      "family": "\"Segoe UI\", sans-serif",
+      "size": 60.0,
+      "weight": "normal",
+      "cjk_chars_per_100px": 1.6,
+      "latin_chars_per_100px": 3.6,
+      "caps_chars_per_100px": 3.0,
+      "digits_chars_per_100px": 2.9,
+      "citation_chars_per_100px": 3.4,
+      "script_clusters_per_100px": {},
+      "longest_planned_line": null
+    },
+    "display": {
+      "family": "\"Segoe UI\", sans-serif",
+      "size": 80.0,
+      "weight": "bold",
+      "cjk_chars_per_100px": 1.2,
+      "latin_chars_per_100px": 2.5,
+      "caps_chars_per_100px": 2.1,
+      "digits_chars_per_100px": 2.1,
+      "citation_chars_per_100px": 2.4,
+      "script_clusters_per_100px": {},
+      "longest_planned_line": null
+    },
+    "footnote": {
+      "family": "\"Segoe UI\", sans-serif",
+      "size": 14.0,
+      "weight": "normal",
+      "cjk_chars_per_100px": 6.7,
+      "latin_chars_per_100px": 15.2,
+      "caps_chars_per_100px": 12.9,
+      "digits_chars_per_100px": 12.5,
+      "citation_chars_per_100px": 14.5,
+      "script_clusters_per_100px": {},
+      "longest_planned_line": null
+    },
+    "subheading": {
+      "family": "\"Segoe UI\", sans-serif",
+      "size": 26.0,
+      "weight": "bold",
+      "cjk_chars_per_100px": 3.6,
+      "latin_chars_per_100px": 7.7,
+      "caps_chars_per_100px": 6.5,
+      "digits_chars_per_100px": 6.3,
+      "citation_chars_per_100px": 7.3,
+      "script_clusters_per_100px": {},
+      "longest_planned_line": null
+    }
+  },
+  "script_samples": {},
+  "source": "spec_lock.md",
+  "generated_at": "2026-12-02T10:17:53Z",
+  "notes": [
+    "rates for display, subheading, title are measured at bold weight"
+  ]
+}
