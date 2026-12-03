@@ -32,7 +32,7 @@ export class SwordSkill extends Skill {
   private swing(angle: number, arc = this.arc) {
     const p = this.g.player;
     const r = this.range;
-    const color = this.g.classId === 'cavaleiro' || this.g.classId === 'paladino' ? 0xffe9a0 : this.g.classId === 'espadachim' ? 0xcfe0ff : 0xffffff;
+    const color = this.g.ascendancy === 'cavaleiro' || this.g.ascendancy === 'paladino' ? 0xffe9a0 : this.g.styleId === 'espada' ? 0xcfe0ff : 0xffffff;
     if (arc >= Math.PI * 2) {
       this.g.fx.ring(p.x, p.y, r * 0.5, 2, 220, color, 0.4);
     } else {

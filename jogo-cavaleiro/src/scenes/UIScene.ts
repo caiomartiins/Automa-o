@@ -276,12 +276,12 @@ export class UIScene extends Phaser.Scene {
 
     const jobNeed = jobForLevel(g.jobLevel);
     const sig = [Math.ceil(g.hp), g.stats.maxHp, g.level, Math.round((g.xp / g.xpNext) * 200), g.jobLevel,
-      Math.round((g.jobXp / jobNeed) * 200), g.classId, g.zenyRun].join('|');
+      Math.round((g.jobXp / jobNeed) * 200), g.heroTitle(), g.zenyRun].join('|');
     if (sig !== this.last.info) {
       this.last.info = sig;
-      const cls = CLASSES[g.classId];
-      const next = cls.id === 'aprendiz' ? PROFESSION_LEVEL : cls.choices ? SECOND_CLASS_LEVEL : 0;
-      this.info.title.setText(`${cls.name}  •  Nv ${g.level}${next ? `   (→ Nv ${next})` : ''}`);
+      // herói único: próxima escolha é o estilo (Nv 5) ou a Ascensão (Nv 15)
+      const next = !g.styleId ? PROFESSION_LEVEL : !g.ascendancy ? SECOND_CLASS_LEVEL : 0;
+      this.info.title.setText(`${g.heroTitle()}  •  Nv ${g.level}${next ? `   (→ Nv ${next})` : ''}`);
       const b = this.infoBars;
       b.clear();
       const h = 14 * k;

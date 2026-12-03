@@ -41,6 +41,13 @@ Todos os heróis usam sprites recortados das imagens enviadas. A fonte em PNG fi
 
 **Nível base × nível de classe:** subir o **nível base** abre 4 cartas de **atributo**; subir o **nível de classe** (job, que sobe com os abates e com o nível base) abre 4 cartas de **habilidade**, sempre com até 2 opções de **SUBIR** habilidades que você já escolheu e o resto habilidades novas (se ainda houver vaga). Com tudo no máximo, a carta de classe vira atributo.
 
+**Herói único (sem classes).** Só existe um personagem; a build vem da **arma**, da **árvore** e das **gemas**.
+- **Nível 5 — Estilo de arma** (`src/data/styles.ts`): Espada e Escudo (Escudo Giratório), Lança (Perfurar), Espadão (Golpe Fulminante), Maça Sagrada (Aura Sagrada), Arco (Flecha) ou Cajado (Bola de Fogo). Ganha a arma, a 1ª gema e o bônus de status antigo da profissão; gemas de ataque que não funcionam com a arma nova vão para a bolsa.
+- **Nível 15 — Ascensão**: Cavaleiro, Paladino, Bruxo, Professor, Atirador de Elite ou Caçador de Sombras viram **especializações** (notáveis próprios, bônus de status e uma gema de presente). O herói continua o mesmo; dá para trocar pela Ascensão "irmã" pagando zeny.
+- **Todas as gemas servem para todos**: o que limita é a arma equipada. As gemas que caem favorecem as que funcionam com a sua arma e as da sua Ascensão.
+- A home tem **Como jogar** no lugar de Classes. Personagens antigos são convertidos (profissão → estilo, 2ª classe → Ascensão).
+- O visual definitivo do herói em camadas está em `sprites/PROMPT-PERSONAGEM-UNICO.md`.
+
 **Arma da profissão e loja na partida.** Ao virar Espadachim o personagem ganha uma **Espada Curta**, o Mago uma **Varinha Simples** (conta como cajado) e o Arqueiro um **Arco Curto** (armas fracas, equipadas se ele estiver sem arma ou com uma que a classe não usa). A **Loja** agora abre a qualquer momento pela pausa (além da visita a cada 10 níveis); o zeny da partida vai para a conta ao abrir.
 
 **Toda habilidade exige uma arma.** Magias (Mago, Bruxo, Professor) só com **cajado**; habilidades do Paladino (Escudo Giratório, Aura, Escudo Bumerangue, Cruz) com **espada ou maça**; Provocar com qualquer arma de corpo a corpo; Armadilha e Falcão com **arco** (além das regras de lança, espadão, espada e arco). Nova arma: **Maça de Ferro** (140 z); o Martelo da Aurora é maça.

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { CLASSES, LINES, lineOf } from '../data/classes';
+import { CLASSES, LINES } from '../data/classes';
+import { styleById } from '../data/styles';
 import { ATTRS, ATTR_IDS } from '../data/rpg';
 import { MAX_LEVEL, XP_TABLE } from '../data/progression';
 import { TREE, nodeColor, nodeName, treeNode, type TreeId } from '../data/skilltree';
@@ -23,7 +24,7 @@ export function buildCharPanel(
   const m = new CharModel(ch);
   const sum = m.summary();
   const cls = CLASSES[m.classId];
-  const line = lineOf(m.classId);
+  const line = m.line;
   const color = line ? LINES[line].color : 0xc8b890;
   const pad = 14;
   const gap = 10;
@@ -45,7 +46,8 @@ export function buildCharPanel(
   const tx = pad + 16 + pw;
   const tw = leftW - pw - 26;
   c.add(wtext(scene, tx, y + 10, ch.name, 18 * s, darken(color), true));
-  const chain = ch.classes.length ? ch.classes.map((id) => CLASSES[id]?.name ?? id).join(' → ') : 'Aprendiz';
+  const st = styleById(m.styleId);
+  const chain = `${m.heroTitle()}${st ? `  •  ${st.name}` : '  •  estilo no Nv 5'}`;
   const lvT = wtext(scene, tx, y + 12 + 22 * s, `Nível ${ch.level}  •  ${chain}`, 12.5 * s, WIN.text, true).setWordWrapWidth(tw);
   c.add(lvT);
   const need = ch.level >= MAX_LEVEL ? 0 : XP_TABLE[ch.level];
@@ -112,7 +114,7 @@ export function buildCharPanel(
     [asc ? `Ascensão${ch.ascPoints ? ` (${ch.ascPoints})` : ''}` : 'Ascensão (Nv 15)', () => nav('Ascend'), asc && ch.ascPoints >= 2, asc],
     ['Tabela de XP', () => nav('XpTable'), false, true],
     ['Personagens', () => nav('Chars'), false, true],
-    ['Classes', () => nav('classes'), false, true],
+    ['Como jogar', () => nav('classes'), false, true],
     [`Bancada${loadSave().endgame.items.length ? ` (${loadSave().endgame.items.length})` : ''}`, () => nav('Craft'), false, true],
     ['Equipamentos', () => nav('Shop'), false, true],
   ];

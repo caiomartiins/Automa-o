@@ -20,8 +20,11 @@ export interface CharSave {
   jobLevel: number;
   jobXp: number;
   jobCarry: number;
-  /** Classes na ordem em que foram escolhidas (profissão, Ascensão) */
+  /** (Antigo) classes escolhidas; hoje o herói é único e usa `style` e `asc` */
   classes: ClassId[];
+  /** Estilo de arma escolhido no nível 5 e Ascensão do nível 15 */
+  style: string | null;
+  asc: ClassId | null;
   allocated: string[];
   passivePoints: number;
   ascPoints: number;
@@ -54,7 +57,7 @@ export const MAX_CHARS = 3;
 export function newChar(name: string): CharSave {
   return {
     id: `c${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`, name, created: Date.now(),
-    level: 1, xp: 0, jobLevel: 1, jobXp: 0, jobCarry: 0, classes: [],
+    level: 1, xp: 0, jobLevel: 1, jobXp: 0, jobCarry: 0, classes: [], style: null, asc: null,
     allocated: ['origem'], passivePoints: 0, ascPoints: 0, ascAlloc: [], ascSwaps: 0,
     gems: [], gemBag: [], gemXp: {}, supBag: [], supLinks: {}, supXp: {}, gemsFound: 0, gemsBought: 0, gemMeter: 0, pendingTechnique: false,
     acts: [], runs: 0, kills: 0, bestTime: 0, bosses: 0,

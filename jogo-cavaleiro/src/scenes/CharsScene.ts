@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
-import { CLASSES, LINES, lineOf } from '../data/classes';
+import { CLASSES, LINES } from '../data/classes';
+import { styleById } from '../data/styles';
+import { CharModel } from '../progress';
 import { heroScale } from '../sprites';
 import { MAX_CHARS, loadSave, newChar, writeSave, type CharSave } from '../save';
 import { atmosphere, darken, isPortrait, onResize, uiButton, uiPanel, uiScale, uiWindow, WIN, wtext } from '../ui';
@@ -10,7 +12,7 @@ const NAMES = ['Aldren', 'Lyra', 'Kael', 'Mira', 'Doran', 'Selene', 'Taron', 'Ir
 const fmtTime = (ms: number) => `${Math.floor(ms / 60000)}m ${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}s`;
 
 /**
- * Personagens salvos (até 3): cada um guarda nível, classes, Ascensão, árvore e gemas.
+ * Personagens salvos (até 3): cada um guarda nível, estilo, Ascensão, árvore e gemas.
  * Jogar continua a evolução do personagem escolhido.
  */
 export class CharsScene extends Phaser.Scene {
@@ -77,9 +79,9 @@ export class CharsScene extends Phaser.Scene {
   }
 
   private card(c: Phaser.GameObjects.Container, ch: CharSave, x: number, y: number, w: number, h: number, s: number, portrait: boolean, active: boolean) {
-    const cls = ch.classes.length ? ch.classes[ch.classes.length - 1] : 'aprendiz';
-    const def = CLASSES[cls] ?? CLASSES.aprendiz;
-    const line = lineOf(cls);
+    const m = new CharModel(ch);
+    const def = CLASSES.aprendiz;
+    const line = m.line;
     const color = line ? LINES[line].color : 0xc8b890;
     c.add(uiPanel(this, x, y, w, h, active ? 0x182238 : 0x131726));
     c.add(this.add.rectangle(x + 1, y + 1, w - 2, 4, color).setOrigin(0));
@@ -97,7 +99,7 @@ export class CharsScene extends Phaser.Scene {
     const tx = portrait ? x + portraitW + 14 : x + 14;
     let ty = portrait ? y + 12 : y + 24 + heroH;
     const tw = portrait ? w - portraitW - 24 : w - 28;
-    const chain = ch.classes.length ? ch.classes.map((id) => CLASSES[id]?.name ?? id).join(' → ') : 'Aprendiz';
+    const chain = `${m.heroTitle()}${styleById(m.styleId) ? ` • ${styleById(m.styleId)!.name}` : ''}`;
     c.add(wtext(this, tx, ty, ch.name, 18 * s, darken(color), true));
     ty += 24 * s;
     const lv = wtext(this, tx, ty, `Nível ${ch.level}  •  ${chain}`, 13 * s, WIN.text, true).setWordWrapWidth(tw);

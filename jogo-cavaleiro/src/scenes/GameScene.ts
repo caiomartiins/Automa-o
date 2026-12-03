@@ -7,12 +7,12 @@ import { ZombieAI } from '../miniboss';
 import { MinotaurAI } from '../minotaur';
 import { LichAI } from '../lich';
 import { SpiderAI } from '../aranha';
-import { CLASSES, LINES, lineOf, type ClassDef, type ClassId, type LineId } from '../data/classes';
+import { CLASSES, LINES, PROFESSION_LEVEL, SECOND_CLASS_LEVEL, lineOf, type ClassDef, type ClassId, type LineId } from '../data/classes';
 import { feetOffset, heroScale, needsShadow } from '../sprites';
 import { BASE_STATS, type Stats } from '../data/stats';
 import { SKILLS, weaponOk, weaponReq, type SkillId } from '../data/skills';
 import type { Upgrade } from '../data/upgrades';
-import { EQUIPMENT, RARE_DUPLICATE_ZENY, activeSets, collectionBonuses, STARTER_WEAPON, baseWeapon, equipById, type EquipDef, type EquipStats, type WeaponType } from '../data/equipment';
+import { EQUIPMENT, RARE_DUPLICATE_ZENY, activeSets, collectionBonuses, baseWeapon, equipById, type EquipDef, type EquipStats, type WeaponType } from '../data/equipment';
 import type { Skill } from '../skills/Skill';
 import { createSkill } from '../skills';
 import { MAX_ACTIVE, MAX_PASSIVE, POINT_CAP_FIRST, POINT_CAP_SECOND, TREE, TREE_CLASSES, TREE_PARENT, nodeColor, nodeMax, nodeName, treeNode, type PassiveFx, type PassiveId, type TreeId } from '../data/skilltree';
@@ -31,6 +31,7 @@ import { RIFT_ELEM, RIFT_MODS, RIFT_RES_PENALTY, affixItemName, affixText, grant
 import type { ItemKind } from '../data/rpg';
 
 import { GearLayers } from '../gearVisual';
+import { ASC_DESC, ASC_IDS, ASC_PAIR, LEGACY_STYLE, STYLES, styleById } from '../data/styles';
 import { MAX_LEVEL, gemLevelFromXp, gemXpReq, xpForLevel } from '../data/progression';
 import { SUPPORTS, SUPPORT_IDS, SUPPORT_LINKS, SUPPORT_MAX, combineSupports, isSupport, type SupportId, type SupportMods } from '../data/supports';
 export { xpForLevel };
@@ -113,6 +114,9 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   xp = 0;
   xpNext = 0;
   classId: ClassId = 'aprendiz';
+  /** Herói único: estilo de arma escolhido no nível 5 e Ascensão do nível 15 */
+  styleId: string | null = null;
+  ascendancy: ClassId | null = null;
   skills = new Map<SkillId, Skill>();
   passives: Record<string, number> = {};
   facing = new Phaser.Math.Vector2(1, 0);
@@ -412,6 +416,8 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     this.xp = 0;
     this.xpNext = xpForLevel(1);
     this.classId = 'aprendiz';
+    this.styleId = null;
+    this.ascendancy = null;
     // bônus da classe inicial (ex.: magos começam com menos vida)
     for (const [k, v] of Object.entries(CLASSES[this.classId].statBonus) as [keyof Stats, number][]) this.stats[k] += v;
     this.hp = this.stats.maxHp;
@@ -2020,7 +2026,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
 
   /** Caçador de Sombras: flechas e efeitos sombrios */
   get shadowFx() {
-    return this.classId === 'cacador';
+    return this.ascendancy === 'cacador';
   }
 
   /** Textura das flechas do jogador */
@@ -2047,7 +2053,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
 
   /** A classe atual usa a árvore de habilidades */
   usesTree() {
-    return TREE_CLASSES.includes(this.classId);
+    return true;
   }
 
   /** Nível atual de uma habilidade da árvore (ativa ou passiva) */
@@ -2057,8 +2063,9 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   }
 
   /** A aba (classe) pode receber pontos agora? (a 1ª classe continua valendo depois da 2ª) */
-  canUseTab(cls: ClassId) {
-    return cls === this.classId || TREE_PARENT[this.classId] === cls;
+  canUseTab(_cls: ClassId) {
+    // herói único: toda gema serve para todos (o que limita é a arma)
+    return true;
   }
 
   /**
@@ -2200,18 +2207,19 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     this.level = c.level;
     this.xp = c.xp;
     this.xpNext = xpForLevel(c.level);
-    for (const id of c.classes) {
-      const def = CLASSES[id];
-      if (!def) continue;
-      this.classId = id;
-      this.line = lineOf(id) ?? this.line;
-      this.classChain.push(id);
-      for (const [k, v] of Object.entries(def.statBonus) as [keyof Stats, number][]) this.stats[k] += v;
+    // estilo e Ascensão (personagens antigos: deduz das classes salvas)
+    const legacy = c.classes ?? [];
+    const st = styleById(c.style ?? (legacy[0] ? LEGACY_STYLE[legacy[0]] : null));
+    if (st) {
+      this.styleId = st.id;
+      this.line = st.line;
+      this.addStats(st.bonusFrom, 1);
     }
-    const tex = CLASSES[this.classId].texture;
-    this.player.setTexture(tex, 'idle0').setScale(heroScale(tex));
-    this.player.play(`${tex}-idle`);
-    this.updateWeaponGlow();
+    const asc = (c.asc ?? legacy[1] ?? null) as ClassId | null;
+    if (asc && CLASSES[asc]) {
+      this.ascendancy = asc;
+      this.addStats(asc, 1);
+    }
     this.jobLevel = c.jobLevel;
     this.jobXp = c.jobXp;
     this.jobCarry = c.jobCarry;
@@ -2283,7 +2291,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     c.acts = [...new Set([...c.acts, ...(this.char?.acts ?? [])])];
     Object.assign(c, {
       level: this.level, xp: this.xp, jobLevel: this.jobLevel, jobXp: this.jobXp, jobCarry: this.jobCarry,
-      classes: [...this.classChain], allocated: [...this.allocated], passivePoints: this.passivePoints,
+      classes: [], style: this.styleId, asc: this.ascendancy, allocated: [...this.allocated], passivePoints: this.passivePoints,
       ascPoints: this.ascPoints, ascAlloc: [...this.ascAlloc], ascSwaps: this.ascSwaps,
       gems: TREE.filter((n) => this.gemSocketed(n.id)).map((n) => n.id), gemBag: [...this.gemBag], gemXp: { ...this.gemXp }, supBag: [...this.supBag], supLinks: { ...this.supLinks } as Record<string, string[]>, supXp: { ...this.supportXp },
       gemsFound: this.gemsFound, gemsBought: this.gemsBought, gemMeter: this.gemMeter, pendingTechnique: this.pendingTechnique,
@@ -2315,7 +2323,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
 
   /** A gema funciona na classe atual? (a 1ª classe continua valendo; o Aprendiz usa o Golpe de Espada) */
   canUseGem(id: TreeId) {
-    return this.canUseTab(treeNode(id).cls) || (id === 'espada' && this.classId === 'aprendiz');
+    return !!treeNode(id);
   }
 
   /** Nível da gema pelo XP dela (as encaixadas ganham o XP do personagem) */
@@ -2556,7 +2564,9 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     const pool = TREE.filter((n) => this.canUseTab(n.cls)).map((n) => {
       const owned = this.gemOwned(n.id);
       const w = !owned ? 2 : this.gemTarget(n.id) >= nodeMax(n) ? 0 : 0.6;
-      return { v: n.id, w: w * (n.cls === this.classId ? 1.3 : 1) };
+      // gemas que funcionam com a arma atual (e da Ascensão) aparecem mais
+      const fits = n.passive || this.skillUsable(n.id as SkillId);
+      return { v: n.id, w: w * (fits ? 2 : 1) * (n.cls === this.ascendancy ? 1.3 : 1) };
     });
     return this.pickWeighted(pool, 1)[0] ?? null;
   }
@@ -2807,7 +2817,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
 
   /** Notáveis da Ascensão atual (vazio antes da 2ª classe) */
   ascNodes() {
-    return ASCENDANCY[this.classId] ?? [];
+    return this.ascendancy ? ASCENDANCY[this.ascendancy] ?? [] : [];
   }
 
   ascBlock(id: string): string | null {
@@ -2825,17 +2835,15 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     return true;
   }
 
-  /** A outra Ascensão da mesma linhagem (para trocar) */
+  /** A Ascensão "irmã" (para trocar) */
   ascSibling(): ClassId | null {
-    const parent = TREE_PARENT[this.classId];
-    if (!parent) return null;
-    return CLASSES[parent].choices?.find((c) => c !== this.classId) ?? null;
+    return this.ascendancy ? ASC_PAIR[this.ascendancy] ?? null : null;
   }
 
-  /** Troca de Ascensão pagando zeny (do guardado): devolve os pontos e troca a classe */
+  /** Troca de Ascensão pagando zeny (do guardado): devolve os pontos e troca o bônus */
   switchAscension() {
     const target = this.ascSibling();
-    if (!target) return 'Sem Ascensão para trocar';
+    if (!target || !this.ascendancy) return 'Sem Ascensão para trocar';
     const cost = ascSwapCost(this.ascSwaps);
     const save = loadSave();
     if (save.zeny < cost) return `Precisa de ${cost} zeny guardados`;
@@ -2845,19 +2853,12 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     this.ascPoints += this.ascAlloc.size * ASC_COST;
     this.ascAlloc.clear();
     this.ascSwaps++;
-    const old = CLASSES[this.classId];
-    for (const [k, v] of Object.entries(old.statBonus) as [keyof Stats, number][]) this.stats[k] -= v;
-    const def = CLASSES[target];
-    for (const [k, v] of Object.entries(def.statBonus) as [keyof Stats, number][]) this.stats[k] += v;
-    this.classId = target;
-    this.classChain[this.classChain.length - 1] = target;
-    // gemas da Ascensão antiga não funcionam mais: voltam para a bolsa
-    for (const n of TREE) if (this.gemSocketed(n.id) && !this.canUseGem(n.id)) this.unsocketGem(n.id);
+    this.addStats(this.ascendancy, -1);
+    this.addStats(target, 1);
+    this.ascendancy = target;
     if (this.hp > this.stats.maxHp) this.hp = this.stats.maxHp;
-    this.player.setTexture(def.texture, 'idle0').setScale(heroScale(def.texture));
-    this.player.play(`${def.texture}-idle`);
     this.burst(this.player.x, this.player.y, 30);
-    this.events.emit('toast', `Ascensão trocada: agora você é ${def.name}!`, '#ffd27a');
+    this.events.emit('toast', `Ascensão trocada: agora você é ${CLASSES[target].name}!`, '#ffd27a');
     return null;
   }
 
@@ -2876,30 +2877,44 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     this.events.emit('status-closed');
   }
 
-  /** Dados da tela de escolha de classe, se o nível já permitir (senão null) */
+  /** Escolhas da progressão: estilo de arma (nível 5) e Ascensão (nível 15) */
   classChoice(): LevelUpData | null {
-    const cur = CLASSES[this.classId];
-    if (!cur.choices || this.level < CLASSES[cur.choices[0]].minLevel) return null;
-    const options: Upgrade[] = cur.choices.map((id) => {
-      const def = CLASSES[id];
-      const line = LINES[lineOf(id)!];
-      return {
-        id: `classe-${id}`,
-        title: def.name,
-        desc: def.description,
-        color: line.color,
-        icon: def.texture,
-        apply: (g: GameScene) => g.chooseProfession(id),
-      };
-    });
-    const first = this.classId === 'aprendiz';
+    if (!this.styleId && this.level >= PROFESSION_LEVEL) return this.styleChoice();
+    if (!this.ascendancy && this.level >= SECOND_CLASS_LEVEL) return this.ascChoice();
+    return null;
+  }
+
+  /** Nível 5: escolha do estilo de arma (a arma e a 1ª gema dela) */
+  private styleChoice(): LevelUpData {
+    const options: Upgrade[] = STYLES.map((st) => ({
+      id: `estilo-${st.id}`, title: st.name, color: st.color,
+      desc: `${st.desc}\nGanha: ${equipById(st.weapon)?.name} + gema ${SKILLS[st.gem].name}`,
+      apply: (g: GameScene) => g.chooseStyle(st.id),
+    }));
     return {
       level: this.level, promotion: null, options,
-      choiceTitle: first ? 'ESCOLHA SUA PROFISSÃO' : 'ESCOLHA SUA ASCENSÃO',
-      choiceSubtitle: first
-        ? `Nível ${this.level}: o Aprendiz está pronto para se especializar`
-        : `Nível ${this.level}: o ${cur.name} pode seguir dois caminhos`,
+      choiceTitle: 'ESCOLHA SEU ESTILO',
+      choiceSubtitle: `Nível ${this.level}: a arma define as habilidades. Dá para trocar depois (loja, gemas e árvore).`,
     };
+  }
+
+  /** Nível 15: escolha da Ascensão (especialização; o herói continua o mesmo) */
+  private ascChoice(): LevelUpData {
+    const options: Upgrade[] = ASC_IDS.map((id) => ({
+      id: `asc-${id}`, title: CLASSES[id].name, color: LINES[lineOf(id)!].color,
+      desc: `${ASC_DESC[id]}\nNotáveis: ${(ASCENDANCY[id] ?? []).map((n) => n.name).join(', ')}`,
+      apply: (g: GameScene) => g.chooseAscension(id),
+    }));
+    return {
+      level: this.level, promotion: null, options,
+      choiceTitle: 'ESCOLHA SUA ASCENSÃO',
+      choiceSubtitle: `Nível ${this.level}: notáveis poderosos (2 pontos nos níveis 15, 30, 45 e 60) e uma gema de presente`,
+    };
+  }
+
+  /** Nome mostrado do herói: Aventureiro ou a Ascensão escolhida */
+  heroTitle() {
+    return this.ascendancy ? CLASSES[this.ascendancy].name : 'Aventureiro';
   }
 
   /** Chamado quando a janela de Status (do nível ou da pausa) fecha */
@@ -2907,39 +2922,58 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     this.choosing = false;
   }
 
-  // ---------------------------------------------------------------- classes e habilidades
+  // ---------------------------------------------------------------- estilo e Ascensão (herói único)
 
-  /** Chamado ao escolher a profissão no nível 5 */
-  chooseProfession(id: ClassId) {
-    this.line = lineOf(id);
-    this.promote(id);
-    this.giveStarterWeapon(id);
-    // Espadachim (1ª técnica) e toda Ascensão: escolhe uma gema de ATAQUE da classe nova
-    if (id === 'espadachim' || TREE_PARENT[id]) this.pendingTechnique = true;
+  private addStats(cls: ClassId, sign: 1 | -1) {
+    for (const [k, v] of Object.entries(CLASSES[cls].statBonus) as [keyof Stats, number][]) this.stats[k] += sign * v;
   }
 
-  /**
-   * Profissão nova ganha uma arma fraca da linhagem (Espada Curta, Varinha Simples, Arco Curto).
-   * É equipada se o personagem estiver sem arma ou com uma arma que a classe nova não usa.
-   */
-  private giveStarterWeapon(id: ClassId) {
-    const starter = STARTER_WEAPON[id];
-    if (!starter) return;
+  /** Estilo de arma: equipa a arma do estilo, dá a 1ª gema e o bônus de status */
+  chooseStyle(id: string) {
+    const st = styleById(id);
+    if (!st) return;
+    this.styleId = id;
+    this.line = st.line;
+    this.addStats(st.bonusFrom, 1);
     const save = loadSave();
-    const item = equipById(starter)!;
-    if (!save.owned.includes(starter)) save.owned.push(starter);
-    const cur = equipById(save.equip.arma);
-    const fits = (w?: WeaponType) => !!w && w === baseWeapon(this.line);
-    const equip = !cur || !fits(cur.weapon);
-    if (equip) save.equip.arma = starter;
+    if (!save.owned.includes(st.weapon)) save.owned.push(st.weapon);
+    save.equip.arma = st.weapon;
     writeSave(save);
-    if (equip) this.reapplyEquipment();
-    this.events.emit('toast', `Arma da profissão: ${item.name}${equip ? ' (equipada)' : ''}`, '#ffd27a');
+    this.reapplyEquipment();
+    // gemas de ataque que não funcionam com a arma nova vão para a bolsa (liberam o slot)
+    for (const sk of [...this.skills.keys()]) if (!this.skillUsable(sk)) this.unsocketGem(sk);
+    this.gainGem(st.gem);
+    this.hp = this.stats.maxHp;
+    this.celebrate();
+    this.events.emit('toast', `Estilo: ${st.name}! ${equipById(st.weapon)?.name} equipada`, '#ffd27a');
   }
 
-  /** Escolha de gema: as ativas da classe nova que você ainda não tem */
+  /** Ascensão: libera os notáveis dela, dá o bônus de status e uma gema de presente */
+  chooseAscension(id: ClassId) {
+    this.ascendancy = id;
+    this.addStats(id, 1);
+    this.hp = this.stats.maxHp;
+    this.pendingTechnique = true;
+    this.celebrate();
+    this.events.emit('toast', `Ascensão: ${CLASSES[id].name}! Notáveis no botão do HUD e uma gema de presente`, '#ffd27a');
+  }
+
+  /** Brilho e onda de choque das escolhas importantes */
+  private celebrate() {
+    this.sparkBudget = 40;
+    this.burst(this.player.x, this.player.y, 40);
+    this.cameras.main.flash(500, 255, 230, 150);
+    this.fx.ring(this.player.x, this.player.y, 30, 8, 500, 0xffe9a0, 0.5);
+    for (const e of this.queryEnemies(this.player.x, this.player.y, 240, this.nearBuf).slice()) {
+      if (e.active && Phaser.Math.Distance.Between(e.x, e.y, this.player.x, this.player.y) < 240) {
+        this.damageEnemy(e, 40 * this.stats.might, 500, this.player.x, this.player.y);
+      }
+    }
+  }
+
+  /** Gema de presente da Ascensão: as ativas dela que você ainda não tem */
   techniqueChoice(): LevelUpData {
-    const ids = TREE.filter((n) => n.cls === this.classId && !n.passive && !this.gemOwned(n.id)).map((n) => n.id);
+    const ids = TREE.filter((n) => n.cls === this.ascendancy && !n.passive && !this.gemOwned(n.id)).map((n) => n.id);
     const options: Upgrade[] = ids.map((id) => {
       const n = treeNode(id);
       return {
@@ -2948,10 +2982,9 @@ export class GameScene extends Phaser.Scene implements RpgHost {
         apply: (g: GameScene) => g.gainGem(id),
       };
     });
-    const first = !TREE_PARENT[this.classId];
     return {
       level: this.level, promotion: null, options,
-      choiceTitle: first ? 'ESCOLHA SUA 1ª GEMA' : `GEMA DE ${CLASSES[this.classId].name.toUpperCase()}`,
+      choiceTitle: `GEMA DE ${this.heroTitle().toUpperCase()}`,
       choiceSubtitle: 'Gema de ATAQUE de presente; as outras caem dos monstros e chefes ou são compradas (tela de Gemas)',
     };
   }
@@ -2962,49 +2995,6 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       if (existing.level < SKILLS[id].maxLevel) existing.levelUp();
     }
     else this.skills.set(id, createSkill(id, this));
-  }
-
-  private promote(id: ClassId) {
-    const def = CLASSES[id];
-    this.classId = id;
-    this.classChain.push(id);
-    this.jobCarry += this.jobLevel - 1;
-    this.jobLevel = 1;
-    this.jobXp = 0;
-    for (const [k, v] of Object.entries(def.statBonus) as [keyof Stats, number][]) this.stats[k] += v;
-    this.hp = this.stats.maxHp;
-    this.player.setTexture(def.texture, 'idle0').setScale(heroScale(def.texture));
-    this.attackUntil = 0;
-    this.player.play(`${def.texture}-idle`);
-    this.sparkBudget = 40;
-    this.burst(this.player.x, this.player.y, 40);
-    // pontos de habilidade: o teto conta de novo a cada classe
-    this.classPoints = 0;
-    if (TREE_PARENT[id]) {
-      // 2ª classe: a árvore nova é liberada; as habilidades vêm dos pontos (sem habilidade grátis)
-      // 1 ponto na hora, para já poder aprender algo da árvore nova
-      this.events.emit('toast', `Ascensão: ${def.name}! Gemas novas e +2 pontos de Ascensão (botão do HUD)`, '#ffd27a');
-    } else if (def.grantsSkill) {
-      // 1ª classe: o Golpe de Espada do Aprendiz só continua para o Espadachim
-      if (lineOf(id) !== 'espadachim' && this.skills.has('espada')) {
-        this.skills.get('espada')!.destroy();
-        this.skills.delete('espada');
-        for (const sup of this.supLinks.espada ?? []) if (!this.supBag.includes(sup)) this.supBag.push(sup);
-        delete this.supLinks.espada;
-        this.refreshSupports();
-      }
-      this.addSkill(def.grantsSkill);
-      this.syncGems();
-    }
-    this.cameras.main.flash(500, 255, 230, 150);
-
-    // onda de choque da promoção empurra os inimigos próximos
-    this.fx.ring(this.player.x, this.player.y, 30, 8, 500, 0xffe9a0, 0.5);
-    for (const e of this.queryEnemies(this.player.x, this.player.y, 240, this.nearBuf).slice()) {
-      if (e.active && Phaser.Math.Distance.Between(e.x, e.y, this.player.x, this.player.y) < 240) {
-        this.damageEnemy(e, 40 * this.stats.might, 500, this.player.x, this.player.y);
-      }
-    }
   }
 
   // ---------------------------------------------------------------- desempenho
@@ -3041,7 +3031,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       levelsGained: this.level - this.startLevel,
       time: this.elapsed,
       level: this.level,
-      className: CLASSES[this.classId].name,
+      className: this.heroTitle(),
       kills: this.kills,
       line: this.line,
       zeny: runTotal,

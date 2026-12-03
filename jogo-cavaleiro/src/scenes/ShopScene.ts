@@ -220,6 +220,8 @@ export class ShopScene extends Phaser.Scene {
     this.scene.resume('Game');
     g.closeLevelScreens();
     g.events.emit('status-closed');
+    // escolha de estilo/Ascensão que ficou esperando abre agora
+    g.openLevelScreens();
   }
 
   /** Aba Coleção: itens que você já tem, metas com bônus e conjuntos */

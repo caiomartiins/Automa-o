@@ -341,10 +341,10 @@ export class AscendScene extends Phaser.Scene {
     if (this.d.offline) atmosphere(this);
     dim(this, 0.7);
     const nodes = g.ascNodes();
-    const cls = CLASSES[g.classId];
+    const ascName = g.ascendancy ? CLASSES[g.ascendancy].name : 'escolha no nível 15';
     const w = Math.min(width - 16, 1000);
     const h = height - 16;
-    const win = uiWindow(this, (width - w) / 2, 8, w, h, `Ascensão: ${cls.name}   •   Pontos: ${g.ascPoints}`, s);
+    const win = uiWindow(this, (width - w) / 2, 8, w, h, `Ascensão: ${ascName}   •   Pontos: ${g.ascPoints}`, s);
     const c = win.c;
     const pad = 12;
     let y = win.top + 8;

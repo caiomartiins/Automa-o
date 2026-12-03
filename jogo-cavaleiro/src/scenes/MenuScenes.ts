@@ -7,6 +7,7 @@ import { CLASSES, LINES, PROFESSION_LEVEL } from '../data/classes';
 import { SKILLS } from '../data/skills';
 import { ACTS, MAPS, actUnlocked } from '../data/rpg';
 import { buildCharPanel } from './hubPanel';
+import { ASC_IDS, STYLES } from '../data/styles';
 import { loadSave, writeSave } from '../save';
 import type { RunResult } from './GameScene';
 import { atmosphere, darken, dim, glowTitle, headline, isPortrait, isTouch, onResize, uiButton, uiPanel, uiScale, uiWindow, WIN, wtext } from '../ui';
@@ -64,7 +65,7 @@ export class MenuScene extends Phaser.Scene {
     const winY = titleY + (portrait ? 40 : 28);
     const winH = height - winY - bottomH - 16;
     const hasChars = loadSave().chars.length > 0;
-    const win = uiWindow(this, winX, winY, winW, winH, this.view === 'char' && hasChars ? 'Personagem' : 'Classes', s);
+    const win = uiWindow(this, winX, winY, winW, winH, this.view === 'char' && hasChars ? 'Personagem' : 'Como jogar', s);
     const c = win.c;
 
     const save0 = loadSave();
@@ -151,73 +152,31 @@ export class MenuScene extends Phaser.Scene {
     onResize(this, () => this.scene.restart());
   }
 
-  /** Classes (informação): o Aprendiz e as três linhagens */
+  /** Como jogar: herói único; a arma, a árvore e as gemas definem a build */
   private buildClasses(c: Phaser.GameObjects.Container, winTop: number, winW: number, winH: number, s: number, portrait: boolean, hasChar: boolean) {
-    const win = { top: winTop };
-    // o Aprendiz, onde todos começam
+    const pad = 16;
     const ap = CLASSES.aprendiz;
-    const apY = win.top + (portrait ? 56 : 44);
-    const apScale = (heroScale(ap.texture) / 0.5) * (portrait ? 0.62 : 0.5);
-    c.add(this.add.sprite(winW / 2 - 170, apY, ap.texture, 'idle0').setScale(apScale).play(`${ap.texture}-idle`));
-    c.add(wtext(this, winW / 2 - 120, apY - 12, 'Todos começam como Aprendiz', 17 * s, WIN.text, true).setOrigin(0, 0.5));
-    c.add(wtext(this, winW / 2 - 120, apY + 12, `Nível ${PROFESSION_LEVEL}: profissão  •  Nível 15: 2ª classe`, 13 * s, WIN.label).setOrigin(0, 0.5));
-
-    // as três profissões (só informação)
-    const lines = [LINES.espadachim, LINES.mago, LINES.arqueiro];
-    const top = apY + (portrait ? 56 : 42);
-    const gap = 12;
-    const pad = 14;
-    let cardW: number;
-    let cardH: number;
-    if (portrait) {
-      cardW = winW - pad * 2;
-      cardH = (winH - top - pad - gap * 2) / 3;
-    } else {
-      cardW = (winW - pad * 2 - gap * 2) / 3;
-      cardH = winH - top - pad;
+    let y = winTop + 10;
+    const heroK = (heroScale(ap.texture) / 0.5) * (portrait ? 0.62 : 0.55);
+    c.add(this.add.sprite(pad + 50 * s, y + 52 * s, ap.texture, 'idle0').setScale(heroK).play(`${ap.texture}-idle`));
+    c.add(wtext(this, pad + 110 * s, y + 18 * s, 'Um herói, muitos caminhos', 18 * s, WIN.gold, true));
+    c.add(wtext(this, pad + 110 * s, y + 44 * s, 'Não há classes: a ARMA, a ÁRVORE e as GEMAS definem a sua build.', 12.5 * s, WIN.text).setWordWrapWidth(winW - pad * 2 - 110 * s));
+    y += 112 * s;
+    const blocks: [string, string, number][] = [
+      ['Nível 5 • Estilo de arma', STYLES.map((st) => st.name).join(' • ') + '. Você ganha a arma e a 1ª gema dela.', 0xffd27a],
+      ['Arma = habilidades', 'Cada gema de ataque só funciona com a arma certa (lança, espadão, espada, arco, cajado ou maça). Trocou de arma, troque as gemas.', 0x9fe6ff],
+      ['Nível 15 • Ascensão', ASC_IDS.map((id) => CLASSES[id].name).join(' • ') + '. Notáveis poderosos e uma gema de presente.', 0xc890ff],
+      ['Árvore e gemas', 'Todos começam no Aprendiz da árvore e seguem qualquer rota. Gemas caem dos monstros, sobem com o seu XP e aceitam suportes.', 0x9aff8a],
+    ];
+    const bh = Math.min(92 * s, (winH - (y - winTop) - 70 * s) / blocks.length - 8);
+    for (const [t, d, col] of blocks) {
+      c.add(uiPanel(this, pad, y, winW - pad * 2, bh));
+      c.add(this.add.rectangle(pad + 1, y + 1, 4, bh - 2, col).setOrigin(0));
+      c.add(wtext(this, pad + 14, y + 8, t, 14 * s, `#${col.toString(16).padStart(6, '0')}`, true));
+      c.add(wtext(this, pad + 14, y + 10 + 18 * s, d, 11.5 * s, WIN.label).setWordWrapWidth(winW - pad * 2 - 28));
+      y += bh + 8;
     }
-
-    lines.forEach((line, i) => {
-      const x0 = portrait ? pad : pad + i * (cardW + gap);
-      const y0 = portrait ? top + i * (cardH + gap) : top;
-      c.add(uiPanel(this, x0, y0, cardW, cardH));
-      const cx = x0 + cardW / 2;
-      // faixa colorida da linhagem
-      c.add(this.add.rectangle(x0 + 1, y0 + 1, cardW - 2, 4, line.color).setOrigin(0));
-      c.add(wtext(this, cx, y0 + 6 + 12 * s, line.name, 18 * s, darken(line.color), true).setOrigin(0.5));
-      if (!portrait) c.add(wtext(this, cx, y0 + 6 + 32 * s, line.tagline, 12 * s, WIN.muted).setOrigin(0.5));
-
-      // personagens centralizados entre o cabeçalho e o rodapé do cartão
-      const headH = portrait ? 26 * s : 48 * s;
-      const footH = portrait ? 8 : 24 * s;
-      const labelsH = 34 * s;
-      const spacing = Math.min(cardW / 3, portrait ? 200 : 130);
-      const heroK = Math.min(portrait ? 1.1 : 1.15, (cardH - headH - footH - labelsH - 10) / 160, spacing / 100);
-      const blockH = 160 * heroK + labelsH;
-      const heroY = y0 + headH + (cardH - headH - footH - blockH) / 2 + (160 * heroK) / 2;
-      line.classes.forEach((id, k) => {
-        const cd = CLASSES[id];
-        const x = cx + (k - 1) * spacing;
-        c.add(this.add.sprite(x, heroY, cd.texture, 'idle0').setScale(heroK * (heroScale(cd.texture) / 0.5)).play(`${cd.texture}-idle`));
-        const name = wtext(this, x, heroY + (160 * heroK) / 2 + 2, `${cd.name}\nNv ${cd.minLevel}`, 11 * s, WIN.text, true).setOrigin(0.5, 0)
-          .setAlign('center').setWordWrapWidth(spacing - 6);
-        c.add(name);
-        if (k < 2) c.add(wtext(this, x + spacing / 2, heroY, k === 0 ? '→' : 'ou', 14 * s, darken(line.color), true).setOrigin(0.5));
-      });
-      if (!portrait) {
-        // estilo de cada classe (nem toda classe ganha uma habilidade fixa)
-        const STYLE: Record<string, string> = {
-          espadachim: 'Técnica à escolha', cavaleiro: 'Lança e espadão', paladino: 'Escudo e magia sagrada',
-          mago: 'Bola de Fogo', bruxo: 'Fogo, gelo e raios', professor: 'Livros e terra',
-          arqueiro: 'Flecha', patrulheiro: 'Tiros certeiros', cacador: 'Sombras e armadilhas',
-        };
-        const [s0, s1, s2] = line.classes.map((id) => STYLE[id] ?? (CLASSES[id].grantsSkill ? SKILLS[CLASSES[id].grantsSkill!].name : CLASSES[id].name));
-        c.add(wtext(this, cx, y0 + cardH - 14 * s, `${s0}  →  ${s1} ou ${s2}`, 11 * s, WIN.muted).setOrigin(0.5)
-          .setAlign('center').setWordWrapWidth(cardW - 16));
-      }
-    });
-
-    if (hasChar) c.add(uiButton(this, winW - 14 - 70 * s, win.top + 20 * s, 140 * s, 32 * s, '◂ Personagem', () => this.scene.restart({ view: 'char' }), { size: 13 * s, primary: true }).c);
+    if (hasChar) c.add(uiButton(this, winW / 2, winH - 30 * s, Math.min(winW - 40, 320 * s), 40 * s, '◂ Personagem', () => this.scene.restart({ view: 'char' }), { size: 15 * s, primary: true }).c);
     else {
       const b = uiButton(this, winW / 2, winH - 30 * s, Math.min(winW - 40, 320 * s), 40 * s, '+  Criar personagem', () => this.scene.start('Chars'), { size: 15 * s, primary: true });
       c.add(b.c);

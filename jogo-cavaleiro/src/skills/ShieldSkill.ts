@@ -39,7 +39,7 @@ export class ShieldSkill extends Skill {
     const now = this.g.elapsed;
 
     // Paladino: escudos dourados (o mesmo do arremesso)
-    const tex = this.g.classId === 'paladino' ? 'proj-escudo' : 'escudo';
+    const tex = this.g.ascendancy === 'paladino' ? 'proj-escudo' : 'escudo';
     for (let i = 0; i < n; i++) {
       const s = this.shields[i];
       if (s.texture.key !== tex) s.setTexture(tex);

@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import type { GameScene } from './scenes/GameScene';
-import { CLASSES, lineOf, type ClassId } from './data/classes';
+import { CLASSES, type ClassId } from './data/classes';
+import { ASC_PAIR, LEGACY_STYLE, styleById } from './data/styles';
 import { ASCENDANCY, ASC_COST, ascSwapCost, neighbors, pnode } from './data/passivetree';
-import { TREE, TREE_PARENT, MAX_ACTIVE, MAX_PASSIVE, nodeMax, treeNode, type TreeId } from './data/skilltree';
+import { TREE, MAX_ACTIVE, MAX_PASSIVE, nodeMax, treeNode, type TreeId } from './data/skilltree';
 import type { SkillId } from './data/skills';
 import { gemLevelFromXp, gemXpReq } from './data/progression';
 import { SUPPORT_LINKS, SUPPORT_MAX, SUPPORTS, type SupportId } from './data/supports';
@@ -30,12 +31,25 @@ export class CharModel {
     writeSave(loadSave());
   }
 
+  /** Herói único: a "classe" é sempre a mesma; o que muda é o estilo e a Ascensão */
   get classId(): ClassId {
-    return this.c.classes[this.c.classes.length - 1] ?? 'aprendiz';
+    return 'aprendiz';
+  }
+
+  get styleId(): string | null {
+    return this.c.style ?? (this.c.classes[0] ? LEGACY_STYLE[this.c.classes[0]] ?? null : null);
+  }
+
+  get ascendancy(): ClassId | null {
+    return this.c.asc ?? this.c.classes[1] ?? null;
   }
 
   get line() {
-    return lineOf(this.classId);
+    return styleById(this.styleId)?.line ?? null;
+  }
+
+  heroTitle() {
+    return this.ascendancy ? CLASSES[this.ascendancy].name : 'Aventureiro';
   }
 
   // ------------------------------------------------------------------ árvore de progressão
@@ -67,7 +81,7 @@ export class CharModel {
   // ------------------------------------------------------------------ Ascensão
 
   ascNodes() {
-    return ASCENDANCY[this.classId] ?? [];
+    return this.ascendancy ? ASCENDANCY[this.ascendancy] ?? [] : [];
   }
 
   get ascPoints() {
@@ -98,9 +112,7 @@ export class CharModel {
   }
 
   ascSibling(): ClassId | null {
-    const parent = TREE_PARENT[this.classId];
-    if (!parent) return null;
-    return CLASSES[parent].choices?.find((x) => x !== this.classId) ?? null;
+    return this.ascendancy ? ASC_PAIR[this.ascendancy] ?? null : null;
   }
 
   switchAscension() {
@@ -113,8 +125,7 @@ export class CharModel {
     this.c.ascPoints += this.c.ascAlloc.length * ASC_COST;
     this.c.ascAlloc = [];
     this.c.ascSwaps++;
-    this.c.classes[this.c.classes.length - 1] = target;
-    for (const id of [...this.c.gems]) if (!this.canUseGem(id as TreeId)) this.unsocketGem(id as TreeId);
+    this.c.asc = target;
     this.save();
     return null;
   }
@@ -136,12 +147,12 @@ export class CharModel {
     return this.c.jobCarry + this.c.jobLevel;
   }
 
-  canUseTab(cls: ClassId) {
-    return cls === this.classId || TREE_PARENT[this.classId] === cls;
+  canUseTab(_cls: ClassId) {
+    return true;
   }
 
   canUseGem(id: TreeId) {
-    return this.canUseTab(treeNode(id).cls) || (id === 'espada' && this.classId === 'aprendiz');
+    return !!treeNode(id);
   }
 
   get gemBag() {
@@ -319,8 +330,10 @@ export class CharModel {
     const res = { fogo: 0, agua: 0, vento: 0, terra: 0 };
     let area = 0;
     let hpPct = 0;
-    let flatHp = BASE_STATS.maxHp + (CLASSES.aprendiz.statBonus.maxHp ?? 0);
-    for (const id of this.c.classes) flatHp += CLASSES[id]?.statBonus.maxHp ?? 0;
+    let flatHp = BASE_STATS.maxHp;
+    const st = styleById(this.styleId);
+    if (st) flatHp += CLASSES[st.bonusFrom].statBonus.maxHp ?? 0;
+    if (this.ascendancy) flatHp += CLASSES[this.ascendancy].statBonus.maxHp ?? 0;
     // recompensa da campanha: +5% em todas as resistências por ato concluído
     for (const e of Object.keys(res) as (keyof typeof res)[]) res[e] += this.c.acts.length * ACT_RES_BONUS;
     const fxs = [
@@ -360,7 +373,7 @@ export class CharModel {
     return [
       { ok: this.c.acts.length >= ACTS.length, label: `Campanha concluída (${this.c.acts.length}/${ACTS.length} atos)` },
       { ok: this.c.level >= ENDGAME_LEVEL, label: `Nível ${ENDGAME_LEVEL} ou mais (agora ${this.c.level})` },
-      { ok: this.c.classes.length >= 2, label: 'Ascensão escolhida (2ª classe)' },
+      { ok: !!this.ascendancy, label: 'Ascensão escolhida (nível 15)' },
       { ok: ok('fogo') && ok('agua') && ok('vento') && ok('terra'), label: `Resistências em 75% nas Fendas (com −60%): Fogo ${fmt('fogo')} • Água ${fmt('agua')} • Vento ${fmt('vento')} • Terra ${fmt('terra')}` },
       { ok: sum.hp >= ENDGAME_HP, label: `Vida ${ENDGAME_HP} ou mais (estimada: ${sum.hp})` },
       { ok: atk >= MAX_ACTIVE && def >= MAX_PASSIVE, label: `Gemas completas: ${atk}/${MAX_ACTIVE} de ATAQUE e ${def}/${MAX_PASSIVE} de DEFESA` },

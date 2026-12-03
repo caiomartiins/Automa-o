@@ -32,7 +32,7 @@ export const SECOND_CLASS_LEVEL = 15;
 export const CLASSES: Record<ClassId, ClassDef> = {
   // ---- Todos começam como Aprendiz
   aprendiz: {
-    id: 'aprendiz', name: 'Aprendiz', texture: 'hero-aprendiz', minLevel: 1,
+    id: 'aprendiz', name: 'Aventureiro', texture: 'hero-aprendiz', minLevel: 1,
     description: 'Um jovem aventureiro começando a jornada.',
     statBonus: {}, grantsSkill: 'espada', choices: ['espadachim', 'mago', 'arqueiro'],
   },
