@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { heroDoll } from '../gearVisual';
 import { CLASSES, LINES } from '../data/classes';
 import { styleById } from '../data/styles';
 import { ATTRS, ATTR_IDS } from '../data/rpg';
@@ -42,7 +43,7 @@ export function buildCharPanel(
   const pw = Math.min(110 * s, leftW * 0.3);
   c.add(scene.add.rectangle(pad + 6, y + 8, pw, headH - 14, WIN.iconBg).setOrigin(0));
   const hk = Math.min(1, (headH - 18) / 175) * (heroScale(cls.texture) / 0.5);
-  c.add(scene.add.sprite(pad + 6 + pw / 2, y + headH / 2 + 2, cls.texture, 'idle0').setScale(hk).play(`${cls.texture}-idle`));
+  c.add(heroDoll(scene, pad + 6 + pw / 2, y + headH / 2 + 2, hk, loadSave().equip));
   const tx = pad + 16 + pw;
   const tw = leftW - pw - 26;
   c.add(wtext(scene, tx, y + 10, ch.name, 18 * s, darken(color), true));

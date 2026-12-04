@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 // Sprites desenhados à mão (PNG). O "?inline" embute a imagem no código,
 // assim o jogo continua sendo um arquivo só na hora de publicar.
 import aprendizUrl from './assets/aprendiz.webp?inline';
+/** Herói 3D em camadas (renderizado no Blender): corpo `heroi` e peças `heroi-<peça>` */
+const HEROI3D = import.meta.glob('./assets/heroi3d/*.webp', { eager: true, query: '?inline', import: 'default' }) as Record<string, string>;
 import espadachimUrl from './assets/espadachim.webp?inline';
 import cavaleiroUrl from './assets/cavaleiro.webp?inline';
 import paladinoUrl from './assets/paladino.webp?inline';
@@ -116,6 +118,10 @@ function monster(key: string, url: string, cellW: number, cellH: number, feetY: 
   };
 }
 
+/** Quadros do herói 3D (iguais em todas as camadas) */
+export const HEROI_FRAMES = ['idle0', 'idle1', 'walk0', 'walk1', 'walk2', 'walk3', 'hurt', 'die0', 'die1',
+  'corte0', 'corte1', 'corte2', 'estocada0', 'estocada1', 'estocada2', 'arco0', 'arco1', 'arco2', 'magia0', 'magia1', 'magia2'];
+
 const SHEETS: SheetDef[] = [
   monster('en-gosma', enGosmaUrl, 136, 104, 98, [0, 2, 3, 4], 6),
   monster('en-esqueleto', enEsqueletoUrl, 150, 140, 134, [0, 3, 1, 3], 6),
@@ -200,8 +206,31 @@ const SHEETS: SheetDef[] = [
   hero('hero-atirador', atiradorUrl, 2, 4, 1, 2, true, 2),
   hero('hero-cacador-sombras', cacadorSombrasUrl, 2, 4, 1, 2, true, 2),
   hero('hero-aprendiz', aprendizUrl, 2, 4, 3, 2, true, 2),
+  ...heroi3dSheets(),
 
 ];
+
+
+/** Folhas do herói 3D: o corpo tem as animações; as peças só os quadros (seguem o corpo) */
+function heroi3dSheets(): SheetDef[] {
+  return Object.entries(HEROI3D).map(([path, url]) => {
+    const key = path.split('/').pop()!.replace('.webp', '');
+    const seq = (p: string, n: number) => Array.from({ length: n }, (_, i) => `${p}${i}`);
+    return {
+      key, url, cellW: 320, cellH: 256, feetY: 244, scale: SPRITE_SCALE / 2, frames: HEROI_FRAMES,
+      anims: key !== 'heroi' ? [] : [
+        { name: 'idle', frames: seq('idle', 2), rate: 3.5, repeat: -1 },
+        { name: 'walk', frames: seq('walk', 4), rate: 8, repeat: -1 },
+        { name: 'attack', frames: seq('corte', 3), rate: 11, repeat: 0 },
+        { name: 'attack-corte', frames: seq('corte', 3), rate: 11, repeat: 0 },
+        { name: 'attack-estocada', frames: seq('estocada', 3), rate: 11, repeat: 0 },
+        { name: 'attack-arco', frames: seq('arco', 3), rate: 9, repeat: 0 },
+        { name: 'attack-magia', frames: seq('magia', 3), rate: 9, repeat: 0 },
+        { name: 'die', frames: seq('die', 2), rate: 4, repeat: 0 },
+      ],
+    };
+  });
+}
 
 /** Escala de exibição de cada personagem (a arte gerada é 2x, por isso 0.5) */
 export function heroScale(texture: string) {

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { heroDoll } from '../gearVisual';
 import { CLASSES, LINES } from '../data/classes';
 import { styleById } from '../data/styles';
 import { CharModel } from '../progress';
@@ -93,7 +94,8 @@ export class CharsScene extends Phaser.Scene {
     const hk = Math.min(1.2, heroH / 175) * (heroScale(def.texture) / 0.5);
     const hx = portrait ? x + portraitW / 2 + 6 : x + w / 2;
     const hy = portrait ? y + h / 2 + 4 : y + 14 + heroH / 2;
-    c.add(this.add.sprite(hx, hy, def.texture, 'idle0').setScale(hk).play(`${def.texture}-idle`));
+    // o equipamento é da conta (compartilhado): o boneco mostra o que está equipado
+    c.add(heroDoll(this, hx, hy, hk, loadSave().equip));
 
     // dados
     const tx = portrait ? x + portraitW + 14 : x + 14;

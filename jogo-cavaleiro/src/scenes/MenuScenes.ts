@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { heroDoll } from '../gearVisual';
 import { createFxTextures } from '../textures';
 import { createArt } from '../art';
 import { packAtlas } from '../atlas';
@@ -158,7 +159,7 @@ export class MenuScene extends Phaser.Scene {
     const ap = CLASSES.aprendiz;
     let y = winTop + 10;
     const heroK = (heroScale(ap.texture) / 0.5) * (portrait ? 0.62 : 0.55);
-    c.add(this.add.sprite(pad + 50 * s, y + 52 * s, ap.texture, 'idle0').setScale(heroK).play(`${ap.texture}-idle`));
+    c.add(heroDoll(this, pad + 50 * s, y + 52 * s, heroK, loadSave().equip));
     c.add(wtext(this, pad + 110 * s, y + 18 * s, 'Um herói, muitos caminhos', 18 * s, WIN.gold, true));
     c.add(wtext(this, pad + 110 * s, y + 44 * s, 'Não há classes: a ARMA, a ÁRVORE e as GEMAS definem a sua build.', 12.5 * s, WIN.text).setWordWrapWidth(winW - pad * 2 - 110 * s));
     y += 112 * s;

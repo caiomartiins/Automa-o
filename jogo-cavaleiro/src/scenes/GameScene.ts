@@ -654,7 +654,10 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   playerAttacked() {
     this.castCount++;
     const tex = CLASSES[this.classId].texture;
-    const anim = this.anims.get(`${tex}-attack`);
+    // herói em camadas: o movimento do ataque depende da arma (corte, estocada, arco ou magia)
+    const w = this.weaponType();
+    const fam = w === 'lanca' ? 'estocada' : w === 'arco' ? 'arco' : w === 'cajado' ? 'magia' : 'corte';
+    const anim = this.anims.get(`${tex}-attack-${fam}`) ?? this.anims.get(`${tex}-attack`);
     if (anim) {
       // sprite com animação de ataque de verdade: toca ela inteira
       if (this.elapsed < this.attackUntil) return;

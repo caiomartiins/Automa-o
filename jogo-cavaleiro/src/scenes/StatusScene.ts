@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { heroDoll } from '../gearVisual';
 import type { GameScene } from './GameScene';
 import { CLASSES } from '../data/classes';
 import { ATTRS, ATTR_IDS, CARDS } from '../data/rpg';
@@ -135,7 +136,7 @@ export class StatusScene extends Phaser.Scene {
     const mx = x + colW;
     c.add(this.add.rectangle(mx, y + 4, midW, h - 8, WIN.iconBg).setOrigin(0));
     const hs = (heroScale(cls.texture) / 0.5) * Math.min(1.1, (h - 20) / 175);
-    c.add(this.add.sprite(mx + midW / 2, y + h / 2, cls.texture, 'idle0').setScale(hs).play(`${cls.texture}-idle`));
+    c.add(heroDoll(this, mx + midW / 2, y + h / 2, hs, save.equip));
 
     const slot = (s: Slot, i: number, side: 'l' | 'r') => {
       const sy = y + 6 + i * slotH + slotH / 2;
