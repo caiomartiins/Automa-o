@@ -19,15 +19,17 @@ export interface StyleDef {
   bonusFrom: ClassId;
   color: number;
   desc: string;
+  /** Atributo(s) da build da arma (o que escala o dano) */
+  build: string;
 }
 
 export const STYLES: StyleDef[] = [
-  { id: 'espada', name: 'Espada e Escudo', weapon: 'espada-curta', gem: 'escudo', line: 'espadachim', bonusFrom: 'espadachim', color: 0xcfe0ff, desc: 'Equilibrado: golpes de espada e um escudo que gira em volta. +30 Vida, +2 Armadura.' },
-  { id: 'lanca', name: 'Lança', weapon: 'lanca-ferro', gem: 'perfurar', line: 'espadachim', bonusFrom: 'espadachim', color: 0xffd04a, desc: 'Alcance e perfuração em linha. +30 Vida, +2 Armadura.' },
-  { id: 'espadao', name: 'Espadão', weapon: 'espadao-ferro', gem: 'fulminante', line: 'espadachim', bonusFrom: 'espadachim', color: 0xfff0c0, desc: 'Golpes lentos e pesados de duas mãos. +30 Vida, +2 Armadura.' },
-  { id: 'maca', name: 'Maça Sagrada', weapon: 'maca-ferro', gem: 'aura', line: 'espadachim', bonusFrom: 'espadachim', color: 0xfff0a0, desc: 'Luz sagrada em volta do herói, escala com VIT. +30 Vida, +2 Armadura.' },
-  { id: 'arco', name: 'Arco', weapon: 'arco-curto', gem: 'flecha', line: 'arqueiro', bonusFrom: 'arqueiro', color: 0x9aff8a, desc: 'Ataques à distância rápidos e críticos. +15 Velocidade.' },
-  { id: 'cajado', name: 'Cajado', weapon: 'varinha', gem: 'fogo', line: 'mago', bonusFrom: 'mago', color: 0x9ab8ff, desc: 'Magias elementais em área. +10% de dano, -10 Vida.' },
+  { id: 'espada', name: 'Espada e Escudo', weapon: 'espada-curta', gem: 'escudo', line: 'espadachim', bonusFrom: 'espadachim', color: 0xcfe0ff, desc: 'Equilibrado: golpes de espada e um escudo que gira em volta. +30 Vida, +2 Armadura.', build: 'FOR (+DES) • Escudo: VIT' },
+  { id: 'lanca', name: 'Lança', weapon: 'lanca-ferro', gem: 'perfurar', line: 'espadachim', bonusFrom: 'espadachim', color: 0xffd04a, desc: 'Alcance e perfuração em linha. +30 Vida, +2 Armadura.', build: 'AGI (+FOR)' },
+  { id: 'espadao', name: 'Espadão', weapon: 'espadao-ferro', gem: 'fulminante', line: 'espadachim', bonusFrom: 'espadachim', color: 0xfff0c0, desc: 'Golpes lentos e pesados de duas mãos. +30 Vida, +2 Armadura.', build: 'FOR (+VIT)' },
+  { id: 'maca', name: 'Maça Sagrada', weapon: 'maca-ferro', gem: 'aura', line: 'espadachim', bonusFrom: 'espadachim', color: 0xfff0a0, desc: 'Luz sagrada em volta do herói. +30 Vida, +2 Armadura.', build: 'VIT (+FOR)' },
+  { id: 'arco', name: 'Arco', weapon: 'arco-curto', gem: 'flecha', line: 'arqueiro', bonusFrom: 'arqueiro', color: 0x9aff8a, desc: 'Ataques à distância rápidos e críticos. +15 Velocidade.', build: 'DES (+AGI) • Armadilha: INT • Falcão: SOR' },
+  { id: 'cajado', name: 'Cajado', weapon: 'varinha', gem: 'fogo', line: 'mago', bonusFrom: 'mago', color: 0x9ab8ff, desc: 'Magias elementais em área. +10% de dano, -10 Vida.', build: 'INT' },
 ];
 export const styleById = (id: string | null | undefined) => STYLES.find((s) => s.id === id);
 
@@ -46,5 +48,5 @@ export const ASC_DESC: Partial<Record<ClassId, string>> = {
   bruxo: 'Elementos puros: Fogo, Água/Gelo e Raio em potência máxima.',
   professor: 'Sabedoria: Terra, livros, atributos e proteção.',
   patrulheiro: 'Atirador de Elite: mira, crítico e rajadas.',
-  cacador: 'Caçador de Sombras: esquiva, veneno e golpes furtivos.',
+  cacador: 'Caçador de Sombras: esquiva, veneno, armadilhas (INT) e golpes furtivos.',
 };

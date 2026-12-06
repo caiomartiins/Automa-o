@@ -6,7 +6,7 @@ import { ATTRS, ATTR_IDS } from '../data/rpg';
 import { MAX_LEVEL, XP_TABLE } from '../data/progression';
 import { TREE, nodeColor, nodeName, treeNode, type TreeId } from '../data/skilltree';
 import { SUPPORTS } from '../data/supports';
-import type { SkillId } from '../data/skills';
+import { scaleLabel, type SkillId } from '../data/skills';
 import { heroScale } from '../sprites';
 import { CharModel } from '../progress';
 import { loadSave, type CharSave } from '../save';
@@ -101,7 +101,7 @@ export function buildCharPanel(
   if (!gems.length) row('Nenhuma gema ainda: elas caem dos monstros e chefes na campanha.', 0x9aa6c8);
   for (const id of atk) {
     const sups = (ch.supLinks[id as SkillId] ?? []).map((sp) => SUPPORTS[sp as keyof typeof SUPPORTS]?.name).filter(Boolean);
-    row(`ATQ  ${nodeName(treeNode(id))}  Nv ${m.gemTarget(id)}${sups.length ? `   ◇ ${sups.join(', ')}` : ''}`, nodeColor(treeNode(id)));
+    row(`ATQ  ${nodeName(treeNode(id))}  Nv ${m.gemTarget(id)}  •  ${scaleLabel(id as SkillId)}${sups.length ? `   ◇ ${sups.join(', ')}` : ''}`, nodeColor(treeNode(id)));
   }
   for (const id of def) row(`DEF  ${nodeName(treeNode(id))}  Nv ${m.gemTarget(id)}`, nodeColor(treeNode(id)));
   if (ch.gemBag.length || ch.supBag.length) row(`Bolsa: ${ch.gemBag.length} gema(s), ${ch.supBag.length} suporte(s)`, 0x5af0ff);

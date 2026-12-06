@@ -10,7 +10,7 @@ import { SpiderAI } from '../aranha';
 import { CLASSES, LINES, PROFESSION_LEVEL, SECOND_CLASS_LEVEL, lineOf, type ClassDef, type ClassId, type LineId } from '../data/classes';
 import { feetOffset, heroScale, needsShadow } from '../sprites';
 import { BASE_STATS, type Stats } from '../data/stats';
-import { SKILLS, weaponOk, weaponReq, type SkillId } from '../data/skills';
+import { SKILLS, scaleLabel, skillScale, weaponOk, weaponReq, type SkillId } from '../data/skills';
 import type { Upgrade } from '../data/upgrades';
 import { EQUIPMENT, RARE_DUPLICATE_ZENY, activeSets, collectionBonuses, baseWeapon, equipById, type EquipDef, type EquipStats, type WeaponType } from '../data/equipment';
 import type { Skill } from '../skills/Skill';
@@ -876,6 +876,12 @@ export class GameScene extends Phaser.Scene implements RpgHost {
     return statusAtk(this.attr('vit'), this.attr('for'), this.attr('sor'));
   }
 
+  /** Atq de status da habilidade pelo atributo da arma (Lança AGI, Armadilha INT, Maça VIT...) */
+  skillAtk(id: SkillId) {
+    const [a, b] = skillScale(id);
+    return statusAtk(this.attr(a), this.attr(b), this.attr('sor'));
+  }
+
   matk(): [number, number] {
     return matkRange(this.attr('int'));
   }
@@ -1446,8 +1452,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
         // Matq varia entre o mínimo e o máximo da INT
         const attrBonus = sk.kind === 'magic'
           ? Phaser.Math.Between(...this.matk()) / ATTR_FX.atkDiv
-          : sk.id === 'escudo' ? Math.max(this.vitAtk() / ATTR_FX.atkDiv, this.attrDamage('melee'))
-          : sk.stat === 'vit' ? this.vitAtk() / ATTR_FX.atkDiv : this.attrDamage(sk.kind);
+          : this.skillAtk(sk.id) / ATTR_FX.atkDiv;
         mult *= 1 + attrBonus + this.mods.kindDmg[sk.kind];
         elemMult = elementMult(sk.element, e.def.element);
         mult *= elemMult * (1 + (this.mods.elemDmg[sk.element] ?? 0));
@@ -2891,7 +2896,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
   private styleChoice(): LevelUpData {
     const options: Upgrade[] = STYLES.map((st) => ({
       id: `estilo-${st.id}`, title: st.name, color: st.color,
-      desc: `${st.desc}\nGanha: ${equipById(st.weapon)?.name} + gema ${SKILLS[st.gem].name}`,
+      desc: `${st.desc}\nBuild: ${st.build}\nGanha: ${equipById(st.weapon)?.name} + gema ${SKILLS[st.gem].name}`,
       apply: (g: GameScene) => g.chooseStyle(st.id),
     }));
     return {
@@ -2981,7 +2986,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       const n = treeNode(id);
       return {
         id: `tec-${id}`, title: nodeName(n), color: nodeColor(n),
-        desc: SKILLS[id as SkillId].levelDesc[0] + (weaponReq(id as SkillId) ? `\nArma: ${weaponReq(id as SkillId)}${this.skillUsable(id as SkillId) ? ' ✓' : ' (equipe uma)'}` : ''),
+        desc: SKILLS[id as SkillId].levelDesc[0] + `\n${scaleLabel(id as SkillId)}` + (weaponReq(id as SkillId) ? `\nArma: ${weaponReq(id as SkillId)}${this.skillUsable(id as SkillId) ? ' ✓' : ' (equipe uma)'}` : ''),
         apply: (g: GameScene) => g.gainGem(id),
       };
     });

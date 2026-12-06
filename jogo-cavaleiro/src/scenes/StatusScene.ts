@@ -3,10 +3,16 @@ import { heroDoll } from '../gearVisual';
 import type { GameScene } from './GameScene';
 import { CLASSES } from '../data/classes';
 import { ATTRS, ATTR_IDS, CARDS } from '../data/rpg';
-import { EQUIPMENT, SLOTS_LEFT, SLOTS_RIGHT, SLOT_NAME, activeSets, describe, equipById, type Slot } from '../data/equipment';
+import { skillScale, type SkillId } from '../data/skills';
+import { EQUIPMENT, WEAPON_NAMES, type WeaponType, SLOTS_LEFT, SLOTS_RIGHT, SLOT_NAME, activeSets, describe, equipById, type Slot } from '../data/equipment';
 import { loadSave } from '../save';
 import { heroScale } from '../sprites';
 import { dim, headline, isTouch, onResize, uiButton, uiPanel, uiScale, uiWindow, WIN, wtext } from '../ui';
+
+/** Habilidade que representa cada arma no Atq da ficha */
+const WEAPON_SKILL: Record<WeaponType, SkillId> = {
+  espada: 'espada', espadao: 'fulminante', lanca: 'lanca', maca: 'escudo', arco: 'flecha', cajado: 'fogo',
+};
 
 export interface StatusData {
   /** Aberta ao subir de nível ou pela pausa */
@@ -233,14 +239,12 @@ export class StatusScene extends Phaser.Scene {
 
     // ---- valores calculados
     const pct = (v: number) => `${Math.round(v * 100)}%`;
-    const archer = g.line === 'arqueiro';
     const eq = g.equipTotals;
     const [m0, m1] = g.matk();
     const left: [string, string][] = [
-      // Paladino: mostra também o Atq pela VIT (escudo e sagradas)
-      g.ascendancy === 'paladino' || g.styleId === 'maca'
-        ? ['Atq FOR / VIT', `${g.physAtk('melee')} / ${g.vitAtk()}${eq.atk ? ` + ${pct(eq.atk)}` : ''}`]
-        : [archer ? 'Atq (DES)' : 'Atq (FOR)', `${g.physAtk(archer ? 'ranged' : 'melee')}${eq.atk ? ` + ${pct(eq.atk)}` : ''}`],
+      // Atq pelo atributo da arma equipada (cada arma tem a sua build)
+      [`Atq ${WEAPON_NAMES[g.weaponType()].split(' ')[0]} (${ATTRS[skillScale(WEAPON_SKILL[g.weaponType()])[0]].short})`,
+        `${g.skillAtk(WEAPON_SKILL[g.weaponType()])}${eq.atk ? ` + ${pct(eq.atk)}` : ''}`],
       ['Matq', `${m0}~${m1}${eq.matk ? ` + ${pct(eq.matk)}` : ''}`],
       ['HIT', `${g.hit()}`],
       ['Crítico', pct(g.critChance())],

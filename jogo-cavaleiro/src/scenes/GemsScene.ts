@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { CLASSES } from '../data/classes';
-import { SKILLS, weaponReq, type SkillId } from '../data/skills';
+import { SKILLS, scaleLabel, skillScale, weaponReq, type SkillId } from '../data/skills';
+import { ATTRS } from '../data/rpg';
 import { WEAPON_NAMES } from '../data/equipment';
 import { MAX_ACTIVE, MAX_PASSIVE, TREE, nodeColor, nodeMax, nodeName, treeNode, type TreeId } from '../data/skilltree';
 import { SUPPORTS, SUPPORT_IDS, SUPPORT_LINKS, SUPPORT_MAX, type SupportId } from '../data/supports';
@@ -80,13 +81,24 @@ export class GemsScene extends Phaser.Scene {
     const rightW = portrait ? w - pad * 2 : w - pad * 3 - leftW;
     let y = win.top + 8;
 
-    const chip = (x: number, cy: number, cw: number, ch: number, filled: boolean, title: string, sub: string, color: number, selected: boolean, onTap: () => void, dimmed = false) => {
+    /** Etiqueta do atributo que escala o dano (gemas de ATAQUE) */
+    const scaleTag = (id: string): [string, number] | undefined => {
+      const n = treeNode(id as TreeId);
+      if (n.passive || !SKILLS[id as SkillId]) return undefined;
+      return [scaleLabel(id as SkillId), ATTRS[skillScale(id as SkillId)[0]].color];
+    };
+    const chip = (x: number, cy: number, cw: number, ch: number, filled: boolean, title: string, sub: string, color: number, selected: boolean, onTap: () => void, dimmed = false, tag?: [string, number], tagRight = false) => {
       c.add(uiPanel(this, x, cy, cw, ch, selected ? 0x1d4a5a : 0x161a2a));
       const r = this.add.rectangle(x, cy, cw, ch).setOrigin(0).setStrokeStyle(selected ? 3 : 2, selected ? 0x5af0ff : color, filled ? 1 : 0.35);
       c.add(r);
       if (filled) c.add(this.add.rectangle(x + 6, cy + 6, 8 * s, ch - 12, color, dimmed ? 0.4 : 1).setOrigin(0));
       c.add(wtext(this, x + 12 + 8 * s, cy + 5, title, 12 * s, filled ? (dimmed ? WIN.muted : WIN.text) : WIN.muted, true).setWordWrapWidth(cw - 20 - 8 * s));
       if (sub) c.add(wtext(this, x + 12 + 8 * s, cy + 5 + 17 * s, sub, 10.5 * s, selected ? '#5af0ff' : WIN.label));
+      if (tag) {
+        const t = wtext(this, tagRight ? x + cw - 8 : x + 12 + 8 * s, cy + 5 + (tagRight ? 17 : 31) * s, tag[0], 10 * s, hex(tag[1]), true);
+        if (tagRight) t.setOrigin(1, 0);
+        c.add(t);
+      }
       r.setInteractive({ useHandCursor: true }).on('pointerup', onTap);
       return r;
     };
@@ -121,7 +133,7 @@ export class GemsScene extends Phaser.Scene {
             if (!err) g.linkSupport(sel.id as SupportId, id as SkillId);
             this.redraw({ sel: err ? sel : { k: 'sup', id: sel.id }, msg: err ?? `${SUPPORTS[sel.id as SupportId].name} ligado em ${nodeName(n)}` });
           } else this.redraw({ sel: { k: 'slot', id } });
-        });
+        }, false, passive ? undefined : scaleTag(id), true);
         // barra de XP da gema
         const xi = g.gemXpInfo(id);
         const bar = this.add.graphics();
@@ -163,7 +175,7 @@ export class GemsScene extends Phaser.Scene {
     let ry = portrait ? y + 4 : win.top + 8;
     const listCols = 2;
     const lw = (rightW - gap) / listCols;
-    const lh = 42 * s;
+    const lh = 56 * s;
     const listBottom = portrait ? h - btnH - infoH - 28 : h - btnH - 20;
     type Item = { kind: 'gem' | 'sup'; id: string };
     const list = (title: string, items: Item[], kind: 'bag' | 'shop') => {
@@ -203,7 +215,7 @@ export class GemsScene extends Phaser.Scene {
           const sub = kind === 'bag'
             ? `${tag}  •  ${g.canUseGem(id) ? `Nv ${g.gemTarget(id)}/${nodeMax(n)}` : `só ${CLASSES[n.cls].name}`}`
             : `${tag}  •  ${g.gemPrice(id)} z${g.gemOwned(id) ? '  • +1 nível' : ''}`;
-          chip(p.x, p.cy, lw, lh, true, nodeName(n), sub, nodeColor(n), isSel(kind, id), () => this.redraw({ sel: { k: kind, id } }), !g.canUseGem(id));
+          chip(p.x, p.cy, lw, lh, true, nodeName(n), sub, nodeColor(n), isSel(kind, id), () => this.redraw({ sel: { k: kind, id } }), !g.canUseGem(id), scaleTag(id));
         }
       });
       ry += Math.ceil((shown.length + (pages > 1 ? 1 : 0)) / listCols) * (lh + gap) + 6;
@@ -271,7 +283,7 @@ export class GemsScene extends Phaser.Scene {
       const cur = sel.k === 'slot' ? lv(id) : xi.lv;
       const shown = Math.max(1, Math.min(max, sel.k === 'shop' && g.gemOwned(id) ? cur + 1 : cur));
       const req = n.passive ? '' : weaponReq(id as SkillId);
-      const reqTxt = req ? `\nArma: ${req}${g.skillUsable(id as SkillId) ? ' ✓' : ` ✖ (você está com ${WEAPON_NAMES[g.weaponType()]})`}` : '';
+      const reqTxt = (n.passive ? '' : `\n${scaleLabel(id as SkillId)} — o dano sobe com esse atributo`) + (req ? `\nArma: ${req}${g.skillUsable(id as SkillId) ? ' ✓' : ` ✖ (você está com ${WEAPON_NAMES[g.weaponType()]})`}` : '');
       const desc = (n.passive ? `${n.passive.desc}\nNv ${shown}: ${n.passive.per(shown)}` : SKILLS[id as SkillId].levelDesc[shown - 1] ?? '') + reqTxt;
       const xpTxt = xi.next === null ? 'nível máximo' : `faltam ${Math.ceil(xi.next)} XP para o Nv ${xi.lv + 1}`;
       title(`${nodeName(n)}  •  ${n.passive ? 'DEFESA' : 'ATAQUE'}  •  ${CLASSES[n.cls].name}  •  Nv ${shown}/${max}  (${xpTxt})`, nodeColor(n));

@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { GameScene } from './GameScene';
 import { jobForLevel } from './GameScene';
 import { CLASSES, PROFESSION_LEVEL, SECOND_CLASS_LEVEL } from '../data/classes';
-import { SKILLS, weaponReq } from '../data/skills';
+import { SKILLS, scaleLabel, weaponReq } from '../data/skills';
 import { threatLevel } from '../data/enemies';
 import { ATTRS, ATTR_IDS, CARDS, ELEMENTS, KIND_NAME, REFINE_DMG } from '../data/rpg';
 import { loadSave } from '../save';
@@ -311,7 +311,7 @@ export class UIScene extends Phaser.Scene {
     if (skills !== this.last.skills) {
       this.last.skills = skills;
       // habilidade sem a arma certa aparece avisando qual arma falta
-      this.skillsText.setText([...g.skills.values()].map((sk) => `${SKILLS[sk.id].name}  Nv ${sk.level}${g.skillUsable(sk.id) ? '' : `  ✖ precisa de ${weaponReq(sk.id)}`}`).join('\n'));
+      this.skillsText.setText([...g.skills.values()].map((sk) => `${SKILLS[sk.id].name}  Nv ${sk.level}  • ${scaleLabel(sk.id).replace('Escala: ', '')}${g.skillUsable(sk.id) ? '' : `  ✖ precisa de ${weaponReq(sk.id)}`}`).join('\n'));
       const h = this.skillsWin.top + 12 + this.skillsText.height;
       this.skillsWin.c.y = this.scale.height - 8 - h;
       this.redrawWindowHeight(this.skillsWin, h);

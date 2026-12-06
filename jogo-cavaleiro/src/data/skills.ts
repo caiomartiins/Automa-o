@@ -9,7 +9,7 @@ export type SkillId =
   | 'flecha' | 'chuva' | 'tiro'
   | 'perfurar' | 'estocada' | 'lancabum' | 'titan' | 'fulminante' | 'provocar';
 
-import type { DamageKind, Element, Size, StatusId } from './rpg';
+import { ATTRS, type Attr, type DamageKind, type Element, type Size, type StatusId } from './rpg';
 import { WEAPON_NAMES, type WeaponType } from './equipment';
 
 export interface SkillDef {
@@ -559,3 +559,32 @@ for (const [id, w] of Object.entries(SKILL_WEAPON)) SKILLS[id as SkillId].weapon
 export const weaponOk = (id: SkillId, w: WeaponType) => !SKILLS[id].weapon || SKILLS[id].weapon!.includes(w);
 /** Texto da arma exigida ("Lança", "Espada ou Espadão (duas mãos)") */
 export const weaponReq = (id: SkillId) => SKILLS[id].weapon?.map((w) => WEAPON_NAMES[w]).join(' ou ') ?? '';
+
+// ------------------------------------------------------------------ atributo que escala o dano
+// Cada arma tem a sua build: Espada FOR (+DES), Espadão FOR (+VIT), Lança AGI (+FOR),
+// Maça/sagradas VIT (+FOR), Arco DES (+AGI), Armadilhas INT (+DES), Falcão SOR (+DES), Cajado INT.
+
+const SCALE_GROUPS: [SkillId[], [Attr, Attr]][] = [
+  [['espada', 'investida', 'cortex', 'turbilhao', 'impacto', 'explosao'], ['for', 'des']],
+  [['fulminante', 'titan', 'provocar'], ['for', 'vit']],
+  [['lanca', 'perfurar', 'estocada', 'lancabum', 'brandir'], ['agi', 'for']],
+  [['escudo', 'aura', 'bumerangue', 'cruz'], ['vit', 'for']],
+  [['flecha', 'duplo', 'rajada', 'chuva', 'tiro', 'explosiva'], ['des', 'agi']],
+  [['armadilha'], ['int', 'des']],
+  [['falcao'], ['sor', 'des']],
+];
+const SKILL_SCALE: Partial<Record<SkillId, [Attr, Attr]>> = {};
+for (const [ids, sc] of SCALE_GROUPS) for (const id of ids) SKILL_SCALE[id] = sc;
+
+/** [atributo principal, atributo secundário] do dano da habilidade (magias: INT) */
+export function skillScale(id: SkillId): [Attr, Attr] {
+  const sk = SKILLS[id];
+  if (sk.kind === 'magic') return ['int', 'int'];
+  return SKILL_SCALE[id] ?? (sk.kind === 'ranged' ? ['des', 'agi'] : ['for', 'des']);
+}
+
+/** Texto curto: "Escala: INT (+DES)" */
+export function scaleLabel(id: SkillId) {
+  const [a, b] = skillScale(id);
+  return a === b ? `Escala: ${ATTRS[a].short}` : `Escala: ${ATTRS[a].short} (+${ATTRS[b].short})`;
+}
