@@ -165,7 +165,7 @@ export class MenuScene extends Phaser.Scene {
     y += 112 * s;
     const blocks: [string, string, number][] = [
       ['Nível 5 • Estilo de arma', STYLES.map((st) => st.name).join(' • ') + '. Você ganha a arma e a 1ª gema dela.', 0xffd27a],
-      ['Arma = habilidades', 'Cada gema de ataque só funciona com a arma certa e cada arma tem a sua build: ' + STYLES.map((st) => `${st.name.split(' ')[0]} ${st.build.split(' •')[0]}`).join(', ') + '. Armadilhas do arco escalam com INT.', 0x9fe6ff],
+      ['Arma = habilidades', 'Cada gema de ataque só funciona com a arma certa. Builds: Espada FOR • Lança AGI • Espadão FOR • Maça VIT • Arco DES (minas INT) • Cajado INT.', 0x9fe6ff],
       ['Nível 15 • Ascensão', ASC_IDS.map((id) => CLASSES[id].name).join(' • ') + '. Notáveis poderosos e uma gema de presente.', 0xc890ff],
       ['Árvore e gemas', 'Todos começam no Aprendiz da árvore e seguem qualquer rota. Gemas caem dos monstros, sobem com o seu XP e aceitam suportes.', 0x9aff8a],
     ];
@@ -174,7 +174,11 @@ export class MenuScene extends Phaser.Scene {
       c.add(uiPanel(this, pad, y, winW - pad * 2, bh));
       c.add(this.add.rectangle(pad + 1, y + 1, 4, bh - 2, col).setOrigin(0));
       c.add(wtext(this, pad + 14, y + 8, t, 14 * s, `#${col.toString(16).padStart(6, '0')}`, true));
-      c.add(wtext(this, pad + 14, y + 10 + 18 * s, d, 11.5 * s, WIN.label).setWordWrapWidth(winW - pad * 2 - 28));
+      // o texto encolhe até caber no bloco (nada estourando a caixa)
+      let fs = 11.5 * s;
+      const body = wtext(this, pad + 14, y + 10 + 18 * s, d, fs, WIN.label).setWordWrapWidth(winW - pad * 2 - 28);
+      while (body.height > bh - 16 - 18 * s && fs > 8.5 * s) body.setFontSize(Math.round((fs -= 0.5 * s)));
+      c.add(body);
       y += bh + 8;
     }
     if (hasChar) c.add(uiButton(this, winW / 2, winH - 30 * s, Math.min(winW - 40, 320 * s), 40 * s, '◂ Personagem', () => this.scene.restart({ view: 'char' }), { size: 15 * s, primary: true }).c);

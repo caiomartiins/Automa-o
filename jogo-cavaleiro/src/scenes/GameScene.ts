@@ -706,17 +706,38 @@ export class GameScene extends Phaser.Scene implements RpgHost {
         if (this.decor.has(k)) continue;
         const rnd = cellRandom(cx, cy);
         const imgs: Phaser.GameObjects.Image[] = [];
-        const n = rnd() < 0.3 ? 0 : 1 + Math.floor(rnd() * 3);
-        for (let j = 0; j < n; j++) {
-          const type = pickWeighted(this.map.decor, rnd());
-          const x = (cx + rnd()) * C;
-          const y = (cy + rnd()) * C;
+        const put = (type: string, x: number, y: number, scale: number, depth?: number) => {
           const img = this.decorPool.pop() ?? this.add.image(0, 0, type);
-          img.setTexture(type).setPosition(x, y).setScale(0.5).setFlipX(rnd() < 0.5).setVisible(true);
+          img.setTexture(type).setPosition(x, y).setScale(scale).setFlipX(rnd() < 0.5).setVisible(true).setAlpha(1).clearTint();
           // arbustos ficam "em pé" (o herói passa na frente ou atrás); o resto fica no chão
-          img.setDepth(TALL_DECOR.has(type) ? y + 8 : -200000);
+          img.setDepth(depth ?? (TALL_DECOR.has(type) ? y + 8 : -200000));
           imgs.push(img);
+          return img;
+        };
+        // mancha suave no chão (quebra o piso liso e repetido)
+        if (rnd() < 0.45) {
+          const sw = 4 + rnd() * 5;
+          put('fx-sombra', (cx + rnd()) * C, (cy + rnd()) * C, 1, -210000).setScale(sw, sw * (1.6 + rnd() * 1.4)).setAlpha(0.07 + rnd() * 0.06);
         }
+        // moitas orgânicas: um ponto central com várias peças em volta (nada de "bolinhas" espalhadas)
+        const clusters = rnd() < 0.35 ? 0 : rnd() < 0.75 ? 1 : 2;
+        for (let q = 0; q < clusters; q++) {
+          const mx = (cx + 0.15 + rnd() * 0.7) * C;
+          const my = (cy + 0.15 + rnd() * 0.7) * C;
+          const lead = pickWeighted(this.map.decor, rnd());
+          const n = 3 + Math.floor(rnd() * 5);
+          const spread = 18 + rnd() * 26;
+          for (let j = 0; j < n; j++) {
+            // a peça principal domina a moita; o resto vem da paleta do mapa (tufos, flores, pedrinhas)
+            const type = j < 2 || rnd() < 0.45 ? lead : pickWeighted(this.map.decor, rnd());
+            const a = rnd() * Math.PI * 2;
+            const r = spread * Math.sqrt(rnd());
+            const tall = TALL_DECOR.has(type);
+            put(type, mx + Math.cos(a) * r * 1.5, my + Math.sin(a) * r * 0.8, (tall ? 0.42 : 0.36) + rnd() * 0.2);
+          }
+        }
+        // às vezes uma peça solta (pedrinha, tufo)
+        if (rnd() < 0.3) put(pickWeighted(this.map.decor, rnd()), (cx + rnd()) * C, (cy + rnd()) * C, 0.35 + rnd() * 0.15);
         this.decor.set(k, imgs);
       }
     }
@@ -1068,6 +1089,7 @@ export class GameScene extends Phaser.Scene implements RpgHost {
       e.x += e.vx * s;
       e.y += e.vy * s;
       e.setFlipX(dx < 0);
+      e.syncShadow();
       if (sortDepth) e.setDepth(e.y);
       if (e.flashUntil && this.elapsed > e.flashUntil) {
         e.restoreTint(this.elapsed);

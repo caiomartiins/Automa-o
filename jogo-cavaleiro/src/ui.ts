@@ -175,28 +175,64 @@ function gradRect(g: Phaser.GameObjects.Graphics, x: number, y: number, w: numbe
   }
 }
 
+/** Retângulo de cantos chanfrados (cortados em 45°), mais "jogo" que cantos arredondados */
+function chamfer(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h: number, c: number) {
+  g.fillPoints([
+    { x: x + c, y }, { x: x + w - c, y }, { x: x + w, y: y + c }, { x: x + w, y: y + h - c },
+    { x: x + w - c, y: y + h }, { x: x + c, y: y + h }, { x, y: y + h - c }, { x, y: y + c },
+  ], true);
+}
+
+/** Moldura em relevo: contorno escuro, faixa de metal com luz em cima/esquerda e sombra embaixo/direita */
+function bevelFrame(g: Phaser.GameObjects.Graphics, w: number, h: number, c: number, metal: number, light: number, dark: number, band = 3) {
+  g.fillStyle(WIN.borderDark);
+  chamfer(g, 0, 0, w, h, c);
+  g.fillStyle(dark);
+  chamfer(g, 2, 2, w - 4, h - 4, c - 1);
+  g.fillStyle(light);
+  chamfer(g, 2, 2, w - 5, h - 5, c - 1);
+  g.fillStyle(metal);
+  chamfer(g, 3, 3, w - 6, h - 6, c - 1);
+  g.fillStyle(WIN.borderDark);
+  chamfer(g, 2 + band, 2 + band, w - 4 - band * 2, h - 4 - band * 2, Math.max(1, c - 2));
+}
+
+/** Rebite de canto com brilho */
+function rivet(g: Phaser.GameObjects.Graphics, x: number, y: number, r: number) {
+  g.fillStyle(WIN.borderDark).fillCircle(x, y, r + 1);
+  g.fillStyle(0x8a6a2c).fillCircle(x, y, r);
+  g.fillStyle(WIN.borderShine).fillCircle(x - r * 0.35, y - r * 0.35, Math.max(0.8, r * 0.45));
+}
+
 function windowTexture(scene: Phaser.Scene, w: number, h: number, s: number) {
   w = Math.round(w);
   h = Math.round(h);
   const th = Math.round(24 * s);
-  return bake(scene, `ui-win-${w}x${h}-${th}`, w + 4, h + 5, (g) => {
-    g.fillStyle(0x000000, 0.4).fillRoundedRect(3, 4, w, h, 8);
-    g.fillStyle(WIN.borderDark).fillRoundedRect(0, 0, w, h, 8);
-    g.fillStyle(WIN.border).fillRoundedRect(1, 1, w - 2, h - 2, 7);
-    g.fillStyle(WIN.borderDark).fillRoundedRect(2, 2, w - 4, h - 4, 6);
-    gradRect(g, 3, th + 1, w - 6, h - th - 4, WIN.body, WIN.bodyBottom);
-    gradRect(g, 3, 3, w - 6, th - 2, WIN.titleTop, WIN.titleBottom);
-    g.fillStyle(WIN.borderShine, 0.35).fillRect(3, 3, w - 6, 1);
-    // linha dourada sob o título, com brilho no meio
-    g.fillStyle(WIN.border).fillRect(3, th + 1, w - 6, 1);
-    g.fillStyle(WIN.borderShine, 0.6).fillRect(w * 0.3, th + 1, w * 0.4, 1);
-    // losango dourado no título e rebites nos cantos
-    const cx = 12 * s;
-    const cy = 2 + th / 2;
+  return bake(scene, `ui-win3-${w}x${h}-${th}`, w + 4, h + 5, (g) => {
+    const c = 7;
+    g.fillStyle(0x000000, 0.45);
+    chamfer(g, 3, 4, w, h, c);
+    bevelFrame(g, w, h, c, WIN.border, WIN.borderShine, 0x5c4214);
+    // corpo em duas faixas (sem degradê borrado) e barra de título
+    const ix = 6;
+    g.fillStyle(WIN.body).fillRect(ix, th + 3, w - ix * 2, h - th - 9);
+    g.fillStyle(WIN.bodyBottom).fillRect(ix, th + 3 + Math.round((h - th - 9) * 0.62), w - ix * 2, Math.round((h - th - 9) * 0.38));
+    g.fillStyle(WIN.titleBottom).fillRect(ix, 6, w - ix * 2, th - 3);
+    g.fillStyle(WIN.titleTop).fillRect(ix, 6, w - ix * 2, Math.round((th - 3) * 0.55));
+    g.fillStyle(0xffffff, 0.12).fillRect(ix, 6, w - ix * 2, 1);
+    // separador do título: friso de metal com sombra
+    g.fillStyle(WIN.borderDark).fillRect(ix, th + 1, w - ix * 2, 3);
+    g.fillStyle(WIN.border).fillRect(ix, th + 1, w - ix * 2, 1);
+    g.fillStyle(WIN.borderShine, 0.7).fillRect(w * 0.3, th + 1, w * 0.4, 1);
+    // losango no título e rebites nos 4 cantos
+    const cx = 14 * s;
+    const cy = 4 + th / 2;
     const r = 4.5 * s;
+    g.fillStyle(WIN.borderDark).fillTriangle(cx - r - 1, cy, cx, cy - r - 1, cx + r + 1, cy).fillTriangle(cx - r - 1, cy, cx, cy + r + 1, cx + r + 1, cy);
     g.fillStyle(WIN.border).fillTriangle(cx - r, cy, cx, cy - r, cx + r, cy).fillTriangle(cx - r, cy, cx, cy + r, cx + r, cy);
-    g.fillStyle(WIN.borderShine).fillCircle(cx, cy, 1.4 * s);
-    for (const [x0, y0] of [[6, h - 6], [w - 6, h - 6], [w - 6, cy]]) g.fillStyle(WIN.border).fillCircle(x0, y0, 1.8);
+    g.fillStyle(WIN.borderShine).fillCircle(cx, cy - 1, 1.4 * s);
+    const rr = Math.max(1.8, 2 * Math.min(s, 1.4));
+    for (const [x0, y0] of [[w - 10, 4 + th / 2], [10, h - 10], [w - 10, h - 10]]) rivet(g, x0, y0, rr);
   });
 }
 
@@ -208,9 +244,9 @@ export function uiWindow(scene: Phaser.Scene, x: number, y: number, w: number, h
   const c = scene.add.container(x, y);
   const th = Math.round(24 * s);
   const bg = scene.add.image(0, 0, windowTexture(scene, w, h, s)).setOrigin(0);
-  const t = wtext(scene, 22 * s, 2 + th / 2, title, 14 * s, WIN.title, true).setOrigin(0, 0.5);
+  const t = wtext(scene, 24 * s, 4 + th / 2, title, 14 * s, WIN.title, true).setOrigin(0, 0.5).setShadow(1, 1, '#07080d', 0, false, true);
   c.add([bg, t]);
-  return { c, w, h, top: th + 2, title: t, s };
+  return { c, w, h, top: th + 4, title: t, s };
 }
 
 /** Muda a altura de uma janela já criada (troca só a imagem de fundo) */
@@ -223,10 +259,17 @@ export function resizeWindow(scene: Phaser.Scene, win: UIWindow, h: number) {
 export function uiPanel(scene: Phaser.Scene, x: number, y: number, w: number, h: number, fill = WIN.panel) {
   const W = Math.round(w);
   const H = Math.round(h);
-  const key = bake(scene, `ui-panel-${W}x${H}-${fill}`, W, H, (g) => {
-    g.fillStyle(WIN.panelBorder).fillRoundedRect(0, 0, W, H, 5);
-    g.fillStyle(fill).fillRoundedRect(1, 1, W - 2, H - 2, 4);
-    g.fillStyle(0x000000, 0.25).fillRect(2, 1, W - 4, 2);
+  const key = bake(scene, `ui-panel3-${W}x${H}-${fill}`, W, H, (g) => {
+    // afundado: contorno escuro, sombra em cima/esquerda e luz embaixo/direita
+    g.fillStyle(WIN.borderDark);
+    chamfer(g, 0, 0, W, H, 4);
+    g.fillStyle(WIN.panelBorder);
+    chamfer(g, 1, 1, W - 2, H - 2, 3);
+    g.fillStyle(0x0b0d14);
+    chamfer(g, 1, 1, W - 3, H - 3, 3);
+    g.fillStyle(fill);
+    chamfer(g, 3, 3, W - 5, H - 5, 2);
+    g.fillStyle(0xffffff, 0.04).fillRect(4, Math.round(H * 0.5), W - 8, Math.round(H * 0.5) - 3);
   });
   return scene.add.image(x, y, key).setOrigin(0);
 }
@@ -243,17 +286,36 @@ type BtnState = 'normal' | 'hover' | 'down' | 'off';
 function buttonTexture(scene: Phaser.Scene, w: number, h: number, primary: boolean, state: BtnState) {
   const W = Math.round(w);
   const H = Math.round(h);
-  return bake(scene, `ui-btn2-${W}x${H}-${primary ? 'p' : 'n'}-${state}`, W, H, (g) => {
+  return bake(scene, `ui-btn3-${W}x${H}-${primary ? 'p' : 'n'}-${state}`, W, H, (g) => {
     const top = primary ? WIN.primaryTop : WIN.btnTop;
     const bottom = primary ? WIN.primaryBottom : WIN.btnBottom;
     const lift = (c: number, f: number) => Phaser.Display.Color.ValueToColor(c).lighten(f).color;
-    // borda: dourada nos botões normais, escura nos principais (que já são dourados)
-    g.fillStyle(state === 'off' ? 0x2e3242 : primary ? 0x5a3c0c : WIN.border).fillRoundedRect(0, 0, W, H, 6);
-    const [a, b] = state === 'off' ? [WIN.offTop, WIN.offBottom] : state === 'down' ? [bottom, top]
-      : state === 'hover' ? [lift(top, 12), lift(bottom, 12)] : [top, bottom];
-    gradRect(g, 1, 1, W - 2, H - 2, a, b);
-    if (state !== 'off') g.fillStyle(0xffffff, state === 'down' ? 0.05 : primary ? 0.45 : 0.18).fillRect(3, 2, W - 6, 1);
-    if (state === 'hover') g.lineStyle(1, WIN.borderShine, 0.9).strokeRoundedRect(1.5, 1.5, W - 3, H - 3, 5);
+    const shade = (c: number, f: number) => Phaser.Display.Color.ValueToColor(c).darken(f).color;
+    const off = state === 'off';
+    const [a, b] = off ? [WIN.offTop, WIN.offBottom] : state === 'down' ? [bottom, top]
+      : state === 'hover' ? [lift(top, 10), lift(bottom, 10)] : [top, bottom];
+    const c = 5;
+    // contorno escuro grosso
+    g.fillStyle(WIN.borderDark);
+    chamfer(g, 0, 0, W, H, c);
+    // relevo: luz em cima, sombra embaixo (invertido quando apertado)
+    const down = state === 'down';
+    g.fillStyle(off ? 0x2a2e3c : shade(b, 25));
+    chamfer(g, 2, 2, W - 4, H - 4, c - 1);
+    g.fillStyle(off ? 0x343849 : down ? shade(a, 20) : lift(a, 18));
+    chamfer(g, 2, 2, W - 5, H - 6, c - 1);
+    // corpo em duas faixas (degraus, sem degradê borrado)
+    g.fillStyle(b);
+    chamfer(g, 4, down ? 5 : 4, W - 8, H - 9, c - 2);
+    g.fillStyle(a).fillRect(5, down ? 5 : 4, W - 10, Math.round((H - 9) * 0.5));
+    if (!primary && !off) {
+      // filete dourado nos botões normais
+      g.fillStyle(WIN.border, state === 'hover' ? 1 : 0.55).fillRect(6, H - 4, W - 12, 1);
+    }
+    if (state === 'hover') {
+      g.lineStyle(1, WIN.borderShine, 0.9);
+      g.strokeRect(2.5, 2.5, W - 5, H - 5);
+    }
   });
 }
 
@@ -307,12 +369,21 @@ export function uiArrow(scene: Phaser.Scene, x: number, y: number, size: number,
 
 /** Barra de HP / EXP com borda escura e brilho na metade de cima */
 export function uiBar(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h: number, pct: number, color: number, back = WIN.track) {
-  g.fillStyle(0x05060a).fillRect(x, y, w, h);
+  g.fillStyle(0x05060a).fillRect(x - 1, y - 1, w + 2, h + 2);
   g.fillStyle(back).fillRect(x + 1, y + 1, w - 2, h - 2);
   const fw = Math.max(0, Math.round((w - 2) * Phaser.Math.Clamp(pct, 0, 1)));
   if (fw > 0) {
-    g.fillStyle(color).fillRect(x + 1, y + 1, fw, h - 2);
-    g.fillStyle(0xffffff, 0.35).fillRect(x + 1, y + 1, fw, Math.max(1, Math.floor((h - 2) / 2)));
+    const c = Phaser.Display.Color.ValueToColor(color);
+    const ih = h - 2;
+    // três degraus de cor: brilho em cima, cor no meio, sombra embaixo
+    g.fillStyle(color).fillRect(x + 1, y + 1, fw, ih);
+    g.fillStyle(c.clone().lighten(22).color).fillRect(x + 1, y + 1, fw, Math.max(1, Math.round(ih * 0.3)));
+    if (ih >= 5) g.fillStyle(c.clone().darken(22).color).fillRect(x + 1, y + 1 + ih - Math.max(1, Math.round(ih * 0.25)), fw, Math.max(1, Math.round(ih * 0.25)));
+  }
+  // marcas a cada 10%: barra "de jogo", fácil de ler de relance
+  if (w >= 60 && h >= 6) {
+    g.fillStyle(0x000000, 0.35);
+    for (let i = 1; i < 10; i++) g.fillRect(x + Math.round((w * i) / 10), y + 1, 1, h - 2);
   }
 }
 

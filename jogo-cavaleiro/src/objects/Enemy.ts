@@ -40,8 +40,19 @@ export class Enemy extends Phaser.GameObjects.Sprite {
   tauntUntil = 0;
   tauntDef = 0;
 
+  /** Sombra de contato no chão (regra de "nada flutuando"); chefes têm a própria */
+  shadow: Phaser.GameObjects.Image | null = null;
+  /** Distância do centro até os pés e se voa (sombra mais longe e fraca) */
+  private feet = 0;
+  private flying = false;
+
   constructor(scene: Phaser.Scene, x: number, y: number) {
     super(scene, x, y, 'en-gosma');
+  }
+
+  /** Acompanha o monstro com a sombra (chamado a cada quadro pelo GameScene) */
+  syncShadow() {
+    if (this.shadow) this.shadow.setPosition(this.x, this.y + this.feet);
   }
 
   spawn(def: EnemyDef, x: number, y: number, hpMult: number, dmgMult = 1, speedMult = 1) {
@@ -62,6 +73,17 @@ export class Enemy extends Phaser.GameObjects.Sprite {
     this.hasStatus = false;
     this.blocking = false;
     this.restoreTint(-1);
+    // sombra de contato: oval escura sob os pés; quem voa ganha uma sombra menor e mais longe
+    const own = def.boss || def.miniboss;
+    this.flying = def.texture === 'en-morcego' || def.texture === 'en-fantasma';
+    this.feet = this.displayHeight * (this.flying ? 0.62 : 0.4);
+    if (own) this.shadow?.setVisible(false);
+    else {
+      this.shadow ??= this.scene.add.image(0, 0, 'fx-sombra').setDepth(-150000);
+      const w = Math.max(0.7, (this.displayWidth / 44) * (this.flying ? 0.55 : 0.8));
+      this.shadow.setScale(w, w * 0.9).setAlpha(this.flying ? 0.3 : 0.5).setVisible(true);
+      this.syncShadow();
+    }
   }
 
   /** Está parado por atordoamento ou congelamento? */
@@ -91,5 +113,6 @@ export class Enemy extends Phaser.GameObjects.Sprite {
   kill() {
     this.stop();
     this.setActive(false).setVisible(false);
+    this.shadow?.setVisible(false);
   }
 }
